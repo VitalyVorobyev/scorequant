@@ -169,9 +169,9 @@ new_bins_d = d_quantizer.predict_scores(new_scores, execution=EXECUTION)
   wide
 />
 
-In an exchange-stable D-optimal partition with a nonsingular Fisher matrix, every node is strictly nearest the mean score of its own cell in the metric of the inverse binned Fisher matrix: the partition is a Mahalanobis–Voronoi partition of score space (<ReferenceLink to="guide/#the-one-crossing-compiling-a-partition">user guide</ReferenceLink>). The {f("bins")} cells are therefore connected regions with straight boundaries. Along the detector, however, they form a comb, because the score curve passes through each cell several times.
+For distinct positive-weight nodes, exact exchange stability under D and nonsingular binned information imply that every node is strictly nearest the mean score of its own cell in the metric of the inverse binned Fisher matrix: the partition is a Mahalanobis–Voronoi partition of score space (<ReferenceLink to="guide/#the-one-crossing-compiling-a-partition">user guide</ReferenceLink>). The {f("bins")} cells are therefore connected regions with straight boundaries. Along the detector, however, they form a comb, because the score curve passes through each cell several times.
 
-The theorem also supplies a rule. The optimization labels only the grid nodes, but the Voronoi geometry assigns a bin to any score vector, so `compile_quantizer` turns the partition into a reusable readout $u \to s(u) \to q\bigl(s(u)\bigr)$.
+In floating point the library checks individual label disagreements against the configured gain tolerance. The optimization labels only the grid nodes, but the Voronoi geometry assigns a bin to any score vector, so `compile_quantizer` turns the partition into a reusable readout $u \to s(u) \to q\bigl(s(u)\bigr)$.
 
 ## 6. Reporting the phase alone
 
@@ -205,7 +205,7 @@ ds_partition = sq.optimize_partition(
 
 <MichelsonBudgetExplorer />
 
-With {f("bins")} bins, equal segments retain {f("equalWidthRetentionAtSix")} of the profiled phase information. The D-optimal partition retains {f("dOptimalRetentionAtSix")}: much better, but it was built to resolve both parameters. The profiled partition retains {f("profiledRetentionAtSix")}, equal to the certified ceiling of {f("ceilingRetentionAtSix")} to the digits shown, so no partition of that size can do noticeably better. At the smallest budget, one segment per fringe, equal segments lose the phase entirely. The button reruns the profiled fit in your browser.
+With {f("bins")} bins, equal segments retain {f("equalWidthRetentionAtSix")} of the profiled phase information. The D-optimal partition retains {f("dOptimalRetentionAtSix")}: much better, but it was built to resolve both parameters. The profiled partition retains {f("profiledRetentionAtSix")}, equal to the certified ceiling of {f("ceilingRetentionAtSix")} to the digits shown, so no partition of that size can do noticeably better. At this budget the log-objective gap is {f("logGap")}. Doubling the quadrature resolution twice gives retentions of {f("coarse")}, {f("medium")} and {f("fine")}. Each bound applies to its finite table. Agreement across grids is evidence of numerical stability, with no certificate for the continuous detector. At the smallest budget, one segment per fringe, equal segments lose the phase entirely. The button reruns the profiled fit in your browser.
 
 ## 7. A reusable rule for the phase
 
@@ -240,10 +240,10 @@ ds_quantizer = sq.fit_quantizer(
 new_bins_ds = ds_quantizer.predict_scores(new_scores, execution=EXECUTION)
 ```
 
-The fitted rule retains {f("dsRuleProfiledRetention")} of the profiled phase information, against {f("profiledRetentionAtSix")} for the finite partition, and its detector comb is simpler. The loss against the finite partition is the price of a rule that classifies new observations.
+The fitted rule retains {f("dsRuleProfiledRetention")} of the profiled phase information, against {f("profiledRetentionAtSix")} for the finite partition, and its detector comb is simpler. This gap compares two fitted solutions. It does not establish an unavoidable cost of prediction.
 
 ## 8. What the result means
 
-Equal detector segments lose phase information because the score changes sign within every fringe. Bins drawn in score space keep positions with similar scores together, wherever they lie on the detector. When both parameters matter, the D-optimal bins form a Voronoi diagram in score space and compile into a reusable rule. When only the phase is reported, the profiled criterion keeps as much phase information as any partition of the same size can.
+Equal detector segments lose phase information because the score changes sign within every fringe. Bins drawn in score space keep positions with similar scores together, wherever they lie on the detector. When both parameters matter, the D-optimal bins form a Voronoi diagram in score space and compile into a reusable rule. When only the phase is reported, the profiled fit comes close to the finite-table upper bound.
 
-The example also separates two tasks: `optimize_partition` labels a fixed weighted table, and `fit_quantizer` returns a rule for new observations. For D-optimality the first compiles into the second; for the profiled criterion the rule must be fitted, and it keeps somewhat less. Both tasks are described in the <ReferenceLink to="guide/">user guide</ReferenceLink>.
+The example also separates two tasks: `optimize_partition` labels a fixed weighted table, and `fit_quantizer` returns a rule for new observations. For D-optimality a stable partition that passes geometry checks compiles into a rule; for the profiled criterion the rule must be fitted, and it keeps somewhat less. Both tasks are described in the <ReferenceLink to="guide/">user guide</ReferenceLink>.

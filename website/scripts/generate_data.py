@@ -27,7 +27,7 @@ _SOLVER_MATRIX_END = "<!-- /generated: solver-matrix -->"
 # generated README table's trailing "Contract" column.
 _SOLVER_CONTRACTS: dict[str, str] = {
     "DExchangeConfig": (
-        "Exact positive-gain relocations; monotone objective; terminates exchange-stable"
+        "Exact gain formula. Check exchange_stable at the configured tolerance and scan limit"
     ),
     "MahalanobisLloydConfig": (
         "A batch is adopted only if the exactly rebuilt objective improves; "

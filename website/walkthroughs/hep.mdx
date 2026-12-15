@@ -100,7 +100,7 @@ These yields are the count table a search publishes; applied to the shifted copi
 
 ## 5. The uncertainty on the signal strength
 
-The yield templates give the expected uncertainty on $\mu$ from the count table's own Poisson likelihood, as an Asimov value at $\mu=1$, with the simulation's actual energy-scale response rather than the estimated score.
+The table uses all events for rule fitting and template construction. The yield templates give the expected uncertainty on $\mu$ from the count table's own Poisson likelihood, as an Asimov value at $\mu=1$, with the simulation's actual energy-scale response rather than the estimated score.
 
 | Rule, {f("bins")} categories | σ(μ), energy scale fixed | σ(μ), energy scale floating |
 | --- | --- | --- |
@@ -112,9 +112,11 @@ The yield templates give the expected uncertainty on $\mu$ from the count table'
 
 With the energy scale fixed, every rule does about equally well, and the classifier slices are slightly ahead: they were built for that question. Once it floats, their σ(μ) grows roughly two- to threefold, to {f("sigmaLogit")} for equal-width logit bins, while the profiled rule's grows by a few percent, to {f("sigmaDsRule")}. Plain D is close behind, so most of the gain comes from binning in score space at all.
 
-The same categories fed to pyhf, as a standard HistFactory model with free signal and background rates and the energy scale as a template variation, give σ(μ) of {f("pyhfDsRuleFixed")} and {f("pyhfDsRule")} for the profiled rule, and {f("pyhfLogitFixed")} and {f("pyhfLogit")} for equal-width logit bins, energy scale fixed then floating. The fixed values match the table. Floating, pyhf reads the energy-scale response from two shifted templates rather than a line through all seven, which moves the values by up to a tenth but keeps their order (`examples/hep_classifier/pyhf_fit.py`).
+The same categories fed to pyhf, as a standard HistFactory model with free signal and background rates and the energy scale as a template variation, give σ(μ) of {f("pyhfDsRuleFixed")} and {f("pyhfDsRule")} for the profiled rule, and {f("pyhfLogitFixed")} and {f("pyhfLogit")} for equal-width logit bins, energy scale fixed then floating. The fixed values match the table. Floating, pyhf reads the energy-scale response from two shifted templates rather than a line through all seven, which changes the estimates but keeps their order (`examples/hep_classifier/pyhf_fit.py`).
 
 The absolute values are not a projected sensitivity, because the fixture's weight is a subsample sum; the ratios between rows are the result. The table's rules were fitted on all events, since one half is too small to rank them precisely; held out, the profiled rule still beats every classifier binning with the energy scale floating, in both directions of the split. The Monte Carlo uncertainty of the yields, which a real analysis would add, is about forty times the Poisson uncertainty here, and the order of the rows survives it. A Gaussian constraint of width {f("tesConstraintWidth")} on $\alpha$ hardly moves any row: the counts already pin the energy scale more tightly.
+
+On templates from the opposite half, pyhf gives {f("forward")} and {f("reverse")} for the profiled rule in the two directions with a floating energy scale. Four further splits of the frozen out-of-fold scores also favor the profiled rule over logit slicing in both directions. These splits test the binning step only. In the first direction the study’s approximate variance inflation for limited simulation raises the uncertainty to {f("mc")}. The idealized Poisson comparison assumes known templates.
 
 ## 6. What a held-out half retains
 
@@ -161,10 +163,10 @@ In information terms the comparison is strictly held out: each rule is fitted on
 
 The profiled rule keeps {f("dsRuleHeldOut")} of the information on events it never saw, close to the certified ceiling (<ReferenceLink to="api/#the-efficient-score-upper-bound">API guide</ReferenceLink>); the classifier binnings keep between a quarter and two fifths, and which of them comes out best changes with the direction of the split.
 
-These retentions rest on the estimated scores, which is why the rule records its information as a surrogate. The energy-scale column is the noisy one: two classifiers trained on disjoint events agree on it only at a correlation of {f("tesScoreCorrelation")}, and that noise biases every retention down. The σ(μ) table does not use that column, which is why it is the primary result.
+These retentions rest on the estimated scores, which is why the rule records its information as a surrogate. The energy-scale column is the noisy one: two classifiers trained on disjoint events agree on it only at a correlation of {f("tesScoreCorrelation")}, so estimated retention can be sensitive to classifier noise. The σ(μ) table does not use that column, which is why it is the primary result.
 
 ## 7. What the result means
 
 Slicing a classifier output is the right compression when the energy scale is known: the classifier separates signal from background, and that is all a fit with $\alpha$ fixed asks. Once $\alpha$ floats, the fit also needs the changes in the counts that the energy scale cannot imitate, and the classifier output does not record them. Categories drawn in score space keep them, because each event carries its response to every parameter, and the uncertainty on the signal strength stays close to where it was with the energy scale fixed.
 
-The study is small and simulated: the scores are estimates, and the categories are small enough that Monte Carlo statistics would dominate a real analysis. The events are a subset of the {f("datasetName")}, released under {f("license")} through record <a href={f("licenseRecordUrl")}>{f("licenseRecordDoi")}</a>. Every number on the page comes from the evidence file that `JAX_ENABLE_X64=1 MPLBACKEND=Agg uv run python -m examples.hep_classifier` writes.
+The study is small and simulated: the scores are estimates, and the categories are small enough that Monte Carlo statistics would dominate a real analysis. The events are a subset of the {f("datasetName")}, released under {f("license")} through record <a href={f("licenseRecordUrl")}>{f("licenseRecordDoi")}</a>. To reproduce the study, run `JAX_ENABLE_X64=1 MPLBACKEND=Agg uv run python -m examples.hep_classifier`, then `uv run python -m examples.hep_classifier.pyhf_fit` for the template checks.

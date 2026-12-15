@@ -9,6 +9,7 @@
   "rules": {
     "ds_rule": {
       "label": "Profiled Ds rule",
+      "study_sigma_mu_mc_inflated": 28.496598856501688,
       "pyhf_sigma_mu_tes_fixed": 0.7058036617312118,
       "pyhf_sigma_mu": 0.7102618653010563,
       "study_sigma_mu_tes_fixed": 0.7058046175912842,
@@ -17,11 +18,54 @@
     },
     "classifier_logit_equal_width": {
       "label": "Classifier logit, equal width",
+      "study_sigma_mu_mc_inflated": 57.98156284240298,
       "pyhf_sigma_mu_tes_fixed": 0.6360245664053608,
       "pyhf_sigma_mu": 1.5897922841434498,
       "study_sigma_mu_tes_fixed": 0.6360253003054837,
       "study_sigma_mu": 1.4595680269191333,
       "study_sigma_mu_central_difference": 1.5911671745078622
+    }
+  },
+  "held_out": {
+    "a_to_b": {
+      "ds_rule": {
+        "label": "Profiled Ds rule",
+        "study_sigma_mu_mc_inflated": 45.58043962489255,
+        "pyhf_sigma_mu_tes_fixed": 0.9129527364578672,
+        "pyhf_sigma_mu": 1.0400944290190999,
+        "study_sigma_mu_tes_fixed": 0.9129545128292512,
+        "study_sigma_mu": 1.147203903020798,
+        "study_sigma_mu_central_difference": 1.0403541266754597
+      },
+      "classifier_logit_equal_width": {
+        "label": "Classifier logit, equal width",
+        "study_sigma_mu_mc_inflated": 57.45297162442831,
+        "pyhf_sigma_mu_tes_fixed": 0.9290370609992129,
+        "pyhf_sigma_mu": 1.283678049295986,
+        "study_sigma_mu_tes_fixed": 0.9290390552435132,
+        "study_sigma_mu": 1.4467254987041689,
+        "study_sigma_mu_central_difference": 1.2841541916444368
+      }
+    },
+    "b_to_a": {
+      "ds_rule": {
+        "label": "Profiled Ds rule",
+        "study_sigma_mu_mc_inflated": 35.587907047493715,
+        "pyhf_sigma_mu_tes_fixed": 0.8875839859933503,
+        "pyhf_sigma_mu": 0.8970078878731632,
+        "study_sigma_mu_tes_fixed": 0.8875839478728936,
+        "study_sigma_mu": 0.8973220859903246,
+        "study_sigma_mu_central_difference": 0.8970078931049897
+      },
+      "classifier_logit_equal_width": {
+        "label": "Classifier logit, equal width",
+        "study_sigma_mu_mc_inflated": 49.719982524515665,
+        "pyhf_sigma_mu_tes_fixed": 0.856929021490626,
+        "pyhf_sigma_mu": 1.1064865096495529,
+        "study_sigma_mu_tes_fixed": 0.8569294982743672,
+        "study_sigma_mu": 1.254350573070573,
+        "study_sigma_mu_central_difference": 1.1067914169945032
+      }
     }
   }
 }

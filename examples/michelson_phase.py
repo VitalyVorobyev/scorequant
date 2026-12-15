@@ -1352,6 +1352,24 @@ def make_score_figures() -> dict[Path, Figure]:
 def main() -> None:
     """Run the study, then write the committed JSON and every committed figure."""
     study = run_study()
+    convergence = []
+    for nodes in (
+        study.metrics["n_nodes"] // 4,
+        study.metrics["n_nodes"] // 2,
+        study.metrics["n_nodes"],
+    ):
+        sample = build_train_sample(build_provider(), n_nodes=nodes)
+        reference = unbinned_profiled_information(sample.scores, sample.weights)
+        (row,) = sweep_bin_budget(sample, reference, (N_BINS,))
+        convergence.append(
+            {
+                "nodes": nodes,
+                "retention": row.profiled_retention_value,
+                "ceiling": row.ceiling_retention,
+                "log_gap": row.bound_gap,
+            }
+        )
+    study.metrics["quadrature"] = convergence
     METRICS_PATH.parent.mkdir(parents=True, exist_ok=True)
     with METRICS_PATH.open("w", encoding="utf-8") as stream:
         json.dump(study.metrics, stream, indent=2)

@@ -48,7 +48,9 @@ from the published site, and `tests/test_readme.py` checks the exclusion list.
 cd website
 corepack pnpm install --frozen-lockfile
 corepack pnpm start          # http://localhost:3000/scorequant/
+corepack pnpm prepare:runtime  # refresh the installed browser wheel before e2e
 corepack pnpm validate       # generate + typecheck + lint + unit tests + build
+corepack pnpm exec playwright install --only-shell chromium  # once per browser revision
 corepack pnpm test:e2e       # Playwright against the production build
 ```
 
@@ -85,7 +87,11 @@ portal link into the reference resolves. It does not deploy: `site.yml` deploys 
 Every example honours `SCOREQUANT_EXAMPLE_FAST`: any non-empty value shrinks sizes and budgets.
 Use `examples/_env.py`'s `is_fast_mode()` and `example_scale(full, fast)` in example code.
 
-The FlowCyt study runs from the committed fixture:
+### Reproduce the studies
+
+Run from the root with the locked environment. The full commands overwrite tracked evidence.
+Keep fast runs in temporary output directories. A quick test of the FlowCyt fixture is
+independent of the large sample.
 
 ```bash
 uv run python -m examples.cell_population --fixture examples/data/flowcyt_fixture.npz --quick
@@ -93,6 +99,43 @@ uv run python -m examples.cell_population --fixture examples/data/flowcyt_fixtur
 
 The full dataset is gitignored. It is licensed CC BY-NC-SA 4.0, separately from ScoreQuant's
 MIT license, and anything derived from it inherits attribution and share-alike.
+
+For the published settings use a fresh shell and run the following. The thread limit keeps
+the classifier fits from oversubscribing the host. The HEP likelihood reads the templates
+from the preceding command.
+
+~~~bash
+unset SCOREQUANT_EXAMPLE_FAST
+export JAX_ENABLE_X64=1 MPLBACKEND=Agg OMP_NUM_THREADS=2
+uv run python -m examples.michelson_phase
+uv run python -m examples.profiled_geometry
+uv run python -m examples.door3_classifier
+uv run python -m examples.hep_classifier
+uv run python -m examples.hep_classifier.pyhf_fit
+uv run python -m examples.cell_population --fixture flowcyt-results/flowcyt_sample_20000.npz \
+  --full --operating-bins 8 --uncertainty-bins 30 --output-dir examples/outputs
+uv run python -m examples.cell_population.transport
+uv run python -m examples.benchmark_baselines
+(cd website && corepack pnpm generate)
+uv run pytest tests/test_evidence_suite.py tests/test_cell_population.py tests/test_walkthrough_facts.py
+~~~
+
+For FlowCyt, use the bounded archive and its sibling JSON manifest. To obtain them when
+absent, run `uv run python -m examples.cell_population --download-sample flowcyt-results/flowcyt_sample_20000.npz --max-per-patient 20000 --sample-blocks 16`.
+Generate the CSV corpus if needed with `uv run python -m examples.cell_population --download-full-csv-dir flowcyt-results/data_original`.
+The transport audit also requires the original thirty `Case_<id>.csv` files in
+`flowcyt-results/data_original/`. Compare hashes with the source manifest before replacing
+published evidence. The audit compares class proportions and raw channel means by patient.
+It does not train a model on the corpus. Preserve attribution and licensing on derived data.
+
+The five-bin negative control uses seed 2028, the first regular training start in the ten-seed audit. Keep all refusals in the evidence. The headline rule uses seed 2026. Its coverage is in `scientific_closure.eight_bin_coverage`. The secondary thirty-bin simulation remains in `uncertainty`.
+
+Review scientific changes before accepting generated diffs. Compare the Michelson finite-grid
+gap across resolutions, the paired classifier quantiles, both HEP holdout directions and
+FlowCyt convergence by patient. Ignore elapsed times and process memory in numerical comparisons.
+Run `uv run python website/scripts/generate_showcase.py --force` only when intentionally rebuilding
+the separate fixture-scale table. Keep `research/paper/michelson-d-geometry.png` synchronized
+with the generated geometry figure.
 
 ## Lean proofs
 
@@ -102,6 +145,10 @@ cd research/formal && lake exe cache get && lake build --wfail
 
 Needed only when `research/formal` changes; CI runs it with `leanchecker` and an axiom audit.
 See `research/formal/README.md`.
+
+For paper changes run `uv run python research/paper/check_numbers.py` and
+`uv run pytest tests/test_counterexamples.py`. Build the manuscript with
+`(cd research/paper && tectonic --outdir "$(mktemp -d)" main.tex)` or use latexmk as in CI.
 
 ## Benchmarks
 
@@ -113,23 +160,28 @@ JAX_ENABLE_X64=1 uv run python benchmarks/bench.py --check benchmarks/baselines.
 Run single-process, as the baselines were measured. Quality is the regression signal, not time.
 Regenerate after an intentional change with `--regenerate benchmarks/baselines.json --repeats 1`.
 
+For memory and startup costs run `JAX_ENABLE_X64=1 uv run python benchmarks/scaling.py`
+on an idle machine. Each shape and backend starts in a new process. The first call includes
+compilation and initialization, then three calls give a warm median. Peak RSS includes the
+interpreter, libraries and allocator. Compare runs on the same host, dtype and dependency
+versions. Investigate sustained slowdowns with the profiler before updating baselines.
+
 ## Releasing
 
 Nothing publishes automatically: `release.yml` runs on a `v*` tag pushed by the owner, re-runs
 the gate, checks the tag against the packaged version, runs `twine check` and publishes through
 PyPI Trusted Publishing (project `scorequant`, workflow `release.yml`, environment `pypi`).
 
-A version bump edits `pyproject.toml` (the package reads its version from metadata), adds a
-`CHANGELOG.md` entry, edits the wheel filename in `website/static/runtime/manifest.json` (it pins
-the wheel by name, and `prepare:runtime` reads the name from it), and re-runs
-`corepack pnpm prepare:runtime`. Rehearse locally, away from the
-source tree:
+Rehearse with `sh tests/smoke_wheel.sh`. This builds into a fresh directory, installs
+the wheel with its declared dependencies and runs isolated Python outside the checkout.
+It checks the version and cross-backend predictions after saving and loading each rule.
+A second isolated probe loads the JAX-trained archive with only NumPy installed. This tests runtime portability outside the normal dependency contract. The build ignores old files under `dist/`.
 
-```bash
-uv build
-uv venv /tmp/sq && uv pip install --python /tmp/sq/bin/python dist/scorequant-*.whl
-cd /tmp && /tmp/sq/bin/python -c "import scorequant as sq; print(sq.__version__)"
-```
+After owner API approval, update `pyproject.toml`, `CITATION.cff`, the changelog and
+`website/static/runtime/manifest.json` together. Refresh the lock with uv and the browser
+wheel with `corepack pnpm prepare:runtime`. Check the package classifier and version links.
+Require the supported CI matrix, scientific checks and local gate before tagging.
+JOSS and arXiv review proceed independently. Only the owner authorizes publication.
 
 ## Handoff gate
 
@@ -141,6 +193,10 @@ JAX_ENABLE_X64=0 MPLBACKEND=Agg uv run pytest tests/test_float32.py
 uv build
 uv run mkdocs build --strict
 ```
+
+Run the relevant checks above after each change. Before handoff, update the active rows in
+`ROADMAP.md` with verified outcomes, blockers and the next action. Report the exact checks
+run and any skipped gate. Do not create a separate session log.
 
 Add `corepack pnpm validate` and `test:e2e` in `website/` when the portal changed, and the Lean
 build when `research/formal` changed.

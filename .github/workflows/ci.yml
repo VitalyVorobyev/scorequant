@@ -151,7 +151,7 @@ jobs:
         with:
           enable-cache: true
       - run: uv python install 3.13
-      - run: uv build
+      - run: sh tests/smoke_wheel.sh
 
   benchmarks:
     # `quality` only, deliberately. This is a wall-clock and objective-value

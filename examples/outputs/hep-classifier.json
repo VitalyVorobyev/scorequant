@@ -1761,6 +1761,152 @@
         }
       }
     ],
+    "split_sensitivity": [
+      {
+        "seed": 8,
+        "train_half": 0,
+        "rules": {
+          "ds_rule": {
+            "sigma_mu": 0.9420135179960807,
+            "sigma_mu_mc_inflated": 37.37007686972295,
+            "sigma_mu_central_difference": 0.9261467259954075,
+            "occupied_bins": 6
+          },
+          "classifier_logit_equal_width": {
+            "sigma_mu": 0.9851103040818436,
+            "sigma_mu_mc_inflated": 38.958399945785516,
+            "sigma_mu_central_difference": 1.0679444499651018,
+            "occupied_bins": 6
+          }
+        }
+      },
+      {
+        "seed": 8,
+        "train_half": 1,
+        "rules": {
+          "ds_rule": {
+            "sigma_mu": 0.9625525642785905,
+            "sigma_mu_mc_inflated": 38.20283333037229,
+            "sigma_mu_central_difference": 0.9617229758060748,
+            "occupied_bins": 6
+          },
+          "classifier_logit_equal_width": {
+            "sigma_mu": 1.771051229770482,
+            "sigma_mu_mc_inflated": 70.35657648791569,
+            "sigma_mu_central_difference": 1.5546721869630789,
+            "occupied_bins": 6
+          }
+        }
+      },
+      {
+        "seed": 9,
+        "train_half": 0,
+        "rules": {
+          "ds_rule": {
+            "sigma_mu": 1.0415566424198903,
+            "sigma_mu_mc_inflated": 41.37372803517154,
+            "sigma_mu_central_difference": 1.0267430989086688,
+            "occupied_bins": 5
+          },
+          "classifier_logit_equal_width": {
+            "sigma_mu": 1.8599329014619377,
+            "sigma_mu_mc_inflated": 73.84812728990777,
+            "sigma_mu_central_difference": 1.7238783321540883,
+            "occupied_bins": 6
+          }
+        }
+      },
+      {
+        "seed": 9,
+        "train_half": 1,
+        "rules": {
+          "ds_rule": {
+            "sigma_mu": 1.0085627897803062,
+            "sigma_mu_mc_inflated": 40.06270006232689,
+            "sigma_mu_central_difference": 0.9576628706367106,
+            "occupied_bins": 6
+          },
+          "classifier_logit_equal_width": {
+            "sigma_mu": 1.8465185138351314,
+            "sigma_mu_mc_inflated": 73.25202097948436,
+            "sigma_mu_central_difference": 1.4972792194368787,
+            "occupied_bins": 6
+          }
+        }
+      },
+      {
+        "seed": 10,
+        "train_half": 0,
+        "rules": {
+          "ds_rule": {
+            "sigma_mu": 1.0247778962197935,
+            "sigma_mu_mc_inflated": 40.70416740737404,
+            "sigma_mu_central_difference": 1.033894157089188,
+            "occupied_bins": 6
+          },
+          "classifier_logit_equal_width": {
+            "sigma_mu": 2.409929188979481,
+            "sigma_mu_mc_inflated": 95.81436304452393,
+            "sigma_mu_central_difference": 1.4111407644816287,
+            "occupied_bins": 6
+          }
+        }
+      },
+      {
+        "seed": 10,
+        "train_half": 1,
+        "rules": {
+          "ds_rule": {
+            "sigma_mu": 0.8240007338548642,
+            "sigma_mu_mc_inflated": 32.633193489281446,
+            "sigma_mu_central_difference": 0.8162419964956185,
+            "occupied_bins": 6
+          },
+          "classifier_logit_equal_width": {
+            "sigma_mu": 1.5448671299108783,
+            "sigma_mu_mc_inflated": 61.28822870407704,
+            "sigma_mu_central_difference": 1.919568785818247,
+            "occupied_bins": 6
+          }
+        }
+      },
+      {
+        "seed": 11,
+        "train_half": 0,
+        "rules": {
+          "ds_rule": {
+            "sigma_mu": 0.9508755730226385,
+            "sigma_mu_mc_inflated": 37.758690289588536,
+            "sigma_mu_central_difference": 0.9518900623541503,
+            "occupied_bins": 6
+          },
+          "classifier_logit_equal_width": {
+            "sigma_mu": 1.3438118647809985,
+            "sigma_mu_mc_inflated": 53.364859273061626,
+            "sigma_mu_central_difference": 1.1568015574697186,
+            "occupied_bins": 6
+          }
+        }
+      },
+      {
+        "seed": 11,
+        "train_half": 1,
+        "rules": {
+          "ds_rule": {
+            "sigma_mu": 0.9680649359414405,
+            "sigma_mu_mc_inflated": 38.426955665857975,
+            "sigma_mu_central_difference": 0.965592978862188,
+            "occupied_bins": 6
+          },
+          "classifier_logit_equal_width": {
+            "sigma_mu": 2.069706695084328,
+            "sigma_mu_mc_inflated": 82.22751575249713,
+            "sigma_mu_central_difference": 3.0385628915072496,
+            "occupied_bins": 6
+          }
+        }
+      }
+    ],
     "all_events": {
       "events": 1000,
       "weighted_yield": 1051433.0267105103,
@@ -1972,11 +2118,11 @@
     }
   },
   "timings_seconds": {
-    "signal_classifier": 518.7961440409999,
-    "tes_classifier": 580.3877483340002,
-    "tes_reliability": 108.23901608300002,
-    "in_sample": 934.0966885829985,
-    "cross_evaluation": 93.52882133300227,
-    "downstream": 0.3539227090004715
+    "signal_classifier": 6.5109829171560705,
+    "tes_classifier": 8.692043708637357,
+    "tes_reliability": 2.9278822909109294,
+    "in_sample": 33.71352883428335,
+    "cross_evaluation": 26.195810375269502,
+    "downstream": 7.475642832927406
   }
 }

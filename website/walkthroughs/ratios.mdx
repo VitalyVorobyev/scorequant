@@ -152,7 +152,11 @@ closure = sq.ratios.ratio_closure_report(
 
 The residual falls from {f("smallClosure")} at {f("smallTrainSize")} events per component to {f("largeClosure")} at {f("largeTrainSize")}. A large residual exposes a bad ratio; a small one is necessary but not sufficient, since closure tests the normalization and not the shape (<ReferenceLink to="glossary/#ratio-closure">glossary</ReferenceLink>).
 
-Here the gauge does matter. A ratio to the training mixture averages to one under the training mixture and under nothing else, so the sample must be drawn from it: balanced here, not the reference mixture of the data. On the reference mixture even the exact ratio leaves a residual of {f("wrongMeasureResidual")}, larger than the worst classifier's.
+Even a classifier that always returns its balanced training priors passes closure exactly. Its ratios are constant and their root-mean-square error against the known ratios is {f("flatRmse")}.
+
+The denominator determines the measure under which normalization is guaranteed. Here that is the balanced training mixture. On the reference mixture even the exact ratio leaves a residual of {f("wrongMeasureResidual")}, larger than the worst classifier's.
+
+In thirty paired repetitions, each larger training set extends the smaller one. Within a repetition the three fits share independent evaluation and closure samples. Median true retention rises from {f("smallMedian")} to {f("largeMedian")}. At the smallest size the tenth and ninetieth percentiles are {f("smallLow")} and {f("smallHigh")}. These describe variation across simulated datasets.
 
 ## 6. What the result means
 

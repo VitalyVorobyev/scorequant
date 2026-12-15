@@ -2,7 +2,7 @@
 
 Standard library only. Run from the repository root::
 
-    python research/paper/check_numbers.py
+    uv run python research/paper/check_numbers.py
 """
 
 from __future__ import annotations
@@ -149,7 +149,15 @@ def profiled_optimum() -> dict[str, object]:
     margins = {
         i: dist(g, s, mu[z[i]]) - min(dist(g, s, m) for m in mu) for i, s in enumerate(scores)
     }
+    alternative = [[F(5), F(1)], [F(1), F(1)]]
+    advantages = [
+        dist(alternative, s, m) - dist(alternative, s, mu[z[i]])
+        for i, s in enumerate(scores)
+        for j, m in enumerate(mu)
+        if j != z[i]
+    ]
     return {
+        "alternative_advantages": advantages,
         "partitions": len(partitions),
         "regular": len(ranked),
         "labels": z,
@@ -158,6 +166,41 @@ def profiled_optimum() -> dict[str, object]:
         "info": info,
         "projection": -info[0][1] / info[1][1],
         "violations": {i: m for i, m in margins.items() if m > 0},
+    }
+
+
+def convex_obstruction() -> dict[str, object]:
+    """Enumerate all three-cell partitions and certify the convexity gap."""
+    scores, weights, _ = load("CE-DS-CONVEX-CELLS-001")
+    ranked = []
+    count = 0
+    for z in product(range(3), repeat=len(scores)):
+        if z[0] or set(z) != {0, 1, 2} or z.index(1) > z.index(2):
+            continue
+        count += 1
+        _, m = cells(scores, weights, list(z), 3)
+        if m[1][1] > 0:
+            ranked.append((m[0][0] - m[0][1] ** 2 / m[1][1], list(z)))
+    ranked.sort(reverse=True)
+    best, second = ranked[:2]
+    # Randomized channel on atom five only. Recompute from the split masses.
+    t = F(4, 19)
+    split_weights = weights.copy()
+    split_weights[4] *= 1 - t
+    split_weights.append(weights[4] * t)
+    _, mixed = cells(scores + [scores[4]], split_weights, best[1] + [0], 3)
+    a, b, c = (scores[i] for i in (0, 1, 5))
+    return {
+        "count": count,
+        "regular": len(ranked),
+        "best": best,
+        "runner_up": second,
+        "information": cells(scores, weights, best[1], 3)[1],
+        "gap": best[0] - second[0],
+        "randomized": mixed[0][0] - mixed[0][1] ** 2 / mixed[1][1],
+        "interior": [(3 * x + y + 2 * z) / 6 for x, y, z in zip(a, b, c, strict=True)],
+        "area_twice": (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]),
+        "threshold_labels": [2 if x < -20 else 1 if x > 20 else 0 for x, _ in scores],
     }
 
 
@@ -176,6 +219,7 @@ if __name__ == "__main__":
         ("Lloyd", lloyd()),
         ("Voronoi converse", voronoi_converse()),
         ("D_s", profiled_optimum()),
+        ("convex cells", convex_obstruction()),
         ("retention", retention()),
     ):
         print(f"{name}: {result}")

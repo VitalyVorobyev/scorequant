@@ -34,13 +34,15 @@ Fit five bins:
 
 <Snippet id="fit" />
 
-The **D-efficiency** is the share of the information the five labels keep, averaged geometrically over the parameter directions; one would mean nothing was lost. The **effective rank** counts the directions the labels still see. A rank below the number of parameters means a direction is gone, whatever the average says.
+The **D-efficiency** is the share of the information the five labels keep, averaged geometrically over the parameter directions; one would mean nothing was lost. The **effective rank** counts informative directions in the unbinned score sample. Check the retained eigenvalues to see whether binning loses a direction.
 
 ## Use the rule on new data
 
 `fit_quantizer` returns a rule in score space, and it labels scores it has never seen:
 
 <Snippet id="predict" />
+
+The held-out D-efficiency compares these frozen labels with the unbinned scores on the new sample. Keep this sample independent of fitting and model selection.
 
 Prediction takes scores, not raw observations, so how you compute the scores stays in your own code and in view.
 
@@ -56,7 +58,7 @@ If no new events will arrive, `optimize_partition` labels the rows you already h
 
 <Snippet id="partition" />
 
-It returns labels, not a rule. Many rules agree on one sample and disagree elsewhere, so `PartitionResult` has no predict method. This fit is exact and deterministic, so you can rerun it in your browser:
+It returns labels, not a rule. Many rules agree on one sample and disagree elsewhere, so `PartitionResult` has no predict method. This fit uses a fixed seed and exact relocation gains, so you can rerun it in your browser:
 
 <GetStartedFirstFitLiveFit />
 

@@ -438,3 +438,39 @@ def test_certificate_backend_parity() -> None:
     assert certificates["jax"].objective == pytest.approx(
         certificates["numpy"].objective, abs=1e-12
     )
+
+
+@pytest.mark.parametrize("backend", ["numpy", "jax"])
+def test_empty_bin_effective_size(backend: str) -> None:
+    with np.errstate(divide="raise", invalid="raise"):
+        report = sq.information_report(
+            np.array([[1.0], [2.0], [3.0]]), np.array([0, 2, 2]), execution=_execution(backend)
+        )
+    np.testing.assert_array_equal(report.bin_effective_sample_sizes, [1, 0, 2])
+
+
+@pytest.mark.parametrize("backend", ["numpy", "jax"])
+@pytest.mark.parametrize(("limit", "tolerance"), [(33, 0.0), (100, 1.0)])
+def test_final_kmeans_state(
+    backend: str, limit: int, tolerance: float, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from scorequant import _chunking
+    from scorequant.solvers.kmeans import weighted_kmeans
+
+    points = np.random.default_rng(24).normal(size=(1000, 2))
+    weights = np.full(len(points), 1 / len(points))
+    config = sq.KMeansConfig(seed=7, solver_restarts=1, max_iter=limit, tolerance=tolerance)
+    with use_execution(_execution(backend)):
+        dense = weighted_kmeans(points, weights, 6, config)
+        monkeypatch.setattr(_chunking, "WORKING_SET_BYTES", 64 * 1024)
+        run = weighted_kmeans(points, weights, 6, config)
+    np.testing.assert_array_equal(run.centers, dense.centers)
+    np.testing.assert_array_equal(run.center_history[-1], run.centers)
+    distances = np.sum((points[:, None] - np.asarray(run.centers)) ** 2, axis=-1)
+    assert run.objective_history[-1] == pytest.approx(distances.min(axis=1).mean(), abs=1e-12)
+    np.testing.assert_allclose(
+        run.bin_weight_history[-1],
+        np.bincount(distances.argmin(axis=1), weights=weights, minlength=6),
+    )
+    if tolerance:
+        assert run.steps[-1] <= 2

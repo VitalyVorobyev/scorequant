@@ -14,7 +14,7 @@ export const m = factsFor("michelson");
 
 # Nuisance parameters break the rule
 
-*When only some parameters are reported and the rest are fitted alongside, the best bins stop being a nearest-mean partition of their own geometry. They can still be found, but a rule for new events has to be fitted rather than read off them.*
+*When only some parameters are reported and the rest are fitted alongside, the best bins can require a nonconvex cell. That changes how we build a rule for new events.*
 
 ## Reporting one parameter
 
@@ -38,11 +38,27 @@ is the part of the $\psi$ score that no change of $\lambda$ can imitate, and its
 
 ## Where the D argument stops
 
-For plain D-optimality, a stable partition is a nearest-mean partition in the metric of $I_{\rm bin}^{-1}$, as [the k-means post](./kmeans.mdx) described. That fact is what makes the partition reusable. The cell means and the metric define a Voronoi rule, which assigns a bin to any new score, and ScoreQuant's `compile_quantizer` turns a stable D partition into that rule.
+For plain D-optimality in exact arithmetic, an exchange-stable partition of distinct positive-weight scores with nonsingular binned information is a nearest-mean partition in the metric of $I_{\rm bin}^{-1}$, as [the k-means post](./kmeans.mdx) described. That fact is what makes the partition reusable. The cell means and the metric define a Voronoi rule, which assigns a bin to any new score, and ScoreQuant's `compile_quantizer` turns a stable D partition into that rule.
 
 Apply the same reasoning to $D_s$ and the metric collapses to a single direction. To first order, the criterion sees a change of the bins only through the binned efficient score, the efficient score built from the binned information rather than the unbinned. Its "nearest mean" is therefore nearest along that one direction, and its cells would be intervals of it.
 
-That picture is only first order, and the efficient direction itself depends on the bins. ScoreQuant keeps an example, eight scores in three cells, in which even the globally optimal partition, found by exhaustive exact search, places events in a cell whose mean is not the nearest along its own efficient direction. The reason this matters is simple: a rule is only canonical if the partition contains it, and here it does not. So `compile_quantizer` refuses a profiled partition rather than invent a rule for it (<ReferenceLink to="guide/#the-one-crossing-compiling-a-partition">user guide</ReferenceLink>).
+That picture is only first order, and the efficient direction itself depends on the bins. ScoreQuant keeps an example, eight scores in three cells, in which even the globally optimal partition, found by exhaustive exact search, places events in a cell whose mean is not the nearest along its own efficient direction. A different metric reproduces those labels. Could we always fix the problem by changing the metric?
+
+## When a triangle rules out every metric
+
+Consider six equally likely events. The horizontal coordinate describes their response to the parameter of interest. The vertical coordinate describes their response to the nuisance. We can check every grouping into three bins exactly.
+
+<Figure
+  src={siteUrl("walkthrough-figures/profiled-geometry.png")}
+  alt="In the best grouping an orange square lies strictly inside a triangle of blue dots. The best convex grouping recolors that square blue and separates the three groups by vertical lines."
+  caption="Left, the best grouping when each event must receive one label. Right, the best grouping with convex cells. Moving the interior point costs profiled information."
+  paper
+  wide
+/>
+
+Any convex cell containing the three blue vertices contains the orange point inside their triangle. Every nearest-center rule with a common positive-definite metric and fixed tie priority has convex cells, because each pair of centers cuts the score plane along a straight line. Even moving the centers cannot recover the winning labels here.
+
+This is why `compile_quantizer` refuses a finite profiled partition (<ReferenceLink to="guide/#the-one-crossing-compiling-a-partition">user guide</ReferenceLink>). Whether the loss is large depends on the problem.
 
 ## Fitting a rule instead
 

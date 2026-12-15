@@ -1308,6 +1308,34 @@ def run_study(
     downstream_all = downstream_uncertainty(
         whole.rules, shifted, signal_fraction=sigbg.signal_fraction
     )
+    # Freeze the out-of-fold scores and vary only the rule-training split.
+    sensitivity = []
+    for split_seed in range(SPLIT_SEED + 1, SPLIT_SEED + 5):
+        ids = event_split(data.is_signal, seed=split_seed)
+        for train in (0, 1):
+            ref = table.subset(ids == train)
+            fitted, _ = fit_ds_rule(ref, n_bins=HEADLINE_BINS, soft_steps=soft_steps)
+            baseline = logit_equal_width_rule(ref, HEADLINE_BINS)
+            estimates = {}
+            for rule in (fitted, baseline):
+                signal, background, squared = yield_templates(rule, shifted.subset(ids != train))
+                row = asimov_uncertainty(
+                    signal,
+                    background,
+                    squared,
+                    shifted.points,
+                    constraint_width=TES_CONSTRAINT_WIDTH,
+                )
+                estimates[rule.key] = {
+                    k: row[k]
+                    for k in (
+                        "sigma_mu",
+                        "sigma_mu_mc_inflated",
+                        "sigma_mu_central_difference",
+                        "occupied_bins",
+                    )
+                }
+            sensitivity.append({"seed": split_seed, "train_half": train, "rules": estimates})
     timings["downstream"] = time.perf_counter() - start
 
     reference = unbinned_profiled_information(table.scores, table.weights)
@@ -1406,6 +1434,7 @@ def run_study(
         "downstream": {
             "tes_constraint_width": TES_CONSTRAINT_WIDTH,
             "held_out": downstream_held_out,
+            "split_sensitivity": sensitivity,
             "all_events": downstream_all,
         },
         "timings_seconds": timings,

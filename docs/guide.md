@@ -70,7 +70,9 @@ whitened score space: a well-understood baseline.
 
 - **Exact exchange** moves one row at a time. A move changes \(I_B\) by a rank-two update, so its
   exact gain is a \(2\times 2\) determinant. Only strictly positive gains are accepted, so the
-  objective rises monotonically and the run ends exchange-stable.
+  objective rises. Guarded batches can accept several moves together. Check
+  `exchange_stable` after a capped run. If it is false, increase `max_iter` or restart from
+  the returned labels.
 - **Guarded Mahalanobis-Lloyd** proposes a whole nearest-centroid relabelling in the current metric
   and keeps it only if the exactly recomputed objective improves. The guard is needed: an
   unguarded step can lower the determinant.
@@ -132,6 +134,20 @@ determinant geometry buys anything on your data.
 | `KMeansConfig` | Pairs with `NormalizedTrace` |
 | `ScalarDPConfig` | The score space is rank one, so the global optimum is computable |
 
+### Cost and failure modes
+
+For N rows, K bins and retained rank R, a weighted k-means assignment takes
+O(NKR) arithmetic and an exact D exchange scan takes O(NKR²). Total time also
+depends on starts and scans. Both use row chunks. The exact scalar interval solver
+has quadratic work per bin and a row cap. Use a smaller representative training
+sample or a geometric solver when that cap is too small.
+
+If a fit reports singular information, inspect the score schema, informative rank
+and number of occupied bins. For a fixed-total model with zero mean score, K bins
+can identify at most K−1 directions. Increase the budget when necessary. Leave the
+scores uncentered and keep zero-weight rows out of optimization. For estimated scores
+check a separate downstream fit before interpreting the retention.
+
 ## Fixed sample, D-optimal
 
 ```python
@@ -163,7 +179,7 @@ stability = (bool(report.stable), float(report.best_gain), report.best_move)
 
 ## The one crossing: compiling a partition
 
-An exchange-stable D partition with nonsingular binned information is already a strict Voronoi
+In exact arithmetic, after merging duplicate positive-weight atoms, an exchange-stable D partition with nonsingular binned information is a strict Voronoi
 partition in the \(I_B^{-1}\) metric. That rule is canonical, so it can be handed back:
 
 ```python
@@ -172,8 +188,9 @@ if partition.exchange_stable:
     future_bins = compiled.predict_scores(rng.normal(loc=0.2, size=(300, 2)))
 ```
 
-`compile_quantizer()` checks that the rule reproduces every positive-weight training label and
-refuses an unstable or degenerate result. It exists only for `DOptimality`: a globally optimal
+`compile_quantizer()` refuses an unstable or degenerate result. At positive tolerance,
+a training label can change if the individual move is admissible and its gain against the
+original partition is within tolerance. This gives no joint bound on all label changes. It exists only for `DOptimality`: a globally optimal
 profiled partition can violate its own nearest-cell geometry.
 
 ## Reusable rule from ready scores

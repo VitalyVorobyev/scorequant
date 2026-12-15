@@ -34,8 +34,8 @@ this to a code change. Keep the existing baselines until then.
 
 ## Research program
 
-**Next research action.** Derive the first variation in R2 and tackle
-the gap between indivisible and divisible observations. The practical question is when
+**Next research action.** Develop the numerical compilation bound in R3.
+The R2 proofs await independent review. The practical question is when
 a finite optimum can be deployed as a simple score-space rule and what information
 that restriction costs. Each project should end in a precise theorem or a reproducible
 counterexample. A negative result that rules out a proposed guarantee is useful.
@@ -71,29 +71,26 @@ Record hypotheses and prior art in the manuscript before claiming a contribution
 
 ### R2. Does the obstruction disappear as atoms become small?
 
-Start with one interest coordinate, one nuisance, three cells and bounded scores.
-Keep the reference score law fixed. Compare deterministic assignments of distinct
-atoms, randomized kernels on those atoms and deterministic partitions of nonatomic laws.
-Do not simulate randomization by passing duplicate rows to the library, which merges them.
+**Established in the draft.** For one interest coordinate, one nuisance and
+three cells, regular randomized local maxima assign mass only to nearest
+projected centers. The projection depends on the retained information.
+With negligible tie mass this gives a deterministic rule almost surely.
+For atomless score laws, purification preserves the moments even with ties.
 
-1. Derived in the draft. Moving a fraction t of the fifth atom from cell two to cell
-   one gives a rational objective maximized at t = 4/19 along this path. Its endpoints
-   recover the deterministic and convex optima. Holding all other atoms fixed limits
-   what this calculation can say about the global randomized optimum.
-2. At a regular randomized optimum derive the first variation for transferring mass
-   between cells. Test the conjecture that positive assignments minimize squared distance
-   in the efficient semimetric, with splitting possible only on ties. Treat coincident
-   projected centers, zero masses and singular nuisance blocks separately.
-3. For nonatomic laws with negligible boundary mass, determine when the first variation
-   yields a deterministic nearest-cell rule. Regularity and existence need separate proofs.
-   Compare with [nuisance-hardened compression](https://arxiv.org/abs/1903.01473) and
-   [inference-aware histograms](https://arxiv.org/abs/2003.07186).
-4. With minimum cell mass and spectral gaps bounded away from zero, try rounding a
-   randomized solution and bounding its loss in terms of the largest atom. Test which
-   constants become necessary as the nuisance block approaches singularity.
+- The six-atom split at 4/19 admits two improving transfers. Also moving 1/19
+  of atom one gives 124609/475. The global randomized value remains open.
+- At most six fractional atoms suffice to preserve masses and moments.
+  With bounded scores, cell masses and nuisance information bounded away
+  from zero, the rounding error is linear in maximum atom mass. The upper
+  bound on stationary loss is quadratic. A supported rounding can lose
+  2/3 in the limit when nuisance information vanishes.
+- The rational checker and regression tests cover all fourteen transfers,
+  finite differences, permutation invariance, support reduction and both
+  conditioning regimes. The proofs are outside the Lean development.
 
-Success is a proved separation or convergence bound with explicit assumptions. Report
-examples where a hypothesis fails. Smooth-cluster simulations are illustrations only.
+**Open.** Determine attainment on the regular domain and the global
+six-atom supremum. Distinguish loss for one rounding from the gap between
+optima. Keep randomized channels outside the hard-label library.
 
 ### R3. What is a numerical compilation certificate worth?
 

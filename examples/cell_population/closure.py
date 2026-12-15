@@ -307,6 +307,13 @@ def _sample_reference_indices(
     return indices, realized
 
 
+def study_soft_seed(n_bins: int, seed: int, quick: bool) -> int:
+    """Use the first regular training seed for the five-bin negative control."""
+    # The first two starts stall at singular soft information on the bounded sample.
+    # Retain those failures in the seed audit. All identifiable budgets keep the base seed.
+    return seed + 2 if n_bins == 5 and not quick else seed
+
+
 def _fit_partition(
     inputs: ClosureInputs,
     method: str,
@@ -598,14 +605,36 @@ def _seed_stability_audit(
         inputs.theta0,
     )
     rows: list[dict[str, object]] = []
+    refused = []
     for method in ("score_kmeans", "soft_voronoi"):
         for n_bins in (5, 6, 8):
             for seed in seeds:
                 name = f"{method}:{n_bins}"
-                if seed == seeds.start and name in representative:
+                representative_seed = (
+                    study_soft_seed(n_bins, seeds.start, quick)
+                    if method == "soft_voronoi"
+                    else seeds.start
+                )
+                if seed == representative_seed and name in representative:
                     partition, templates = representative[name]
                 else:
-                    partition = _fit_partition(inputs, method, n_bins, seed=seed, quick=quick)
+                    try:
+                        partition = _fit_partition(inputs, method, n_bins, seed=seed, quick=quick)
+                    except sq.RefusalError as error:
+                        if (
+                            name != "soft_voronoi:5"
+                            or error.counterexample != "CE-DS-MARGINS-RANK-VACUITY-001"
+                        ):
+                            raise
+                        refused.append(
+                            {
+                                "method": method,
+                                "n_bins": n_bins,
+                                "seed": seed,
+                                "counterexample": error.counterexample,
+                            }
+                        )
+                        continue
                     templates = _partition_templates(inputs, partition, n_bins)
                 validation_labels = np.asarray(partition.predict_scores(validation_scores))
                 information = fixed_total_partition_audit(
@@ -665,7 +694,7 @@ def _seed_stability_audit(
                     [float(row["population_limit_converged"]) for row in selected]
                 ),
             }
-    return {"seeds": list(seeds), "rows": rows, "summary": summaries}
+    return {"seeds": list(seeds), "rows": rows, "refused": refused, "summary": summaries}
 
 
 def run_scientific_closure(
@@ -690,7 +719,8 @@ def run_scientific_closure(
     for method in ("score_kmeans", "soft_voronoi"):
         for n_bins in (5, 6, 8):
             name = f"{method}:{n_bins}"
-            partition = _fit_partition(inputs, method, n_bins, seed=seed, quick=quick)
+            start = study_soft_seed(n_bins, seed, quick) if method == "soft_voronoi" else seed
+            partition = _fit_partition(inputs, method, n_bins, seed=start, quick=quick)
             templates = _partition_templates(inputs, partition, n_bins)
             representative[name] = (partition, templates)
             validation_labels = np.asarray(partition.predict_scores(validation_scores))
@@ -739,7 +769,19 @@ def run_scientific_closure(
         event_count=2_000 if quick else 20_000,
         seed=seed + 40_000,
     )
+    operating = (
+        uncertainty
+        if uncertainty_n_bins == 8
+        else uncertainty_coverage_audit(
+            representative["soft_voronoi:8"][1],
+            inputs.theta0,
+            draws=30 if quick else 1_000,
+            event_count=2_000 if quick else 20_000,
+            seed=seed + 40_000,
+        )
+    )
     return {
+        "eight_bin_coverage": operating,
         "reference_only": True,
         "ratio_model": ratio_model_audit(inputs.score_fit, inputs.reference, inputs.theta0),
         "fixed_total_information": fixed_total,

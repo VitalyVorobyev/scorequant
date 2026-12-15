@@ -15,16 +15,13 @@ monotone transform of a likelihood ratio does not determine the
 
 ### Compile bridge
 
-The one theorem that turns a sample partitioning result into a reusable quantizer without
-inventing a rule: when a D-optimal finite partition is [exchange-stable](#exchange-stability)
-and its information matrix is nonsingular, it is provably identical to the nearest-cell
-rule in its own \(I_q^{-1}\)-Mahalanobis metric, so `PartitionResult.compile_quantizer()`
-returns exactly that rule and verifies label reproduction before returning it — at the
-`gain_tolerance` the partition was optimized at, since that is the precision the solver
-actually delivers. The bridge
-exists for the log determinant only; a profiled-\(D_s\) partition has an analogous
-population geometry but no exact finite implication, so it refuses to compile rather than
-approximate one.
+For distinct positive-weight atoms, exact [exchange stability](#exchange-stability)
+and nonsingular binned information imply strict nearest-centroid assignment in the
+inverse binned information metric for D. With positive tolerance, each disagreement
+must be admissible and within that tolerance against the original partition.
+See [compilation](guide.md#the-one-crossing-compiling-a-partition).
+A finite profiled optimum can require a nonconvex cell, so the library refuses
+profiled compilation.
 
 ### D-efficiency
 

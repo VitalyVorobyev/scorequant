@@ -64,7 +64,7 @@ whitened k-means baseline.
 <!-- generated: solver-matrix (do not edit by hand; run `pnpm generate:data`) -->
 | Configuration | `optimize_partition` | `fit_quantizer` | Contract |
 | --- | --- | --- | --- |
-| `DExchangeConfig` | `DOptimality`, `ProfiledDOptimality` | `DOptimality` | Exact positive-gain relocations; monotone objective; terminates exchange-stable |
+| `DExchangeConfig` | `DOptimality`, `ProfiledDOptimality` | `DOptimality` | Exact gain formula. Check exchange_stable at the configured tolerance and scan limit |
 | `MahalanobisLloydConfig` | `DOptimality`, `ProfiledDOptimality` | `DOptimality` | A batch is adopted only if the exactly rebuilt objective improves; optional exact-exchange guard |
 | `KMeansConfig` | — | `NormalizedTrace` | Weighted $k$-means in whitened score space |
 | `SoftVoronoiConfig` | — | `DOptimality`, `ProfiledDOptimality` | Differentiable soft optimization then hardening, with the hardening gap reported |

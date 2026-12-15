@@ -62,6 +62,8 @@ labels = fit.predict_scores(new_scores)
 counts = ", ".join(f"{count}" for count in np.bincount(labels, minlength=5))
 
 print(f"bin counts  [{counts}]")
+held_out = fit.evaluate_scores(new_scores)
+print(f"held-out D-efficiency  {held_out.geometric_mean_retention:.4f}")
 
 # %% cell: save
 with tempfile.TemporaryDirectory() as folder:

@@ -5,6 +5,7 @@ from __future__ import annotations
 import numpy as np
 
 from scorequant._binstats import scatter_bin_statistics
+from scorequant._chunking import chunk_rows_for
 from scorequant._errors import ContractError
 from scorequant._execution import (
     RandomSeed,
@@ -48,13 +49,7 @@ def _repair_empty_bins(
 ) -> jnp.ndarray:
     """Reseed every empty bin from the row of largest remaining residual.
 
-    In-graph port of the eager repair: bin indices are scanned in order
-    ``0..n_bins - 1`` and, for each empty one, the current
-    ``jnp.argmax(residual)`` row becomes its new center and is then excluded
-    (``-inf``) from later picks in the same pass, exactly as the eager
-    ``for empty_bin in np.flatnonzero(...)`` loop did. Non-empty bins pass
-    ``proposed``/``residual`` through unchanged via ``jnp.where``, so this is
-    bit-identical to the eager repair, not merely close to it.
+    Consume each replacement once, visiting empty bins in index order.
     """
     repaired = proposed
     remaining = residual
@@ -65,28 +60,39 @@ def _repair_empty_bins(
     return repaired
 
 
+@backend_jit
+def _assign_chunk(points: jnp.ndarray, centers: jnp.ndarray) -> tuple[jnp.ndarray, jnp.ndarray]:
+    """Return labels and winning distances without retaining the dense matrix."""
+    distances = squared_distances(points, centers)
+    labels = jnp.argmin(distances, axis=1)
+    return labels, distances[jnp.arange(points.shape[0]), labels]
+
+
+def _assign(points: jnp.ndarray, centers: jnp.ndarray) -> tuple[jnp.ndarray, jnp.ndarray]:
+    """Chunk only the rowwise operation to preserve global reduction order."""
+    size = chunk_rows_for(points, len(centers))
+    if size >= len(points):
+        return _assign_chunk(points, centers)
+    labels, selected = zip(
+        *(_assign_chunk(points[i : i + size], centers) for i in range(0, len(points), size)),
+        strict=True,
+    )
+    return jnp.concatenate(labels), jnp.concatenate(selected)
+
+
 @backend_jit(static_argnames=("n_bins",))
 def _lloyd_step(
     points: jnp.ndarray,
     weights: jnp.ndarray,
-    centers: jnp.ndarray,
+    labels: jnp.ndarray,
+    selected: jnp.ndarray,
     n_bins: int,
-) -> tuple[jnp.ndarray, jnp.ndarray, jnp.ndarray, jnp.ndarray, jnp.ndarray, jnp.ndarray]:
-    """Assign, score, and re-centre once, as a single compiled step.
-
-    Everything the iteration needs from the device is returned together so the
-    caller pays one host sync per iteration rather than one per query. Under
-    JAX this also keeps the ``[N, B, R]`` tensor ``squared_distances`` builds
-    inside a fused reduction instead of materializing it; under NumPy
-    ``backend_jit`` calls straight through.
-    """
-    distances = squared_distances(points, centers)
-    labels = jnp.argmin(distances, axis=1)
-    selected = distances[jnp.arange(points.shape[0]), labels]
+) -> tuple[jnp.ndarray, jnp.ndarray, jnp.ndarray, jnp.ndarray]:
+    """Compute one weighted Lloyd update from the current assignments."""
     objective = jnp.sum(weights * selected)
     statistics = scatter_bin_statistics(labels, weights, points, n_bins)
     has_empty = jnp.asarray(jnp.any(statistics.weights == 0))
-    return labels, objective, statistics.weights, statistics.means, selected, has_empty
+    return objective, statistics.weights, statistics.means, has_empty
 
 
 def _lloyd_scan(
@@ -107,14 +113,13 @@ def _lloyd_scan(
         ``(centers_history, objective_history, occupancy_history,
         converged_flags, final_centers, final_objective,
         final_occupancies)``. The first four are stacked along a leading
-        ``max_iter`` axis and hold, for step ``i``, the centers entering that
+        iteration axis and hold, for step ``i``, the centers entering that
         step (matching ``center_history.append(centers)`` before the
         update), that step's objective and occupancies, and whether
         convergence was first detected at that step. The last three describe
         the true state after the loop exits, mirroring the eager function's
         trailing recomputation on the post-loop ``centers``.
     """
-    n_rows = int(points.shape[0])
     centers = centers0
     previous_objective = float("nan")
     centers_history: list[jnp.ndarray] = []
@@ -122,8 +127,9 @@ def _lloyd_scan(
     occupancy_history: list[jnp.ndarray] = []
     converged_flags: list[bool] = []
     for _ in range(max_iter):
-        _, objective, occupancies, proposed, selected, has_empty = _lloyd_step(
-            points, weights, centers, n_bins
+        labels, selected = _assign(points, centers)
+        objective, occupancies, proposed, has_empty = _lloyd_step(
+            points, weights, labels, selected, n_bins
         )
         if bool(np.asarray(has_empty)):
             proposed = _repair_empty_bins(proposed, occupancies, weights * selected, points)
@@ -146,9 +152,8 @@ def _lloyd_scan(
         previous_objective = objective_value
 
     final_centers = centers
-    final_distances = squared_distances(points, final_centers)
-    final_labels = jnp.argmin(final_distances, axis=1)
-    final_objective = jnp.sum(weights * final_distances[jnp.arange(n_rows), final_labels])
+    final_labels, selected = _assign(points, final_centers)
+    final_objective = jnp.sum(weights * selected)
     final_occupancies = _bin_weights(final_labels, weights, n_bins)
     return (
         jnp.stack(centers_history),
@@ -179,9 +184,6 @@ def _single_kmeans(
         final_occupancies,
     ) = _lloyd_scan(points, weights, centers0, n_bins, config.max_iter, config.tolerance)
 
-    # One host sync for the whole restart: pull the entire per-iteration
-    # schedule at once instead of checking the objective and empty-bin
-    # conditions on every iteration.
     converged_np = np.asarray(converged_flags)
     objective_np = np.asarray(objective_history)
     convergence_indices = np.flatnonzero(converged_np)
@@ -204,11 +206,14 @@ def _single_kmeans(
 
     # Record the updated final centers if they differ from the last recorded state.
     final_objective_value = float(np.asarray(final_objective))
-    if not recorded_objectives or not np.isclose(final_objective_value, recorded_objectives[-1]):
-        steps.append(steps[-1] + 1 if steps else 0)
+    if not np.array_equal(final_centers, center_history[-1]):
+        steps.append(steps[-1] + 1)
         center_history.append(final_centers)
-        recorded_objectives.append(final_objective_value)
-        bin_weight_history.append(final_occupancies)
+    else:
+        recorded_objectives.pop()
+        bin_weight_history.pop()
+    recorded_objectives.append(final_objective_value)
+    bin_weight_history.append(final_occupancies)
     return QuantizerRun(
         centers=final_centers,
         steps=steps,

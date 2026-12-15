@@ -9,17 +9,17 @@
       "flowcytGrid": {
         "source": "examples/outputs/cell_population.json#/two_dimensional_grid:8/held_out_d_efficiency",
         "text": "0.022",
-        "value": 0.022311477389082943
+        "value": 0.02231147738908289
       },
       "flowcytKmeans": {
         "source": "examples/outputs/cell_population.json#/marker_kmeans:8/held_out_d_efficiency",
         "text": "0.070",
-        "value": 0.07035593206242213
+        "value": 0.07035593206242219
       },
       "flowcytQuantile": {
         "source": "examples/outputs/cell_population.json#/one_dimensional_score:8/held_out_d_efficiency",
         "text": "0.038",
-        "value": 0.03780138996527281
+        "value": 0.03780138996527318
       },
       "flowcytQuantileRmse": {
         "source": "examples/outputs/cell_population.json#/one_dimensional_score:8/target_macro_rmse",
@@ -29,7 +29,7 @@
       "flowcytScoreQuant": {
         "source": "examples/outputs/cell_population.json#/soft_voronoi:8/held_out_d_efficiency",
         "text": "0.985",
-        "value": 0.9846216879860943
+        "value": 0.9846216879860942
       },
       "flowcytScoreQuantRmse": {
         "source": "examples/outputs/cell_population.json#/soft_voronoi:8/target_macro_rmse",
@@ -104,7 +104,7 @@
       "ratiosEqualWidth": {
         "source": "examples/outputs/door3-classifier.json#/naive_binning/rows/2/equal_width_retention",
         "text": "0.968",
-        "value": 0.9678089030483656
+        "value": 0.967808988102445
       },
       "ratiosKmeans": {
         "source": "examples/outputs/benchmark-baselines.json#/ratios/kmeans_retention",
@@ -114,12 +114,12 @@
       "ratiosQuantile": {
         "source": "examples/outputs/door3-classifier.json#/naive_binning/rows/2/equal_frequency_retention",
         "text": "0.938",
-        "value": 0.9377758518182528
+        "value": 0.9377751388349206
       },
       "ratiosScoreQuant": {
         "source": "examples/outputs/door3-classifier.json#/ladder/2/true_retention",
         "text": "0.966",
-        "value": 0.9664657111274955
+        "value": 0.9664656106201198
       },
       "ratiosTrainSize": {
         "source": "examples/outputs/door3-classifier.json#/ladder/2/n_per_class",
@@ -135,13 +135,18 @@
       },
       "fiveBinEfficiency": {
         "source": "examples/outputs/cell_population.json#/soft_voronoi:5/held_out_d_efficiency",
-        "text": "0.3911",
-        "value": 0.391104746259858
+        "text": "0.3908",
+        "value": 0.39080439458553917
       },
       "fiveBinRankBound": {
         "source": "examples/outputs/cell_population.json#/scientific_closure/template_identifiability/soft_voronoi:5/rank_bound",
         "text": "4",
         "value": 4
+      },
+      "fiveConverged": {
+        "source": "examples/outputs/cell_population.json#/soft_voronoi:5/likelihood_convergence/converged_patients",
+        "text": "8",
+        "value": 8
       },
       "freeFractions": {
         "source": "examples/outputs/cell_population.json#/scientific_closure/template_identifiability/soft_voronoi:5/required_rank",
@@ -163,10 +168,25 @@
         "text": "0.028892",
         "value": 0.028891852157931913
       },
+      "mastBoundary": {
+        "source": "examples/outputs/cell_population.json#/scientific_closure/eight_bin_coverage/scenarios/reference_like/classes/mast cells/boundary_hit_fraction",
+        "text": "0.37",
+        "value": 0.37
+      },
+      "scoreBaseline": {
+        "source": "examples/outputs/cell_population.json#/score_kmeans:8/target_macro_rmse",
+        "text": "0.002094",
+        "value": 0.002093732126606461
+      },
+      "scoreBaselineD": {
+        "source": "examples/outputs/cell_population.json#/score_kmeans:8/held_out_d_efficiency",
+        "text": "0.98528",
+        "value": 0.9852758215441058
+      },
       "softVoronoiEfficiency": {
         "source": "examples/outputs/cell_population.json#/soft_voronoi:8/held_out_d_efficiency",
         "text": "0.9846",
-        "value": 0.9846216879860943
+        "value": 0.9846216879860942
       },
       "softVoronoiRmse": {
         "source": "examples/outputs/cell_population.json#/soft_voronoi:8/target_macro_rmse",
@@ -235,6 +255,11 @@
         "text": "0.9642",
         "value": 0.9641742886714496
       },
+      "forward": {
+        "source": "examples/outputs/hep-pyhf.json#/held_out/a_to_b/ds_rule/pyhf_sigma_mu",
+        "text": "1.040",
+        "value": 1.0400944290190999
+      },
       "intervalsHeldOut": {
         "source": "examples/outputs/hep-classifier.json#/cross_evaluation/mean/classifier_significance_intervals/evaluation_profiled_retention",
         "text": "0.3244",
@@ -259,6 +284,11 @@
         "source": "examples/outputs/hep-classifier.json#/cross_evaluation/mean/classifier_logit_equal_width/evaluation_profiled_retention",
         "text": "0.2712",
         "value": 0.27115065206413
+      },
+      "mc": {
+        "source": "examples/outputs/hep-pyhf.json#/held_out/a_to_b/ds_rule/study_sigma_mu_mc_inflated",
+        "text": "45.58",
+        "value": 45.58043962489255
       },
       "nEvents": {
         "source": "examples/outputs/hep-classifier.json#/fixture/n_events",
@@ -289,6 +319,11 @@
         "source": "examples/outputs/hep-classifier.json#/cross_evaluation/mean/classifier_quantile/evaluation_profiled_retention",
         "text": "0.3682",
         "value": 0.3681631203472413
+      },
+      "reverse": {
+        "source": "examples/outputs/hep-pyhf.json#/held_out/b_to_a/ds_rule/pyhf_sigma_mu",
+        "text": "0.897",
+        "value": 0.8970078878731632
       },
       "sigmaDRule": {
         "source": "examples/outputs/hep-classifier.json#/downstream/all_events/rules/d_rule/sigma_mu",
@@ -459,6 +494,11 @@
         "text": "0.9483",
         "value": 0.9482831713778096
       },
+      "coarse": {
+        "source": "examples/outputs/michelson-phase.json#/quadrature/0/retention",
+        "text": "0.948249",
+        "value": 0.9482494659934677
+      },
       "correlation": {
         "source": "examples/outputs/michelson-phase.json#/closed_form/correlation",
         "text": "0.8720",
@@ -479,10 +519,25 @@
         "text": "0.2054",
         "value": 0.20540197184571238
       },
+      "fine": {
+        "source": "examples/outputs/michelson-phase.json#/quadrature/2/retention",
+        "text": "0.948259",
+        "value": 0.9482591934034806
+      },
       "fringes": {
         "source": "examples/outputs/michelson-phase.json#/fringes",
         "text": "4",
         "value": 4
+      },
+      "logGap": {
+        "source": "examples/outputs/michelson-phase.json#/sweep/1/bound_gap",
+        "text": "0.0000253",
+        "value": 2.5285988623835465e-05
+      },
+      "medium": {
+        "source": "examples/outputs/michelson-phase.json#/quadrature/1/retention",
+        "text": "0.948260",
+        "value": 0.9482598639440837
       },
       "profiledRetentionAtSix": {
         "source": "examples/outputs/michelson-phase.json#/sweep/1/profiled_retention",
@@ -511,15 +566,25 @@
         "text": "exact_fisher",
         "value": "exact_fisher"
       },
+      "flatRmse": {
+        "source": "examples/outputs/door3-classifier.json#/paired/flat_ratio/ratio_rmse",
+        "text": "0.630",
+        "value": 0.6296925169660967
+      },
       "largeClosure": {
         "source": "examples/outputs/door3-classifier.json#/ladder/2/closure_residual",
         "text": "0.0032",
-        "value": 0.0032369494438171387
+        "value": 0.00323097812716866
       },
       "largeGap": {
         "source": "examples/outputs/door3-classifier.json#/surrogate_gap/rows/2/gap",
         "text": "0.0035",
-        "value": 0.0034874667656539238
+        "value": 0.0034870466554103308
+      },
+      "largeMedian": {
+        "source": "examples/outputs/door3-classifier.json#/paired/quantiles_by_size/true_retention/1/2",
+        "text": "0.973",
+        "value": 0.9729534359887966
       },
       "largeTrainSize": {
         "source": "examples/outputs/door3-classifier.json#/ladder/2/n_per_class",
@@ -539,12 +604,27 @@
       "smallClosure": {
         "source": "examples/outputs/door3-classifier.json#/ladder/0/closure_residual",
         "text": "0.0420",
-        "value": 0.041996896266937256
+        "value": 0.04201240510407278
+      },
+      "smallHigh": {
+        "source": "examples/outputs/door3-classifier.json#/paired/quantiles_by_size/true_retention/2/0",
+        "text": "0.944",
+        "value": 0.9435345364166517
+      },
+      "smallLow": {
+        "source": "examples/outputs/door3-classifier.json#/paired/quantiles_by_size/true_retention/0/0",
+        "text": "0.748",
+        "value": 0.7478288756101531
+      },
+      "smallMedian": {
+        "source": "examples/outputs/door3-classifier.json#/paired/quantiles_by_size/true_retention/1/0",
+        "text": "0.828",
+        "value": 0.8278633944617687
       },
       "smallSurrogate": {
         "source": "examples/outputs/door3-classifier.json#/ladder/0/surrogate_retention",
         "text": "0.9658",
-        "value": 0.9658172725352395
+        "value": 0.9658175491507007
       },
       "smallTrainSize": {
         "source": "examples/outputs/door3-classifier.json#/ladder/0/n_per_class",
@@ -554,12 +634,12 @@
       "smallTrue": {
         "source": "examples/outputs/door3-classifier.json#/ladder/0/true_retention",
         "text": "0.8847",
-        "value": 0.8847073332065981
+        "value": 0.8847074988037688
       },
       "wrongMeasureResidual": {
         "source": "examples/outputs/door3-classifier.json#/closure_measure_mismatch/wrong_measure_residual",
         "text": "0.1800",
-        "value": 0.1799619197845459
+        "value": 0.17996137811323232
       }
     }
   },

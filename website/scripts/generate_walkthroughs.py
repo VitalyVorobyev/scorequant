@@ -101,6 +101,44 @@ LLOYD = "examples/outputs/lloyd-nonmonotone.json"
 BENCHMARK = "examples/outputs/benchmark-baselines.json"
 
 FACTS: tuple[Fact, ...] = (
+    Fact(
+        "flowcyt",
+        "mastBoundary",
+        f"{FLOWCYT_STUDY}#/scientific_closure/eight_bin_coverage/scenarios/"
+        "reference_like/classes/mast cells/boundary_hit_fraction",
+        _fixed(2),
+    ),
+    Fact("michelson", "logGap", f"{MICHELSON}#/sweep/1/bound_gap", _fixed(7)),
+    Fact("michelson", "coarse", f"{MICHELSON}#/quadrature/0/retention", _fixed(6)),
+    Fact("michelson", "medium", f"{MICHELSON}#/quadrature/1/retention", _fixed(6)),
+    Fact("michelson", "fine", f"{MICHELSON}#/quadrature/2/retention", _fixed(6)),
+    Fact(
+        "ratios", "smallMedian", f"{DOOR3}#/paired/quantiles_by_size/true_retention/1/0", _fixed(3)
+    ),
+    Fact(
+        "ratios", "largeMedian", f"{DOOR3}#/paired/quantiles_by_size/true_retention/1/2", _fixed(3)
+    ),
+    Fact("ratios", "smallLow", f"{DOOR3}#/paired/quantiles_by_size/true_retention/0/0", _fixed(3)),
+    Fact("ratios", "smallHigh", f"{DOOR3}#/paired/quantiles_by_size/true_retention/2/0", _fixed(3)),
+    Fact("ratios", "flatRmse", f"{DOOR3}#/paired/flat_ratio/ratio_rmse", _fixed(3)),
+    Fact("hep", "forward", f"{HEP_PYHF}#/held_out/a_to_b/ds_rule/pyhf_sigma_mu", _fixed(3)),
+    Fact("hep", "reverse", f"{HEP_PYHF}#/held_out/b_to_a/ds_rule/pyhf_sigma_mu", _fixed(3)),
+    Fact("hep", "mc", f"{HEP_PYHF}#/held_out/a_to_b/ds_rule/study_sigma_mu_mc_inflated", _fixed(2)),
+    Fact(
+        "flowcyt",
+        "fiveConverged",
+        f"{FLOWCYT_STUDY}#/soft_voronoi:5/likelihood_convergence/converged_patients",
+        _count,
+    ),
+    Fact(
+        "flowcyt", "scoreBaseline", f"{FLOWCYT_STUDY}#/score_kmeans:8/target_macro_rmse", _fixed(6)
+    ),
+    Fact(
+        "flowcyt",
+        "scoreBaselineD",
+        f"{FLOWCYT_STUDY}#/score_kmeans:8/held_out_d_efficiency",
+        _fixed(5),
+    ),
     # ---------------------------------------------------------------- flowcyt
     Fact("flowcyt", "bins", f"{FLOWCYT_STUDY}#/operating_partition/n_bins", _count),
     Fact(
@@ -783,6 +821,7 @@ def write_walkthrough_score_tables() -> dict[str, int]:
 #: static tree rather than committed twice. ``pnpm build`` and ``pnpm validate``
 #: both run this generator, so the copies exist wherever the site is built.
 FIGURES = {
+    "profiled-geometry.png": "research/paper/profiled-geometry.png",
     "hep-cells.png": "examples/outputs/hep-cells.png",
     "michelson-d-geometry.png": "examples/outputs/michelson-d-geometry.png",
     "michelson-profiled-ds.png": "examples/outputs/michelson-profiled-ds.png",

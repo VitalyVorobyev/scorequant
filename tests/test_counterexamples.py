@@ -295,6 +295,8 @@ def test_paper_numbers_match_the_committed_fixtures() -> None:
     )
 
     profiled = checks.profiled_optimum()
+    assert len(profiled["alternative_advantages"]) == 16
+    assert min(profiled["alternative_advantages"]) == Fraction(47, 4)
     recorded = fixture["CE-DS-GLOBAL-GEOMETRY-001"]
     exact = recorded["exact_quantities"]
     assert profiled["partitions"] == profiled["regular"] == 966
@@ -913,3 +915,46 @@ def test_compile_tolerance_boundary_exact_ratios(
         assert labels.count(labels[1]) == 1 and predicted[1] != labels[1]
     else:
         assert math.log(float(batch_ratio)) > tolerance
+
+
+def test_profiled_optimum_has_no_convex_cell_realization() -> None:
+    result = _paper_checks().convex_obstruction()
+    fixture = json.loads((FIXTURES / "counterexamples/CE-DS-CONVEX-CELLS-001.json").read_text())
+    assert result["count"] == result["regular"] == 90
+    assert result["best"] == (Fraction(fixture["best_information"]), fixture["labels"])
+    assert result["runner_up"] == (
+        Fraction(fixture["best_convex_information"]),
+        fixture["best_convex_labels"],
+    )
+    assert result["information"] == [[257, 1], [1, 1]]
+    assert result["gap"] == Fraction(85, 22)
+    assert result["randomized"] == Fraction(4944, 19) > result["best"][0]
+    assert result["interior"] == fixture["scores"][4]
+    assert result["area_twice"] == -216
+    assert result["threshold_labels"] == fixture["best_convex_labels"]
+
+
+def test_independent_convex_obstruction_by_integer_cross_products() -> None:
+    """Check all ordered assignments via Cauchy-Binet, without the paper helper."""
+    fixture = json.loads((FIXTURES / "counterexamples/CE-DS-CONVEX-CELLS-001.json").read_text())
+    scores = fixture["scores"]
+    assert sum(x for x, _ in scores) == sum(y for _, y in scores) == 0
+    values = []
+    for z in product(range(3), repeat=len(scores)):
+        sizes = [z.count(i) for i in range(3)]
+        if min(sizes) == 0:
+            continue
+        x, y = zip(
+            *[
+                [sum(s[j] for s, k in zip(scores, z, strict=True) if k == i) for j in (0, 1)]
+                for i in range(3)
+            ],
+            strict=True,
+        )
+        # With three zero-sum cell totals every pair has the same squared area.
+        cross = x[0] * y[1] - x[1] * y[0]
+        nuisance = sum(y[i] ** 2 * sizes[i - 1] * sizes[i - 2] for i in range(3))
+        assert nuisance > 0
+        values.append(Fraction(cross**2, nuisance))
+    assert len(values) == 540
+    assert sorted(values, reverse=True)[:12] == [Fraction(256)] * 6 + [Fraction(5547, 22)] * 6

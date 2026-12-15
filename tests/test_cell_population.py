@@ -418,6 +418,7 @@ def test_committed_full_patient_evidence_passes_the_frozen_gate() -> None:
         "pseudo_patients",
         "seed_stability",
         "uncertainty_coverage",
+        "eight_bin_coverage",
     }
     ratio_strategies = closure["ratio_model"]["strategies"]
     assert ratio_strategies["raw_declared_prior"]["maximum_normalization_residual"] > 0.20
@@ -440,6 +441,32 @@ def test_committed_full_patient_evidence_passes_the_frozen_gate() -> None:
     assert pseudo["methods"]["soft_voronoi:6"]["converged_pseudo_patients"] == 220
     stability = closure["seed_stability"]
     assert stability["seeds"] == list(range(2026, 2036))
+    refused = {row["seed"] for row in stability["refused"]}
+    regular = {
+        row["seed"]
+        for row in stability["rows"]
+        if row["method"] == "soft_voronoi" and row["n_bins"] == 5
+    }
+    assert refused.isdisjoint(regular)
+    assert refused | regular == set(stability["seeds"])
+    assert len(refused) == 7
+    assert min(regular) == metrics["soft_voronoi:5"]["seed"]
+    assert metrics["soft_voronoi:5"]["likelihood_convergence"]["failed_patients"] == [9, 28]
+    coverage = closure["eight_bin_coverage"]
+    assert coverage["protocol"]["draws_per_scenario"] == 1000
+    assert metrics["uncertainty"]["n_bins"] == 30
+    assert coverage["scenarios"]["reference_like"]["classes"]["mast cells"]["status"] == (
+        "boundary_dominated"
+    )
+    for row in metrics["patients"]:
+        error = np.subtract(row["soft_voronoi_fractions"], row["true_fractions"])
+        np.testing.assert_allclose(row["target_mae"]["soft_voronoi:8"], np.mean(abs(error[:5])))
+    transport = json.loads(FULL_EVIDENCE.with_name("flowcyt-transport.json").read_text())
+    assert transport["sample_sha256"] == metrics["source"]["sample_sha256"]
+    patients = transport["patients"]
+    assert sum(row["rows"] for row in patients) == 21_254_866
+    assert max(row["max_fraction_error"] for row in patients) < 1 / 20_000
+    assert max(row["max_mean_error_in_sd"] for row in patients) < 0.03
     assert stability["summary"]["soft_voronoi:5"]["template_rank_range"] == [4, 4]
     assert stability["summary"]["soft_voronoi:8"]["template_rank_range"] == [5, 5]
 

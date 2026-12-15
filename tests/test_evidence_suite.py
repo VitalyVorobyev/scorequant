@@ -586,7 +586,14 @@ def test_pyhf_fit_of_the_hep_categories_matches_the_study() -> None:
     histosys reads the response from the two shifted templates, so it is held
     to the study's central-difference variant and to the ordering the page states.
     """
-    rerun = _mapping(run_hep_pyhf_demo(), "rules")
+    demo = run_hep_pyhf_demo()
+    for name, split in _mapping(demo, "held_out").items():
+        stored_split = _mapping(_mapping(_load(HEP_PYHF_METRICS), "held_out"), name)
+        assert isinstance(split, dict)
+        for key, row in split.items():
+            stored = _mapping(stored_split, key)
+            assert row["pyhf_sigma_mu"] == pytest.approx(stored["pyhf_sigma_mu"], rel=1e-6)
+    rerun = _mapping(demo, "rules")
     committed = _mapping(_load(HEP_PYHF_METRICS), "rules")
     assert set(rerun) == set(committed) == {"ds_rule", "classifier_logit_equal_width"}
     for key, row in rerun.items():
@@ -697,7 +704,7 @@ def test_door3_json_matches_the_published_gap_and_ceiling() -> None:
     assert round(float(ceiling["retention"]), 3) == pytest.approx(0.972, abs=5e-4)  # type: ignore[arg-type]
 
     # Evaluated on the correct (training) measure, the exact provider's own
-    # closure residual sits at Monte Carlo noise -- three orders of
+    # closure residual sits at Monte Carlo noise -- more than an order of
     # magnitude below the worst-trained classifier rung, and below the
     # best-trained rung too, though by a modest margin there (roughly 1.9x):
     # a classifier trained on 300 labeled events per class has essentially
@@ -705,7 +712,7 @@ def test_door3_json_matches_the_published_gap_and_ceiling() -> None:
     # floor. This is the ordering the earlier (wrong-measure) version of
     # this test had inverted.
     ladder = {int(row["n_per_class"]): row for row in _listing(metrics, "ladder")}  # type: ignore[call-overload]
-    assert round(float(ceiling["closure_residual"]), 4) == pytest.approx(0.0017, abs=5e-5)  # type: ignore[arg-type]
+    assert round(float(ceiling["closure_residual"]), 4) == pytest.approx(0.0018, abs=5e-5)  # type: ignore[arg-type]
     for row in ladder.values():
         assert float(ceiling["closure_residual"]) < float(row["closure_residual"])
 
@@ -909,3 +916,50 @@ def test_benchmark_baselines_rerun_to_the_committed_evidence() -> None:
     door3 = _door3_metrics()
     best_rung = _listing(door3, "ladder")[-1]
     assert float(stored["kmeans_retention"]) >= float(best_rung["true_retention"])  # type: ignore[arg-type]
+
+
+def test_michelson_finite_grid_convergence() -> None:
+    rows = json.loads((OUTPUTS / "michelson-phase.json").read_text())["quadrature"]
+    assert [row["nodes"] for row in rows] == [2000, 4000, 8000]
+    for row in rows:
+        assert 0 < row["log_gap"] < 4e-5
+        assert np.log(row["ceiling"] / row["retention"]) == pytest.approx(row["log_gap"])
+    assert abs(rows[1]["retention"] - rows[2]["retention"]) < 1e-6
+
+
+def test_paired_classifier_distributions() -> None:
+    paired = json.loads((OUTPUTS / "door3-classifier.json").read_text())["paired"]
+    draws = paired["replicates"]
+    assert len(draws) == 30
+    assert all([step["n_per_class"] for step in draw] == [15, 60, 300] for draw in draws)
+    for name in ("true_retention", "surrogate_retention", "closure_residual"):
+        values = [[step[name] for step in draw] for draw in draws]
+        quantiles = np.quantile(values, [0.1, 0.5, 0.9], axis=0)
+        np.testing.assert_allclose(quantiles, paired["quantiles_by_size"][name])
+    true = paired["quantiles_by_size"]["true_retention"]
+    assert true[1][2] > true[1][0]
+    assert paired["flat_ratio"]["closure_residual"] == 0
+    assert paired["flat_ratio"]["ratio_rmse"] > 0.5
+
+
+def test_held_out_template_fits_and_split_sensitivity() -> None:
+    demo = json.loads(HEP_PYHF_METRICS.read_text())
+    assert set(demo["held_out"]) == {"a_to_b", "b_to_a"}
+    for split in demo["held_out"].values():
+        for row in split.values():
+            assert row["pyhf_sigma_mu_tes_fixed"] == pytest.approx(
+                row["study_sigma_mu_tes_fixed"], rel=1e-5
+            )
+            assert row["pyhf_sigma_mu"] == pytest.approx(
+                row["study_sigma_mu_central_difference"], rel=1e-3
+            )
+            assert row["study_sigma_mu_mc_inflated"] > row["study_sigma_mu"]
+    runs = json.loads((OUTPUTS / "hep-classifier.json").read_text())["downstream"][
+        "split_sensitivity"
+    ]
+    assert {(r["seed"], r["train_half"]) for r in runs} == {
+        (seed, half) for seed in range(8, 12) for half in (0, 1)
+    }
+    for run in runs:
+        rules = run["rules"]
+        assert rules["ds_rule"]["sigma_mu"] < rules["classifier_logit_equal_width"]["sigma_mu"]

@@ -9,6 +9,14 @@ An `[Unreleased]` section is created by the first change that lands after a rele
 deliberately carries no empty one: a standing `unreleased` heading was dated by a later commit
 once already, which retroactively asserted that unshipped work had shipped.
 
+## [Unreleased]
+
+### Fixed
+
+- Empty bins have zero effective sample size without invalid NumPy division.
+- Weighted k-means records and ranks restarts by the returned centers and their final hard
+  objective. Row chunks bound the working memory for dense distance calculations.
+
 ## [0.4.0] — 2026-10-18
 
 **Breaking:** the top level is cut to a core plus five public submodules, and iteration caps are

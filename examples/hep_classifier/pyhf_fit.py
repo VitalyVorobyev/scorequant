@@ -121,11 +121,7 @@ def sigma_mu(model: pyhf.pdf.Model, *, tes_floating: bool) -> float:
     return float(np.sqrt(covariance[mu, mu]))
 
 
-def run_demo(study_path: Path = STUDY_PATH) -> dict[str, object]:
-    """Fit every rule in `RULES` and return the pyhf and study uncertainties side by side."""
-    pyhf.set_backend("numpy", "scipy")
-    study = json.loads(study_path.read_text(encoding="utf-8"))
-    downstream = study["downstream"]["all_events"]
+def _fit_rules(downstream: dict[str, object]) -> dict[str, object]:
     rules: dict[str, object] = {}
     for key in RULES:
         row = downstream["rules"][key]
@@ -136,18 +132,33 @@ def run_demo(study_path: Path = STUDY_PATH) -> dict[str, object]:
         )
         rules[key] = {
             "label": row["label"],
+            "study_sigma_mu_mc_inflated": row["sigma_mu_mc_inflated"],
             "pyhf_sigma_mu_tes_fixed": sigma_mu(model, tes_floating=False),
             "pyhf_sigma_mu": sigma_mu(model, tes_floating=True),
             "study_sigma_mu_tes_fixed": row["sigma_mu_tes_fixed"],
             "study_sigma_mu": row["sigma_mu"],
             "study_sigma_mu_central_difference": row["sigma_mu_central_difference"],
         }
+    return rules
+
+
+def run_demo(study_path: Path = STUDY_PATH) -> dict[str, object]:
+    """Fit every rule in `RULES` and return the pyhf and study uncertainties side by side."""
+    pyhf.set_backend("numpy", "scipy")
+    study = json.loads(study_path.read_text(encoding="utf-8"))
+    downstream = study["downstream"]["all_events"]
     return {
         "pyhf_version": pyhf.__version__,
         "backend": "numpy",
         "optimizer": "scipy",
         "tes_histosys_points": [TES_DOWN, TES_UP],
-        "rules": rules,
+        "rules": _fit_rules(downstream),
+        "held_out": {
+            name: _fit_rules(split)
+            for name, split in zip(
+                ("a_to_b", "b_to_a"), study["downstream"]["held_out"], strict=True
+            )
+        },
     }
 
 

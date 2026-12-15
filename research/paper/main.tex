@@ -45,8 +45,8 @@ known facts about score-function quantizers and Hartigan's $k$-means method; the
 determinant criterion for a vector parameter. The proof is machine-checked in Lean~4 with
 Mathlib. We also give exact examples showing that the iteration ``assign to the nearest centroid
 in the current metric'' can decrease the objective, that a strict nearest-centroid labelling need
-not be stable, and that a global optimum of the profiled $D_s$ criterion can violate the
-nearest-centroid rule of its own efficient metric.
+not be stable, and that a global optimum of the profiled $D_s$ criterion can be impossible to realize
+by any partition into convex cells.
 \end{abstract}
 
 \maketitle
@@ -91,10 +91,9 @@ and that this rule reproduces the training labels without any tie-breaking conve
 
 The contribution is modest and structural. It is not a new algorithm: the exchange algorithm and
 its update formulas are known, and we credit them in Section~\ref{sec:moves}. What we add is the
-theorem, its machine-checked proof, and exact examples marking where it stops. Two of them are
-new for the D criterion: the batch nearest-centroid iteration can decrease the objective, and
+theorem, its machine-checked proof, and exact examples marking where it stops. For the vector criterion, the batch nearest-centroid iteration can decrease the objective, and
 with nuisance parameters profiled out even a global optimum can violate the nearest-centroid
-rule of its own efficient metric. Two others are one-dimensional, where D coincides with
+rule of its own efficient metric or even require a nonconvex cell. Two others are one-dimensional, where D coincides with
 $k$-means, and restate known facts: a strict nearest-centroid labelling need not be
 stable~\cite{telgarsky2010}, and unmerged duplicate scores break the conclusion. They are
 included to show that the hypotheses of the theorem are needed.
@@ -593,12 +592,15 @@ $\log\det\Ib$ in a way that the comparison in $G_s$ does not see.
 The following example shows that the conclusion fails even at a global optimum.
 
 \begin{proposition}[a non-geometric global $D_s$ optimum]\label{prop:ds}
-Take the eight equal-weight scores
-$(2,1),(1,7),(-4,5),(3,-8),(-2,6),(1,-8),(5,4),(6,-6)$, centred by subtracting their mean
+Take eight scores of equal weight,
+\[
+(2,1),(1,7),(-4,5),(3,-8),(-2,6),(1,-8),(5,4),(6,-6),
+\]
+and subtract their mean
 $(\tfrac32,\tfrac18)$, with $p=1$ and $K=3$. All $966$ partitions into three nonempty cells have
 a nonsingular nuisance block. The unique optimum, up to relabelling the cells, is
-$z^*=(1,1,2,1,1,2,3,3)$ with $S_\psi=\tfrac{6241}{984}$; the runner-up has
-$\tfrac{4232}{669}$. At $z^*$,
+$z^*=(1,1,2,1,1,2,3,3)$ with $S_\psi=\tfrac{6241}{984}$. Second place gives
+$\tfrac{4232}{669}$. The optimum gives
 \[
 I(z^*)=\begin{pmatrix}\tfrac{51}8&-\tfrac14\\[2pt]-\tfrac14&\tfrac{123}{64}\end{pmatrix},
 \qquad e(s)=s_1+\tfrac{16}{123}\,s_2 ,
@@ -612,9 +614,84 @@ Since $p=1$, nearest-centroid in $G_s$ means nearest in the single coordinate $e
 nearest-centroid rule of $G_s$ would cut $e$ into intervals; $z^*$ is not of that form. The
 example shows that no analogue of Corollary~\ref{cor:global} holds for $D_s$ with the
 optimum's own efficient metric, so a finite profiled labelling cannot in general be compiled the
-way a D labelling can. It does not show that $z^*$ is unrealizable by every nearest-centroid
-rule: some fixed metric, or some other affine rule, under which $z^*$ is a Voronoi partition may
-exist, and we have not examined this. Nor does it say anything about the population problem.
+way a D labelling can. The same centroids do realize $z^*$ in another metric.
+Indeed, take $H=\left(\begin{smallmatrix}5&1\\1&1\end{smallmatrix}\right)$,
+positive definite by its leading minors $5$ and $4$. Substitution gives
+\[
+\min_{i,\,c\ne z_i^*}
+\left(\|s_i-\mu_c\|_H^2-\|s_i-\mu_{z_i^*}\|_H^2\right)=47/4.
+\]
+Thus failure in the efficient metric alone cannot preclude a strictly realizing
+metric. For fixed labels and centroids, the general finite feasibility question
+is convex. Write $A_{ic}=(s_i-\mu_c)(s_i-\mu_c)^\top$. A strictly realizing
+positive definite metric exists exactly when some symmetric $H$ satisfies
+$H\succeq \mathrm{Id}$ and
+$\mathrm{tr}(H(A_{ic}-A_{i,z_i}))\ge 1$ for every competitor $c\ne z_i$.
+Necessity follows by scaling a strict solution, since the least eigenvalue
+and all finitely many margins are positive. Sufficiency follows directly
+from the distance formula. This criterion supplies neither a canonical choice
+of metric nor a population guarantee.
+
+\begin{proposition}[the cost of convex cells]\label{prop:convex}
+With one parameter of interest, one nuisance and three nonempty cells,
+consider the six equally weighted scores
+\[
+(9,11),\ (-3,-13),\ (27,-7),\ (-33,-1),\ (3,5),\ (-3,5).
+\]
+The maximum profiled information for the first coordinate is $256$.
+Restricting the rule to convex cells reduces it to $5547/22$.
+\end{proposition}
+
+\begin{proof}
+These scores sum to zero. They are realized at the origin by the probability
+model $p_i(\theta)\propto\exp(\theta^\top s_i)$.
+For a finite exhaustive check, enumerate strings of length six on
+$\{1,2,3\}$ starting with $1$, using all symbols and introducing $2$ before $3$.
+Each unlabelled partition occurs once. For each string compute
+$I=\sum_c t_ct_c^\top/(6n_c)$ with $t_c$ the sum of scores in cell $c$ and
+$n_c$ its size. All $90$ strings have $I_{22}>0$. The two largest values of
+$I_{11}-I_{12}^2/I_{22}$, in descending order with multiplicities, are
+\[
+(256,\ 112321),\qquad (5547/22,\ 112311).
+\]
+The rational enumeration is in \texttt{check\_numbers.py}. The winner has
+$I=\left(\begin{smallmatrix}257&1\\1&1\end{smallmatrix}\right)$.
+But $s_5=(3s_1+s_2+2s_6)/6$ is strictly inside the triangle of three
+points in cell $1$ and has label $2$. Convexity rules this out.
+Thresholds $-20$ and $20$ on the first coordinate, with labels $3,1,2$
+from left to right, realize the runner-up.
+\end{proof}
+
+The loss $85/22$ is in information units, before taking logarithms.
+The obstruction applies even to freely chosen sites in a common Mahalanobis
+metric with a fixed priority for ties, since pairwise comparisons give
+half-spaces. It concerns a deterministic partition of indivisible atoms.
+Send the fifth atom to cell $1$ with probability $t$ and to cell $2$
+otherwise, keeping the other assignments fixed. The resulting cell masses
+are $(3+t,2-t,1)/6$. Substituting their moments gives
+\[
+ S_\psi(t)=\frac{(96+162t)^2}{36+114t+114t^2}.
+\]
+The derivative has the sign of $720-3420t$. Hence the best split on this
+path is $t=4/19$, giving $4944/19>256$. This value lower-bounds the
+unrestricted randomized optimum. Both deterministic endpoints lose
+information relative to the interior split.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{profiled-geometry.png}
+\caption{The six atoms in Proposition~\ref{prop:convex}. Left, any convex
+cell containing points $1,2,6$ must contain point $5$, which the optimum
+assigns elsewhere. Right, the best convex partition changes only that label.
+Dashed lines show one pair of thresholds realizing it.}
+\end{figure}
+
+The deterministic obstruction persists under sufficiently small perturbations
+within the class of zero-mean score laws on six atoms. All nuisance blocks
+stay positive and the strict objective gap persists by continuity over a
+finite set. The three barycentric coordinates stay positive because the
+triangle has nonzero area. Thus an exact tie or a collinearity is not
+responsible for the failure.
 
 \section{A remark on estimated scores}\label{sec:estimated}
 

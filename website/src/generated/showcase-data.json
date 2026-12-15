@@ -535,7 +535,7 @@
           {
             "bins": 5,
             "macroRmse": 0.030002,
-            "heldOutEfficiency": 0.391105,
+            "heldOutEfficiency": 0.390804,
             "minimumBinCount": 39
           },
           {

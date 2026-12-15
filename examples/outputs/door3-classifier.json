@@ -24,51 +24,51 @@
   "ladder": [
     {
       "n_per_class": 15,
-      "surrogate_retention": 0.9658172725352395,
-      "true_retention": 0.8847073332065981,
-      "closure_residual": 0.041996896266937256
+      "surrogate_retention": 0.9658175491507007,
+      "true_retention": 0.8847074988037688,
+      "closure_residual": 0.04201240510407278
     },
     {
       "n_per_class": 60,
-      "surrogate_retention": 0.9691271803067208,
-      "true_retention": 0.9520925875021676,
-      "closure_residual": 0.018507421016693115
+      "surrogate_retention": 0.9691264412750928,
+      "true_retention": 0.9520923868674486,
+      "closure_residual": 0.018493975196617773
     },
     {
       "n_per_class": 300,
-      "surrogate_retention": 0.9699531778931494,
-      "true_retention": 0.9664657111274955,
-      "closure_residual": 0.0032369494438171387
+      "surrogate_retention": 0.9699526572755302,
+      "true_retention": 0.9664656106201198,
+      "closure_residual": 0.00323097812716866
     }
   ],
   "surrogate_gap": {
     "rows": [
       {
         "n_per_class": 15,
-        "gap": 0.08110993932864141
+        "gap": 0.08111005034693197
       },
       {
         "n_per_class": 60,
-        "gap": 0.017034592804553217
+        "gap": 0.017034054407644272
       },
       {
         "n_per_class": 300,
-        "gap": 0.0034874667656539238
+        "gap": 0.0034870466554103308
       }
     ],
     "largest_n_per_class": 15,
-    "largest_gap": 0.08110993932864141
+    "largest_gap": 0.08111005034693197
   },
   "exact_ceiling": {
-    "retention": 0.9724151487580928,
-    "closure_residual": 0.001746535301208496
+    "retention": 0.9724154070639321,
+    "closure_residual": 0.0017778421647745013
   },
   "closure_measure_mismatch": {
     "description": "ratio_closure_report evaluated on train_observations (the 0.3/0.7 reference mixture) instead of the 0.5/0.5 training mixture the exact provider's ratios are actually defined against. This residual is not estimator error: it is present even for a perfect (exact) score, and it is what the check reports when handed the wrong measure. Compare exact_ceiling.closure_residual, which evaluates the same ratios on the correct measure instead.",
-    "wrong_measure_residual": 0.1799619197845459,
+    "wrong_measure_residual": 0.17996137811323232,
     "analytic_reference_measure_ratio_means": [
-      0.8410626055896501,
-      1.1589373947070176
+      0.8410626056585511,
+      1.1589373943249435
     ]
   },
   "naive_binning": {
@@ -76,30 +76,30 @@
     "rows": [
       {
         "n_per_class": 15,
-        "equal_frequency_retention": 0.884225968823333,
-        "equal_width_retention": 0.8648227463990631,
-        "true_retention": 0.8847073332065981
+        "equal_frequency_retention": 0.8842252591711967,
+        "equal_width_retention": 0.8648228383054688,
+        "true_retention": 0.8847074988037688
       },
       {
         "n_per_class": 60,
-        "equal_frequency_retention": 0.9304424517429776,
-        "equal_width_retention": 0.9365844078803958,
-        "true_retention": 0.9520925875021676
+        "equal_frequency_retention": 0.9304417845498518,
+        "equal_width_retention": 0.9365842385560991,
+        "true_retention": 0.9520923868674486
       },
       {
         "n_per_class": 300,
-        "equal_frequency_retention": 0.9377758518182528,
-        "equal_width_retention": 0.9678089030483656,
-        "true_retention": 0.9664657111274955
+        "equal_frequency_retention": 0.9377751388349206,
+        "equal_width_retention": 0.967808988102445,
+        "true_retention": 0.9664656106201198
       }
     ],
     "exact_ceiling": {
       "n_per_class": null,
-      "equal_frequency_retention": 0.9377797226101509,
-      "equal_width_retention": 0.9678547355857964,
-      "true_retention": 0.9724151487580928
+      "equal_frequency_retention": 0.9377790966853589,
+      "equal_width_retention": 0.9678547607505718,
+      "true_retention": 0.9724154070639321
     },
-    "largest_gap": 0.015508179621771867,
+    "largest_gap": 0.015508148311349501,
     "largest_gap_n_per_class": 60
   },
   "provenance": {
@@ -112,6 +112,672 @@
       "provenance_kind": "exact",
       "exact_fisher": true,
       "information_kind": "exact_fisher"
+    }
+  },
+  "paired": {
+    "replicates": [
+      [
+        {
+          "n_per_class": 15,
+          "surrogate_retention": 0.9715269843402892,
+          "true_retention": 0.8892332125364351,
+          "closure_residual": 0.09066382403637085
+        },
+        {
+          "n_per_class": 60,
+          "surrogate_retention": 0.9720509505128848,
+          "true_retention": 0.9522305097377317,
+          "closure_residual": 0.0017253899876843448
+        },
+        {
+          "n_per_class": 300,
+          "surrogate_retention": 0.9766721599950046,
+          "true_retention": 0.9687882409572789,
+          "closure_residual": 0.021466409903558636
+        }
+      ],
+      [
+        {
+          "n_per_class": 15,
+          "surrogate_retention": 0.9622667379616707,
+          "true_retention": 0.6055222800409823,
+          "closure_residual": 0.03252248193872154
+        },
+        {
+          "n_per_class": 60,
+          "surrogate_retention": 0.9746446301644219,
+          "true_retention": 0.9465452614370345,
+          "closure_residual": 0.07057339084039516
+        },
+        {
+          "n_per_class": 300,
+          "surrogate_retention": 0.9754813269595237,
+          "true_retention": 0.9727535957937877,
+          "closure_residual": 0.001061156247992967
+        }
+      ],
+      [
+        {
+          "n_per_class": 15,
+          "surrogate_retention": 0.965557389040946,
+          "true_retention": 0.8267575344169558,
+          "closure_residual": 0.01852511988025074
+        },
+        {
+          "n_per_class": 60,
+          "surrogate_retention": 0.9733892429660136,
+          "true_retention": 0.9397016769945313,
+          "closure_residual": 0.10149888454514011
+        },
+        {
+          "n_per_class": 300,
+          "surrogate_retention": 0.9776822911518525,
+          "true_retention": 0.967282246237912,
+          "closure_residual": 0.020563837868530555
+        }
+      ],
+      [
+        {
+          "n_per_class": 15,
+          "surrogate_retention": 0.9310955488476876,
+          "true_retention": 0.8380317027711226,
+          "closure_residual": 0.053914426172815166
+        },
+        {
+          "n_per_class": 60,
+          "surrogate_retention": 0.9743899327873453,
+          "true_retention": 0.9497490865046381,
+          "closure_residual": 0.014562710263420264
+        },
+        {
+          "n_per_class": 300,
+          "surrogate_retention": 0.975544586529743,
+          "true_retention": 0.9765241370601369,
+          "closure_residual": 0.00037837149995589847
+        }
+      ],
+      [
+        {
+          "n_per_class": 15,
+          "surrogate_retention": 0.9548930455017962,
+          "true_retention": 0.7054969696932128,
+          "closure_residual": 0.012254554013882313
+        },
+        {
+          "n_per_class": 60,
+          "surrogate_retention": 0.9686878503093012,
+          "true_retention": 0.9041648096731858,
+          "closure_residual": 0.016880109415181144
+        },
+        {
+          "n_per_class": 300,
+          "surrogate_retention": 0.9729681751433941,
+          "true_retention": 0.9750325829836796,
+          "closure_residual": 0.012997895971235573
+        }
+      ],
+      [
+        {
+          "n_per_class": 15,
+          "surrogate_retention": 0.9697401271904001,
+          "true_retention": 0.6292864694440272,
+          "closure_residual": 0.0733355581000269
+        },
+        {
+          "n_per_class": 60,
+          "surrogate_retention": 0.9740697158904265,
+          "true_retention": 0.8678146179182415,
+          "closure_residual": 0.11529159567774583
+        },
+        {
+          "n_per_class": 300,
+          "surrogate_retention": 0.9737287109343067,
+          "true_retention": 0.973766060066301,
+          "closure_residual": 0.005237691956232027
+        }
+      ],
+      [
+        {
+          "n_per_class": 15,
+          "surrogate_retention": 0.9664381794474725,
+          "true_retention": 0.9248039098102367,
+          "closure_residual": 0.02218224520175216
+        },
+        {
+          "n_per_class": 60,
+          "surrogate_retention": 0.9731251578977139,
+          "true_retention": 0.9477770727731288,
+          "closure_residual": 0.011098447112552812
+        },
+        {
+          "n_per_class": 300,
+          "surrogate_retention": 0.9741806521488915,
+          "true_retention": 0.9672045856278115,
+          "closure_residual": 0.008371654490064273
+        }
+      ],
+      [
+        {
+          "n_per_class": 15,
+          "surrogate_retention": 0.9410556916493886,
+          "true_retention": 0.8180148582151352,
+          "closure_residual": 0.08458728239656299
+        },
+        {
+          "n_per_class": 60,
+          "surrogate_retention": 0.9736189400525792,
+          "true_retention": 0.9338136664305131,
+          "closure_residual": 0.08608924285798658
+        },
+        {
+          "n_per_class": 300,
+          "surrogate_retention": 0.9774218897155086,
+          "true_retention": 0.9763409869698336,
+          "closure_residual": 0.0401306520064284
+        }
+      ],
+      [
+        {
+          "n_per_class": 15,
+          "surrogate_retention": 0.9678044408967476,
+          "true_retention": 0.8804546889568337,
+          "closure_residual": 0.09099240849063606
+        },
+        {
+          "n_per_class": 60,
+          "surrogate_retention": 0.9688711497312508,
+          "true_retention": 0.9580373143803314,
+          "closure_residual": 0.02738807269203658
+        },
+        {
+          "n_per_class": 300,
+          "surrogate_retention": 0.97165322329969,
+          "true_retention": 0.9599822257661038,
+          "closure_residual": 0.008254410239371124
+        }
+      ],
+      [
+        {
+          "n_per_class": 15,
+          "surrogate_retention": 0.9511123133748103,
+          "true_retention": 0.8289692545065817,
+          "closure_residual": 0.027019563179506267
+        },
+        {
+          "n_per_class": 60,
+          "surrogate_retention": 0.9735298172971959,
+          "true_retention": 0.9679830299119448,
+          "closure_residual": 0.026697606076629743
+        },
+        {
+          "n_per_class": 300,
+          "surrogate_retention": 0.9756577693882428,
+          "true_retention": 0.9742894267534818,
+          "closure_residual": 0.004899509757149145
+        }
+      ],
+      [
+        {
+          "n_per_class": 15,
+          "surrogate_retention": 0.9717142750232864,
+          "true_retention": 0.9431271805346416,
+          "closure_residual": 0.14142664698779983
+        },
+        {
+          "n_per_class": 60,
+          "surrogate_retention": 0.9742822148118722,
+          "true_retention": 0.9345596712189326,
+          "closure_residual": 0.07944355230732114
+        },
+        {
+          "n_per_class": 300,
+          "surrogate_retention": 0.9754468673075,
+          "true_retention": 0.9642280838751139,
+          "closure_residual": 0.03458271066286889
+        }
+      ],
+      [
+        {
+          "n_per_class": 15,
+          "surrogate_retention": 0.9417421516094997,
+          "true_retention": 0.8716731286404689,
+          "closure_residual": 0.010369806826290295
+        },
+        {
+          "n_per_class": 60,
+          "surrogate_retention": 0.9745383008706109,
+          "true_retention": 0.9429550428632631,
+          "closure_residual": 0.0601784362458988
+        },
+        {
+          "n_per_class": 300,
+          "surrogate_retention": 0.9762614914819384,
+          "true_retention": 0.9767172302347632,
+          "closure_residual": 0.015479933946030533
+        }
+      ],
+      [
+        {
+          "n_per_class": 15,
+          "surrogate_retention": 0.9552165455805197,
+          "true_retention": 0.8062029982940616,
+          "closure_residual": 0.018094139110366725
+        },
+        {
+          "n_per_class": 60,
+          "surrogate_retention": 0.9714447870762666,
+          "true_retention": 0.8742310887363595,
+          "closure_residual": 0.018389243794764365
+        },
+        {
+          "n_per_class": 300,
+          "surrogate_retention": 0.9741573455686624,
+          "true_retention": 0.9607079594980015,
+          "closure_residual": 0.009536826652825181
+        }
+      ],
+      [
+        {
+          "n_per_class": 15,
+          "surrogate_retention": 0.9676075302418818,
+          "true_retention": 0.7710092336485814,
+          "closure_residual": 0.13789446178576448
+        },
+        {
+          "n_per_class": 60,
+          "surrogate_retention": 0.9740059587986903,
+          "true_retention": 0.9625153275103299,
+          "closure_residual": 0.015757494422043994
+        },
+        {
+          "n_per_class": 300,
+          "surrogate_retention": 0.9761060580258165,
+          "true_retention": 0.9735149560861674,
+          "closure_residual": 0.001875996003390723
+        }
+      ],
+      [
+        {
+          "n_per_class": 15,
+          "surrogate_retention": 0.9662878311406713,
+          "true_retention": 0.7596937270456399,
+          "closure_residual": 0.04846429188127699
+        },
+        {
+          "n_per_class": 60,
+          "surrogate_retention": 0.9729699278999477,
+          "true_retention": 0.95299422288804,
+          "closure_residual": 0.07101392901779202
+        },
+        {
+          "n_per_class": 300,
+          "surrogate_retention": 0.9764776613351821,
+          "true_retention": 0.9766165813763117,
+          "closure_residual": 0.007103867811722897
+        }
+      ],
+      [
+        {
+          "n_per_class": 15,
+          "surrogate_retention": 0.9601362738821078,
+          "true_retention": 0.7589622124538736,
+          "closure_residual": 0.006828740075316864
+        },
+        {
+          "n_per_class": 60,
+          "surrogate_retention": 0.97355124652219,
+          "true_retention": 0.9324969099108363,
+          "closure_residual": 0.013231690769603288
+        },
+        {
+          "n_per_class": 300,
+          "surrogate_retention": 0.9738854305728133,
+          "true_retention": 0.9648564783394107,
+          "closure_residual": 0.01662781365499888
+        }
+      ],
+      [
+        {
+          "n_per_class": 15,
+          "surrogate_retention": 0.9650949410535756,
+          "true_retention": 0.7968954848759388,
+          "closure_residual": 0.05500464096869018
+        },
+        {
+          "n_per_class": 60,
+          "surrogate_retention": 0.9704068289163641,
+          "true_retention": 0.9596604641404626,
+          "closure_residual": 0.04596801220053037
+        },
+        {
+          "n_per_class": 300,
+          "surrogate_retention": 0.975933625471521,
+          "true_retention": 0.9748040785863215,
+          "closure_residual": 0.0011831789107936697
+        }
+      ],
+      [
+        {
+          "n_per_class": 15,
+          "surrogate_retention": 0.9668463524197212,
+          "true_retention": 0.9293408381426851,
+          "closure_residual": 0.03862237831864612
+        },
+        {
+          "n_per_class": 60,
+          "surrogate_retention": 0.9694947555007742,
+          "true_retention": 0.9689435459880547,
+          "closure_residual": 0.013794947233195742
+        },
+        {
+          "n_per_class": 300,
+          "surrogate_retention": 0.9728534475665811,
+          "true_retention": 0.9571626898744571,
+          "closure_residual": 0.025270743253267502
+        }
+      ],
+      [
+        {
+          "n_per_class": 15,
+          "surrogate_retention": 0.967766950653063,
+          "true_retention": 0.9543925599921895,
+          "closure_residual": 0.004043739344918751
+        },
+        {
+          "n_per_class": 60,
+          "surrogate_retention": 0.9714150565919166,
+          "true_retention": 0.9506424450080719,
+          "closure_residual": 0.0041517583403980485
+        },
+        {
+          "n_per_class": 300,
+          "surrogate_retention": 0.9719652081943931,
+          "true_retention": 0.9578052729172071,
+          "closure_residual": 0.010241631250358596
+        }
+      ],
+      [
+        {
+          "n_per_class": 15,
+          "surrogate_retention": 0.9748291838233498,
+          "true_retention": 0.9472007393547429,
+          "closure_residual": 0.10794732046909639
+        },
+        {
+          "n_per_class": 60,
+          "surrogate_retention": 0.9759011345134024,
+          "true_retention": 0.9692894921403687,
+          "closure_residual": 0.07184311761406836
+        },
+        {
+          "n_per_class": 300,
+          "surrogate_retention": 0.9768689321641334,
+          "true_retention": 0.9731532761838054,
+          "closure_residual": 0.05772867871825116
+        }
+      ],
+      [
+        {
+          "n_per_class": 15,
+          "surrogate_retention": 0.9665277416429696,
+          "true_retention": 0.7525324207120353,
+          "closure_residual": 0.00018917215803582188
+        },
+        {
+          "n_per_class": 60,
+          "surrogate_retention": 0.9728731994047526,
+          "true_retention": 0.9146593747810293,
+          "closure_residual": 0.030702947008209858
+        },
+        {
+          "n_per_class": 300,
+          "surrogate_retention": 0.9759956956069233,
+          "true_retention": 0.9738117491566612,
+          "closure_residual": 0.034405180170693495
+        }
+      ],
+      [
+        {
+          "n_per_class": 15,
+          "surrogate_retention": 0.9623398350472255,
+          "true_retention": 0.7798878858740359,
+          "closure_residual": 0.018331144284207568
+        },
+        {
+          "n_per_class": 60,
+          "surrogate_retention": 0.9737851607883203,
+          "true_retention": 0.8976236367068512,
+          "closure_residual": 0.004219277700006296
+        },
+        {
+          "n_per_class": 300,
+          "surrogate_retention": 0.9740386016597482,
+          "true_retention": 0.9724010585066393,
+          "closure_residual": 0.012349876883148925
+        }
+      ],
+      [
+        {
+          "n_per_class": 15,
+          "surrogate_retention": 0.9542246229282351,
+          "true_retention": 0.7717132576237443,
+          "closure_residual": 0.005891291791885633
+        },
+        {
+          "n_per_class": 60,
+          "surrogate_retention": 0.9692992807869935,
+          "true_retention": 0.9380427843936053,
+          "closure_residual": 0.01605380822751412
+        },
+        {
+          "n_per_class": 300,
+          "surrogate_retention": 0.9740459764938482,
+          "true_retention": 0.9731578099737072,
+          "closure_residual": 0.003669290080453802
+        }
+      ],
+      [
+        {
+          "n_per_class": 15,
+          "surrogate_retention": 0.969141299524138,
+          "true_retention": 0.8745136091045553,
+          "closure_residual": 0.05029768785657418
+        },
+        {
+          "n_per_class": 60,
+          "surrogate_retention": 0.9724620564708981,
+          "true_retention": 0.9647055058789396,
+          "closure_residual": 0.034201582105650274
+        },
+        {
+          "n_per_class": 300,
+          "surrogate_retention": 0.9774886649005096,
+          "true_retention": 0.9645476321909645,
+          "closure_residual": 0.030390591829086766
+        }
+      ],
+      [
+        {
+          "n_per_class": 15,
+          "surrogate_retention": 0.9682991193704783,
+          "true_retention": 0.7536770306577437,
+          "closure_residual": 0.07563958537179938
+        },
+        {
+          "n_per_class": 60,
+          "surrogate_retention": 0.9736950415708572,
+          "true_retention": 0.9587602488676602,
+          "closure_residual": 0.0789049448499759
+        },
+        {
+          "n_per_class": 300,
+          "surrogate_retention": 0.9780694119505101,
+          "true_retention": 0.9789212894284566,
+          "closure_residual": 0.027923193774914035
+        }
+      ],
+      [
+        {
+          "n_per_class": 15,
+          "surrogate_retention": 0.9340215094577797,
+          "true_retention": 0.845940860511118,
+          "closure_residual": 0.04685308736855287
+        },
+        {
+          "n_per_class": 60,
+          "surrogate_retention": 0.9750256211181794,
+          "true_retention": 0.9689913164399443,
+          "closure_residual": 0.01489916273280334
+        },
+        {
+          "n_per_class": 300,
+          "surrogate_retention": 0.9762870165998798,
+          "true_retention": 0.9753834279025657,
+          "closure_residual": 0.0019364718875258813
+        }
+      ],
+      [
+        {
+          "n_per_class": 15,
+          "surrogate_retention": 0.9739056519112066,
+          "true_retention": 0.9425369886158853,
+          "closure_residual": 0.153606005050981
+        },
+        {
+          "n_per_class": 60,
+          "surrogate_retention": 0.9773234175517233,
+          "true_retention": 0.9757382066351997,
+          "closure_residual": 0.08294897602403006
+        },
+        {
+          "n_per_class": 300,
+          "surrogate_retention": 0.9779637090549905,
+          "true_retention": 0.9775977001950773,
+          "closure_residual": 0.0019619744392220806
+        }
+      ],
+      [
+        {
+          "n_per_class": 15,
+          "surrogate_retention": 0.969480979810226,
+          "true_retention": 0.9196541140942889,
+          "closure_residual": 0.06751530387797533
+        },
+        {
+          "n_per_class": 60,
+          "surrogate_retention": 0.9711674342903328,
+          "true_retention": 0.9574886263917102,
+          "closure_residual": 0.008308870904968457
+        },
+        {
+          "n_per_class": 300,
+          "surrogate_retention": 0.9726334461842668,
+          "true_retention": 0.972520468580101,
+          "closure_residual": 0.01757246128716461
+        }
+      ],
+      [
+        {
+          "n_per_class": 15,
+          "surrogate_retention": 0.9752414656394705,
+          "true_retention": 0.9619307213338054,
+          "closure_residual": 0.05237571701278432
+        },
+        {
+          "n_per_class": 60,
+          "surrogate_retention": 0.9755396261095362,
+          "true_retention": 0.9583947842982119,
+          "closure_residual": 0.056675852629544554
+        },
+        {
+          "n_per_class": 300,
+          "surrogate_retention": 0.9742859971418717,
+          "true_retention": 0.9648409209517029,
+          "closure_residual": 0.021678085142575743
+        }
+      ],
+      [
+        {
+          "n_per_class": 15,
+          "surrogate_retention": 0.9590957890299305,
+          "true_retention": 0.7844433803442938,
+          "closure_residual": 0.02506227301834918
+        },
+        {
+          "n_per_class": 60,
+          "surrogate_retention": 0.9726128945083304,
+          "true_retention": 0.9597863692273386,
+          "closure_residual": 0.015356654810878556
+        },
+        {
+          "n_per_class": 300,
+          "surrogate_retention": 0.9746256024004668,
+          "true_retention": 0.9687864811053456,
+          "closure_residual": 0.017666967329753036
+        }
+      ]
+    ],
+    "quantile_levels": [
+      0.1,
+      0.5,
+      0.9
+    ],
+    "quantiles_by_size": {
+      "true_retention": [
+        [
+          0.7478288756101531,
+          0.9035106923765523,
+          0.9606353861248117
+        ],
+        [
+          0.8278633944617687,
+          0.9514364773729018,
+          0.9729534359887966
+        ],
+        [
+          0.9435345364166517,
+          0.9689483230332436,
+          0.9766266462621569
+        ]
+      ],
+      "surrogate_retention": [
+        [
+          0.9416735056134886,
+          0.9694752080293961,
+          0.9728314474283497
+        ],
+        [
+          0.9663630052940719,
+          0.9734595301316047,
+          0.9755129567446333
+        ],
+        [
+          0.9719334127120784,
+          0.975077021617315,
+          0.9775080275256438
+        ]
+      ],
+      "closure_residual": [
+        [
+          0.006734995246973741,
+          0.007899911584472242,
+          0.001806714294131018
+        ],
+        [
+          0.04765868962491493,
+          0.02704283938433316,
+          0.012673886427192249
+        ],
+        [
+          0.11094203460076324,
+          0.08326300270742572,
+          0.03442293321991104
+        ]
+      ]
+    },
+    "flat_ratio": {
+      "closure_residual": 0.0,
+      "ratio_rmse": 0.6296925169660967
     }
   }
 }

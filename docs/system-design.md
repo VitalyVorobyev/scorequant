@@ -11,10 +11,10 @@ These are the decisions that constrain the code. Everything else is implementati
 2. **Two tasks, two results.** `optimize_partition` labels a fixed weighted sample and has no
    predictor. `fit_quantizer` returns a reusable rule that predicts only from explicit scores
    (`predict_scores`). A finite partition becomes a rule only through `compile_quantizer`, and only
-   when the D geometry theorem guarantees the rule reproduces its labels.
+   when the numerical D geometry checks pass at the optimization tolerance.
 3. **The rule is an artifact.** `Quantizer` holds the transform, centres, metric, names and
    provenance and nothing about the training sample. It saves to a versioned, non-pickle archive
-   that loads and predicts without JAX on any machine; every 1.x release reads format 1.
+   that supports prediction with an explicit NumPy execution configuration without JAX. Every 1.x release reads format 1.
 4. **Measures and score maps are separate.** A source (`ScoreSample`, `ObservationSample`,
    `IntegrationSource`) is the reference measure; a provider maps observations to scores. Model
    density ratios enter through providers, importance ratios through source weights, and the two
@@ -58,8 +58,10 @@ information, objective, rank diagnostics, accepted moves, exchange stability, re
 provenance. It has no prediction method. `compile_quantizer()` is available only for a stable,
 nonsingular D result whose geometry certificate is Voronoi-consistent at the tolerance the
 partition was optimized at:
-the compiled rule reproduces every training label except boundary rows whose relocation gain sits
-inside that tolerance.
+each positive-weight disagreement must be admissible with gain at most that tolerance
+against the original labels. There is no batch guarantee. Zero-weight rows do not enter the
+certificate. Strict reproduction follows in exact arithmetic on distinct positive atoms at
+zero tolerance. A scan cap can leave an unstable result.
 
 `QuantizerResult` owns score-space centers and metric, `predict_scores`, train/validation reports,
 hardening gap, trace, criterion/configuration, source kind, and provenance. There is deliberately
@@ -200,7 +202,9 @@ The exact exchange scan is \(O(NKP^2)\) per accepted move and avoids \(O(N^2)\) 
 exact rank-one interval DP is the one intentional quadratic exception, capped by
 `ScalarDPConfig.max_rows`. The exchange scan, the geometry reports, the soft solver and
 nearest-centre assignment work in row chunks, so their \([N,K,P]\) temporaries stay inside one
-fixed working set; k-means materializes \([N,K]\) distances. Histories store
+fixed working set; k-means also chunks assignments, retaining only
+the winning label and distance per row before a global reduction. The last trace entry records
+the actual returned centers and their hard objective, which selects the restart. Histories store
 aggregate metrics and center snapshots, never per-event responsibilities. `to_dict()` is JSON-ready
 diagnostic state, not a versioned persistence format; that role belongs to `Quantizer.save`, which
 writes a versioned non-pickle artifact holding the rule alone.

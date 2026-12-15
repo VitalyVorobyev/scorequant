@@ -14,7 +14,7 @@ from sklearn.decomposition import PCA
 
 import scorequant as sq
 
-from .closure import ClosureInputs, run_scientific_closure
+from .closure import ClosureInputs, run_scientific_closure, study_soft_seed
 from .data import CLASS_NAMES, REFERENCE_PATIENTS, TEST_PATIENTS, FlowCytData
 from .likelihood import estimate_bin_templates, fit_binned_mixture, fit_unbinned_mixture
 from .scores import (
@@ -50,7 +50,7 @@ class _ExperimentContext:
     patients: np.ndarray
     true_fractions: np.ndarray
     unbinned_fractions: np.ndarray
-    unbinned_convergence: dict[str, int]
+    unbinned_convergence: dict[str, object]
     partition_mask: np.ndarray
     validation_mask: np.ndarray
     template_mask: np.ndarray
@@ -209,13 +209,16 @@ def _fit_patient_fractions(
     test_labels: np.ndarray,
     templates: np.ndarray,
     patients: np.ndarray,
-) -> tuple[np.ndarray, dict[str, int]]:
+) -> tuple[np.ndarray, dict[str, object]]:
     estimates = []
     for patient in patients:
         mask = test.patients == patient
         counts = np.bincount(test_labels[mask], minlength=templates.shape[0])
         estimates.append(fit_binned_mixture(counts, templates))
     return np.asarray([estimate.fractions for estimate in estimates]), {
+        "failed_patients": [
+            int(p) for p, fit in zip(patients, estimates, strict=True) if not fit.converged
+        ],
         "converged_patients": sum(estimate.converged for estimate in estimates),
         "total_patients": len(estimates),
         "maximum_iterations": max(estimate.iterations for estimate in estimates),
@@ -226,9 +229,12 @@ def _fit_unbinned_patient_fractions(
     test: FlowCytData,
     ratios: np.ndarray,
     patients: np.ndarray,
-) -> tuple[np.ndarray, dict[str, int]]:
+) -> tuple[np.ndarray, dict[str, object]]:
     estimates = [fit_unbinned_mixture(ratios[test.patients == patient]) for patient in patients]
     return np.asarray([estimate.fractions for estimate in estimates]), {
+        "failed_patients": [
+            int(p) for p, fit in zip(patients, estimates, strict=True) if not fit.converged
+        ],
         "converged_patients": sum(estimate.converged for estimate in estimates),
         "total_patients": len(estimates),
         "maximum_iterations": max(estimate.iterations for estimate in estimates),
@@ -429,7 +435,7 @@ def _evaluate_bin_count(
         train_source,
         criterion=sq.DOptimality(),
         config=sq.SoftVoronoiConfig(
-            seed=seed,
+            seed=study_soft_seed(n_bins, seed, quick),
             initializer_restarts=3 if quick else 4,
             max_iter=50 if quick else 160,
             record_every=10,
@@ -448,6 +454,7 @@ def _evaluate_bin_count(
         )
         if result.validation_report is None:
             raise AssertionError("validation inputs must produce a validation report")
+        values["seed"] = result.config.seed
         values["validation_d_efficiency"] = result.validation_report.geometric_mean_retention
         values["train_d_efficiency"] = result.train_report.geometric_mean_retention
         values["hardening_gap"] = result.hardening_gap
@@ -737,15 +744,23 @@ def _assemble_metrics(
         {
             "patient": int(patient),
             "true_fractions": truth.tolist(),
+            "target_mae": {
+                name: float(np.mean(np.abs(values[index, :-1] - truth[:-1])))
+                for name, values in predicted.items()
+                if name.endswith(f":{operating_n_bins}")
+            }
+            | {"unbinned": float(np.mean(np.abs(unbinned[:-1] - truth[:-1])))},
             "soft_voronoi_fractions": learned.tolist(),
             "unbinned_classifier_ratio_fractions": unbinned.tolist(),
         }
-        for patient, truth, learned, unbinned in zip(
-            context.patients,
-            context.true_fractions,
-            final_predictions,
-            context.unbinned_fractions,
-            strict=True,
+        for index, (patient, truth, learned, unbinned) in enumerate(
+            zip(
+                context.patients,
+                context.true_fractions,
+                final_predictions,
+                context.unbinned_fractions,
+                strict=True,
+            )
         )
     ]
     metrics["acceptance"] = _acceptance_metrics(metrics, bin_counts)

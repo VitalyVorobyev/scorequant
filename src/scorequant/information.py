@@ -121,7 +121,9 @@ def _hard_bin_statistics(
     weights = sample.effective_weights
     bin_counts = scatter_add(jnp.zeros(n_bins, dtype=jnp.int32), labels, 1)
     squared_weights = scatter_add(jnp.zeros(n_bins, dtype=weights.dtype), labels, weights**2)
-    effective = jnp.where(squared_weights > 0, bin_weights**2 / squared_weights, 0)
+    # Both branches of where are evaluated, including for empty bins.
+    positive = squared_weights > 0
+    effective = jnp.where(positive, bin_weights**2 / jnp.where(positive, squared_weights, 1), 0)
     return _HardBinStatistics(
         fisher=fisher,
         weights=bin_weights,

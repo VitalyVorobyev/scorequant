@@ -165,7 +165,7 @@ def draw_training_mixture(seed: int, n: int) -> np.ndarray:
     return x[:, None]
 
 
-def train_classifier(seed: int, n_per_class: int) -> LogisticRegression:
+def train_classifier(seed: int, n_per_class: int, *, nested: bool = False) -> LogisticRegression:
     """Train a quadratic-feature logistic regression on balanced component samples.
 
     Parameters
@@ -182,6 +182,9 @@ def train_classifier(seed: int, n_per_class: int) -> LogisticRegression:
     """
     rng = np.random.default_rng(seed)
     x_signal = rng.normal(SIGNAL_MU, SIGNAL_SIGMA, n_per_class)
+    # Independent class streams give both classes nested prefixes at each size.
+    if nested:
+        rng = np.random.default_rng([seed, 1])
     x_background = rng.normal(BACKGROUND_MU, BACKGROUND_SIGMA, n_per_class)
     x = np.concatenate([x_signal, x_background])
     y = np.concatenate([np.zeros(n_per_class), np.ones(n_per_class)])
@@ -398,24 +401,30 @@ def _run_rungs(
     n_test: int,
     n_bins: int,
     n_closure: int | None,
+    replicate: int | None = None,
 ) -> list[_RungContext]:
     """Fit a quantizer from an estimated score at each rung of classifier quality.
 
     The shared implementation behind `run_ladder` (which discards the extra
     context) and `run_study`'s naive-binning rows (which reuse it).
     """
+    offset = 0 if replicate is None else 100_000 * (replicate + 1)
     oracle = exact_provider()
-    test_observations = draw_reference_mixture(TEST_SEED, n_test)
+    test_observations = draw_reference_mixture(TEST_SEED + offset, n_test)
     oracle_test_scores = np.asarray(oracle.score(test_observations))
-    train_observations = draw_reference_mixture(TRAIN_SEED, n_train)
+    train_observations = draw_reference_mixture(TRAIN_SEED + offset, n_train)
     # A dedicated sample from the *training* mixture -- the measure every
     # ratio here is actually defined against -- never `train_observations`,
     # which is drawn from the reference mixture instead.
-    closure_observations = draw_training_mixture(CLOSURE_SEED, n_closure or N_CLOSURE)
+    closure_observations = draw_training_mixture(CLOSURE_SEED + offset, n_closure or N_CLOSURE)
 
     contexts: list[_RungContext] = []
     for index, n_per_class in enumerate(n_per_class_values):
-        model = train_classifier(CLASSIFIER_SEED_BASE + index, n_per_class)
+        model = train_classifier(
+            CLASSIFIER_SEED_BASE + (index if replicate is None else offset),
+            n_per_class,
+            nested=replicate is not None,
+        )
         provider = classifier_provider(
             model, description=f"logistic regression, {n_per_class} events per class"
         )
@@ -919,9 +928,48 @@ def make_figure(steps: list[LadderStep]) -> Figure:
     return figure
 
 
+def paired_study() -> dict[str, object]:
+    """Estimate sampling variation conditional on a fixed solver seed."""
+    repeats = example_scale(30, 2)
+    draws = [
+        [
+            asdict(row.step)
+            for row in _run_rungs(
+                n_per_class_values=N_PER_CLASS_VALUES,
+                n_train=N_TRAIN,
+                n_test=N_TEST,
+                n_bins=N_BINS,
+                n_closure=N_CLOSURE,
+                replicate=i,
+            )
+        ]
+        for i in range(repeats)
+    ]
+    # A constant ratio integrates to one under every probability measure.
+    # It erases all class separation even though its normalization is perfect.
+    x = draw_training_mixture(CLOSURE_SEED, N_CLOSURE)
+    ratios = 2 * exact_posteriors(x)
+    flat = np.ones_like(ratios)
+    return {
+        "replicates": draws,
+        "quantile_levels": [0.1, 0.5, 0.9],
+        "quantiles_by_size": {
+            key: np.quantile(
+                [[step[key] for step in draw] for draw in draws], [0.1, 0.5, 0.9], axis=0
+            ).tolist()
+            for key in ("true_retention", "surrogate_retention", "closure_residual")
+        },
+        "flat_ratio": {
+            "closure_residual": sq.ratios.ratio_closure_report(flat, np.ones(len(x))).max_residual,
+            "ratio_rmse": float(np.sqrt(np.mean((ratios - flat) ** 2))),
+        },
+    }
+
+
 def main() -> None:
     """Run the study, then write the committed JSON and figure."""
     study = run_study()
+    study.metrics["paired"] = paired_study()
     METRICS_PATH.parent.mkdir(parents=True, exist_ok=True)
     with METRICS_PATH.open("w", encoding="utf-8") as stream:
         json.dump(study.metrics, stream, indent=2)

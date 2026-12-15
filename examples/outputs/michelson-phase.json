@@ -22,7 +22,7 @@
       "d_optimal_retention": 0.7227396781750588,
       "profiled_retention": 0.862929901630743,
       "ceiling_retention": 0.8672261564340735,
-      "bound_gap": 0.004966330769635263,
+      "bound_gap": 0.004966330769634819,
       "equal_width_runs": [
         [
           0.0,
@@ -495,7 +495,7 @@
       "d_optimal_retention": 0.8806301891569168,
       "profiled_retention": 0.9713517517565993,
       "ceiling_retention": 0.9714145890040462,
-      "bound_gap": 6.468842510765072e-05,
+      "bound_gap": 6.46884251085389e-05,
       "equal_width_runs": [
         [
           0.0,
@@ -849,7 +849,7 @@
       "d_optimal_retention": 0.9266730143469211,
       "profiled_retention": 0.9817212340262794,
       "ceiling_retention": 0.9818427555949821,
-      "bound_gap": 0.00012377653032880076,
+      "bound_gap": 0.00012377653032924485,
       "equal_width_runs": [
         [
           0.0,
@@ -1440,6 +1440,26 @@
           "bin": 5
         }
       ]
+    }
+  ],
+  "quadrature": [
+    {
+      "nodes": 2000,
+      "retention": 0.9482494659934677,
+      "ceiling": 0.9482798851208152,
+      "log_gap": 3.207873090183e-05
+    },
+    {
+      "nodes": 4000,
+      "retention": 0.9482598639440837,
+      "ceiling": 0.9482835232497425,
+      "log_gap": 2.494992291701692e-05
+    },
+    {
+      "nodes": 8000,
+      "retention": 0.9482591934034806,
+      "ceiling": 0.9482831713778096,
+      "log_gap": 2.5285988623835465e-05
     }
   ]
 }

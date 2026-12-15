@@ -17,8 +17,8 @@
       "order": 1
     },
     "predict": {
-      "code": "new_scores = rng.normal(loc=0.2, size=(300, 2))\nlabels = fit.predict_scores(new_scores)\ncounts = \", \".join(f\"{count}\" for count in np.bincount(labels, minlength=5))\n\nprint(f\"bin counts  [{counts}]\")",
-      "stdout": "bin counts  [38, 86, 52, 68, 56]\n",
+      "code": "new_scores = rng.normal(loc=0.2, size=(300, 2))\nlabels = fit.predict_scores(new_scores)\ncounts = \", \".join(f\"{count}\" for count in np.bincount(labels, minlength=5))\n\nprint(f\"bin counts  [{counts}]\")\nheld_out = fit.evaluate_scores(new_scores)\nprint(f\"held-out D-efficiency  {held_out.geometric_mean_retention:.4f}\")",
+      "stdout": "bin counts  [38, 86, 52, 68, 56]\nheld-out D-efficiency  0.6949\n",
       "order": 2
     },
     "save": {

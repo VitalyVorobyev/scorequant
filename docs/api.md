@@ -35,7 +35,12 @@ each submodule, whose names are written relative to `scorequant`.
 **Diagnostic** preserves existing report fields and their meaning; minor releases may add fields.
 **Unstable** promises nothing: names, signatures and output may change in any release.
 Removal or renaming of a stable or diagnostic name requires a warning for at least one minor
-release before removal.
+release before removal. Such removals require a major version change.
+The tested Python versions are 3.12 and 3.13. Installation permits later versions.
+Keep the score schema, preprocessing and reference point alongside a saved rule. Within 1.x,
+readers will accept format-1 archives. Unsupported versions raise `ContractError`.
+Catch `ContractError` to correct inputs and `RefusalError` to inspect a failed mathematical
+condition via its `counterexample` attribute. Both inherit from `ScoreQuantError`.
 All `to_dict()` payloads are additive diagnostic state, including those on stable inputs and
 `Quantizer`; they are not persistence formats. Consumers must tolerate additional keys.
 `Quantizer.save` / `load` use the separate format-1 compatibility promise.
@@ -159,7 +164,7 @@ minor release, so consumers should select the keys they need rather than require
 <!-- generated: solver-matrix (do not edit by hand; run `pnpm generate:data`) -->
 | Configuration | `optimize_partition` | `fit_quantizer` | Contract |
 | --- | --- | --- | --- |
-| `DExchangeConfig` | `DOptimality`, `ProfiledDOptimality` | `DOptimality` | Exact positive-gain relocations; monotone objective; terminates exchange-stable |
+| `DExchangeConfig` | `DOptimality`, `ProfiledDOptimality` | `DOptimality` | Exact gain formula. Check exchange_stable at the configured tolerance and scan limit |
 | `MahalanobisLloydConfig` | `DOptimality`, `ProfiledDOptimality` | `DOptimality` | A batch is adopted only if the exactly rebuilt objective improves; optional exact-exchange guard |
 | `KMeansConfig` | — | `NormalizedTrace` | Weighted $k$-means in whitened score space |
 | `SoftVoronoiConfig` | — | `DOptimality`, `ProfiledDOptimality` | Differentiable soft optimization then hardening, with the hardening gap reported |
@@ -203,8 +208,9 @@ boundary remains visible. It accepts `DOptimality` or `ProfiledDOptimality` with
 `DExchangeConfig` (exact positive-gain relocation) or `MahalanobisLloydConfig` (guarded
 nearest-centroid batches). A batch is adopted only when the exactly rebuilt objective strictly
 improves, because the frozen-metric batch step is not monotone on its own; with the default
-`guard="exchange"` the labels are then finished by the exchange engine, so the terminal state is
-exchange-stable.
+`guard="exchange"` the exchange engine then checks the result. Inspect
+`exchange_stable` and `best_remaining_gain` before relying on stability. A scan limit can
+stop exchange while an improving move remains.
 
 `initial_labels` starts the solver from a supplied `[N]` labeling instead of its own seeding, which
 is how `efficient_score_bound(...).labels` is used as an initializer. Zero-weight rows carry no

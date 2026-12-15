@@ -1,0 +1,220 @@
+{
+  "sample_sha256": "a08e9bf183fe32b913e155d413eeacfdb65c7f99017a42e69c4b91bdde20d987",
+  "source": {
+    "source_repository": "https://github.com/VIPER-GENEVA/FlowCyt-Classification-Benchmark",
+    "source_license": "CC-BY-NC-SA-4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+  },
+  "patients": [
+    {
+      "patient": 1,
+      "rows": 544467,
+      "sample_rows": 20000,
+      "max_fraction_error": 2.42390264240111e-05,
+      "max_mean_error_in_sd": 0.011658174529603388
+    },
+    {
+      "patient": 2,
+      "rows": 272312,
+      "sample_rows": 20000,
+      "max_fraction_error": 2.754046828634671e-05,
+      "max_mean_error_in_sd": 0.013599951635441634
+    },
+    {
+      "patient": 3,
+      "rows": 586479,
+      "sample_rows": 20000,
+      "max_fraction_error": 1.853502000924087e-05,
+      "max_mean_error_in_sd": 0.015778123777328998
+    },
+    {
+      "patient": 4,
+      "rows": 624492,
+      "sample_rows": 20000,
+      "max_fraction_error": 2.6233162314315273e-05,
+      "max_mean_error_in_sd": 0.009880033500385438
+    },
+    {
+      "patient": 5,
+      "rows": 1000153,
+      "sample_rows": 20000,
+      "max_fraction_error": 2.0534058289056745e-05,
+      "max_mean_error_in_sd": 0.010452307824916103
+    },
+    {
+      "patient": 6,
+      "rows": 980951,
+      "sample_rows": 20000,
+      "max_fraction_error": 2.0125317166707138e-05,
+      "max_mean_error_in_sd": 0.009556210603813751
+    },
+    {
+      "patient": 7,
+      "rows": 975948,
+      "sample_rows": 20000,
+      "max_fraction_error": 2.9863476332755122e-05,
+      "max_mean_error_in_sd": 0.013396811333061052
+    },
+    {
+      "patient": 8,
+      "rows": 989002,
+      "sample_rows": 20000,
+      "max_fraction_error": 2.8364654469870132e-05,
+      "max_mean_error_in_sd": 0.029624611579229933
+    },
+    {
+      "patient": 9,
+      "rows": 507725,
+      "sample_rows": 20000,
+      "max_fraction_error": 2.4004136097297707e-05,
+      "max_mean_error_in_sd": 0.023084643169195736
+    },
+    {
+      "patient": 10,
+      "rows": 530434,
+      "sample_rows": 20000,
+      "max_fraction_error": 3.385435322773422e-05,
+      "max_mean_error_in_sd": 0.016318025144842617
+    },
+    {
+      "patient": 11,
+      "rows": 1000121,
+      "sample_rows": 20000,
+      "max_fraction_error": 2.7914472348844477e-05,
+      "max_mean_error_in_sd": 0.007267354394569878
+    },
+    {
+      "patient": 12,
+      "rows": 503554,
+      "sample_rows": 20000,
+      "max_fraction_error": 1.1132867577264005e-05,
+      "max_mean_error_in_sd": 0.011964315260395207
+    },
+    {
+      "patient": 13,
+      "rows": 417481,
+      "sample_rows": 20000,
+      "max_fraction_error": 2.4439555333058416e-05,
+      "max_mean_error_in_sd": 0.014816077627030853
+    },
+    {
+      "patient": 14,
+      "rows": 333024,
+      "sample_rows": 20000,
+      "max_fraction_error": 2.6117036609974052e-05,
+      "max_mean_error_in_sd": 0.021961631438744862
+    },
+    {
+      "patient": 15,
+      "rows": 921621,
+      "sample_rows": 20000,
+      "max_fraction_error": 2.7147113618288324e-05,
+      "max_mean_error_in_sd": 0.016929946227450574
+    },
+    {
+      "patient": 16,
+      "rows": 253638,
+      "sample_rows": 20000,
+      "max_fraction_error": 1.750132078000982e-05,
+      "max_mean_error_in_sd": 0.011325306720103899
+    },
+    {
+      "patient": 17,
+      "rows": 1000201,
+      "sample_rows": 20000,
+      "max_fraction_error": 2.480416436296401e-05,
+      "max_mean_error_in_sd": 0.01412631348989064
+    },
+    {
+      "patient": 18,
+      "rows": 979314,
+      "sample_rows": 20000,
+      "max_fraction_error": 2.402457230265241e-05,
+      "max_mean_error_in_sd": 0.009135271965015412
+    },
+    {
+      "patient": 19,
+      "rows": 437266,
+      "sample_rows": 20000,
+      "max_fraction_error": 2.3580154871361003e-05,
+      "max_mean_error_in_sd": 0.017710650379141882
+    },
+    {
+      "patient": 20,
+      "rows": 507340,
+      "sample_rows": 20000,
+      "max_fraction_error": 2.1157409232467386e-05,
+      "max_mean_error_in_sd": 0.015029721818327286
+    },
+    {
+      "patient": 21,
+      "rows": 1000124,
+      "sample_rows": 20000,
+      "max_fraction_error": 3.021445340778417e-05,
+      "max_mean_error_in_sd": 0.016327067521065945
+    },
+    {
+      "patient": 22,
+      "rows": 1000044,
+      "sample_rows": 20000,
+      "max_fraction_error": 2.3723156181154614e-05,
+      "max_mean_error_in_sd": 0.0091154576338984
+    },
+    {
+      "patient": 23,
+      "rows": 545184,
+      "sample_rows": 20000,
+      "max_fraction_error": 2.2906028056587924e-05,
+      "max_mean_error_in_sd": 0.01031809645292972
+    },
+    {
+      "patient": 24,
+      "rows": 1000057,
+      "sample_rows": 20000,
+      "max_fraction_error": 1.7380559308119783e-05,
+      "max_mean_error_in_sd": 0.014141715149740875
+    },
+    {
+      "patient": 25,
+      "rows": 1000012,
+      "sample_rows": 20000,
+      "max_fraction_error": 2.5552093374882345e-05,
+      "max_mean_error_in_sd": 0.010790425500875415
+    },
+    {
+      "patient": 26,
+      "rows": 314650,
+      "sample_rows": 20000,
+      "max_fraction_error": 2.819799777530746e-05,
+      "max_mean_error_in_sd": 0.008823362022702248
+    },
+    {
+      "patient": 27,
+      "rows": 209983,
+      "sample_rows": 20000,
+      "max_fraction_error": 2.5448726801692578e-05,
+      "max_mean_error_in_sd": 0.00907594001207481
+    },
+    {
+      "patient": 28,
+      "rows": 819240,
+      "sample_rows": 20000,
+      "max_fraction_error": 2.3106781895414902e-05,
+      "max_mean_error_in_sd": 0.010630840408601374
+    },
+    {
+      "patient": 29,
+      "rows": 1000035,
+      "sample_rows": 20000,
+      "max_fraction_error": 2.579609713660065e-05,
+      "max_mean_error_in_sd": 0.008753982947193435
+    },
+    {
+      "patient": 30,
+      "rows": 1000014,
+      "sample_rows": 20000,
+      "max_fraction_error": 2.928479001294837e-05,
+      "max_mean_error_in_sd": 0.012367007849915684
+    }
+  ]
+}

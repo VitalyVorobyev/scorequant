@@ -183,12 +183,7 @@ def convex_obstruction() -> dict[str, object]:
             ranked.append((m[0][0] - m[0][1] ** 2 / m[1][1], list(z)))
     ranked.sort(reverse=True)
     best, second = ranked[:2]
-    # Randomized channel on atom five only. Recompute from the split masses.
-    t = F(4, 19)
-    split_weights = weights.copy()
-    split_weights[4] *= 1 - t
-    split_weights.append(weights[4] * t)
-    _, mixed = cells(scores + [scores[4]], split_weights, best[1] + [0], 3)
+    mixed = channel(*split_example())[1]
     a, b, c = (scores[i] for i in (0, 1, 5))
     return {
         "count": count,
@@ -202,6 +197,145 @@ def convex_obstruction() -> dict[str, object]:
         "area_twice": (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]),
         "threshold_labels": [2 if x < -20 else 1 if x > 20 else 0 for x, _ in scores],
     }
+
+
+def channel(scores: Matrix, weights: Vector, q: Matrix) -> tuple[Matrix, Matrix]:
+    """Evaluate a three-output kernel directly from its joint masses."""
+    mass = [sum(w * row[c] for w, row in zip(weights, q, strict=True)) for c in range(3)]
+    if min(mass) <= 0:
+        raise ValueError("empty cell")
+    means = [
+        [
+            sum(w * row[c] * s[j] for w, row, s in zip(weights, q, scores, strict=True)) / m
+            for j in range(2)
+        ]
+        for c, m in enumerate(mass)
+    ]
+    info = [
+        [sum(m * u[j] * u[k] for m, u in zip(mass, means, strict=True)) for k in range(2)]
+        for j in range(2)
+    ]
+    return means, info
+
+
+def profile(info: Matrix) -> F:
+    """Return scalar profiled information where the nuisance is identifiable."""
+    if info[1][1] <= 0:
+        raise ValueError("singular nuisance")
+    return det(info) / info[1][1]
+
+
+def variations(scores: Matrix, weights: Vector, q: Matrix) -> dict[tuple[int, int, int], F]:
+    """Compute every feasible one-sided derivative per unit of transferred mass."""
+    means, info = channel(scores, weights, q)
+    profile(info)
+    beta = info[0][1] / info[1][1]
+    result = {}
+    for i, ((x, y), row) in enumerate(zip(scores, q, strict=True)):
+        d = [(x - u - beta * (y - v)) ** 2 for u, v in means]
+        for a, b in product(range(3), repeat=2):
+            if a != b and row[a]:
+                result[i, a, b] = d[a] - d[b]
+    return result
+
+
+def split_example() -> tuple[Matrix, Vector, Matrix]:
+    """Split only atom five at the optimum along the one-dimensional path."""
+    scores, weights, data = load("CE-DS-CONVEX-CELLS-001")
+    q = [[F(int(c == z)) for c in range(3)] for z in data["labels"]]
+    q[4] = [F(4, 19), F(15, 19), F(0)]
+    return scores, weights, q
+
+
+def split_audit() -> dict[str, object]:
+    """Find improving directions and verify a strictly better channel."""
+    scores, weights, q = split_example()
+    gains = variations(scores, weights, q)
+    q[0] = [F(18, 19), F(1, 19), F(0)]
+    return {
+        "directions": len(gains),
+        "positive": {k: v for k, v in gains.items() if v > 0},
+        "improved": profile(channel(scores, weights, q)[1]),
+    }
+
+
+def _dependence(columns: Matrix) -> Vector | None:
+    """Find the first dependence among six-dimensional transfer columns."""
+    rows = [list(row) for row in zip(*columns, strict=True)]
+    pivots = []
+    for j in range(len(columns)):
+        r = len(pivots)
+        pivot = next((i for i in range(r, 6) if rows[i][j]), None)
+        if pivot is None:
+            v = [F(0)] * len(columns)
+            v[j] = F(1)
+            for i, k in enumerate(pivots):
+                v[k] = -rows[i][j]
+            return v
+        rows[pivot], rows[r] = rows[r], rows[pivot]
+        rows[r] = [a / rows[r][j] for a in rows[r]]
+        for i in range(6):
+            if i != r:
+                rows[i] = [a - rows[i][j] * b for a, b in zip(rows[i], rows[r], strict=True)]
+        pivots.append(j)
+    return None
+
+
+def compress_support(scores: Matrix, weights: Vector, q: Matrix) -> Matrix:
+    """Preserve moments exactly while eliminating dependent within-row transfers."""
+    out = [row.copy() for row in q]
+    active: list[tuple[int, int, int]] = []
+    for i, row in enumerate(out):
+        support = [c for c, p in enumerate(row) if p]
+        active.extend((i, support[0], c) for c in support[1:])
+        while active:
+            columns = [
+                [(int(c == b) - int(c == a)) * x for c in range(2) for x in (F(1), *scores[k])]
+                for k, a, b in active
+            ]
+            null = _dependence(columns)
+            if null is None:
+                break
+            # Work in joint mass units. A row can contribute two transfers.
+            change: dict[tuple[int, int], F] = {}
+            for (k, a, b), v in zip(active, null, strict=True):
+                change[k, a] = change.get((k, a), F(0)) - v
+                change[k, b] = change.get((k, b), F(0)) + v
+            step = min(-weights[k] * out[k][c] / v for (k, c), v in change.items() if v < 0)
+            for (k, c), v in change.items():
+                out[k][c] += step * v / weights[k]
+            # Rebuild the basis if the original source has disappeared.
+            indices = sorted({k for k, _, _ in active})
+            active.clear()
+            for k in indices:
+                support = [c for c, p in enumerate(out[k]) if p]
+                active.extend((k, support[0], c) for c in support[1:])
+    return out
+
+
+def rounding_family(n: int, h: F) -> tuple[Matrix, Vector, Matrix]:
+    """Realize the conditioning example with largest mass 1/(3n)."""
+    r = F(1, 6 * n)
+    scores = [[F(-1), F(1)]]
+    weights = [2 * r]
+    q = [[F(1, 2), F(1, 2), F(0)]]
+    for c, (x, y) in enumerate([(-2, 3 * h), (0, -6 * h), (2, 3 * h)]):
+        take = r if c < 2 else F(0)
+        mass = F(1, 3) - take
+        for j in range(n):
+            offset = F(2 * j + 1 - n, 10 * n)
+            scores.append([(F(x, 3) + take) / mass + offset, (y / 3 - take) / mass])
+            weights.append(mass / n)
+            q.append([F(int(k == c)) for k in range(3)])
+    return scores, weights, q
+
+
+def rounding_loss(n: int, h: F) -> F:
+    """Round the boundary atom to the middle cell and measure the profile loss."""
+    scores, weights, q = rounding_family(n, h)
+    before = profile(channel(scores, weights, q)[1])
+    q[0] = [F(0), F(1), F(0)]
+    return before - profile(channel(scores, weights, q)[1])
 
 
 def retention() -> list[F]:
@@ -220,6 +354,11 @@ if __name__ == "__main__":
         ("Voronoi converse", voronoi_converse()),
         ("D_s", profiled_optimum()),
         ("convex cells", convex_obstruction()),
+        ("split audit", split_audit()),
+        (
+            "rounding losses (fixed, shrinking nuisance)",
+            [(n, rounding_loss(n, F(1, 8)), rounding_loss(n, F(1, 6 * n))) for n in (16, 64, 256)],
+        ),
         ("retention", retention()),
     ):
         print(f"{name}: {result}")

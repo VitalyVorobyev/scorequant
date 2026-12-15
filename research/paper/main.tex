@@ -693,6 +693,149 @@ finite set. The three barycentric coordinates stay positive because the
 triangle has nonzero area. Thus an exact tie or a collinearity is not
 responsible for the failure.
 
+\subsection{Divisible mass and the efficient projection}
+Fix a probability law $P$ on scores $s=(x,y)$ with $\|s\|\le R$.
+A kernel consists of three measurable probabilities $q_c(s)$ summing to
+one. Define
+\[
+ W_c=\int q_c\,dP,\quad m_c=\int s q_c\,dP,\quad
+ \mu_c=m_c/W_c,\quad I=\sum_c m_cm_c\T/W_c
+ =\begin{pmatrix}A&B\\B&C\end{pmatrix}.
+\]
+Assume all masses and $C$ are positive. Write $S=A-B^2/C$,
+$\beta=B/C$, $v=(1,-\beta)\T$ and $d_c(s)=(v\T(s-\mu_c))^2$.
+The projection uses the information of this very kernel. Compare the
+leading-order removal of nuisance sensitivity in compressed summaries
+by Alsing and Wandelt~\cite{alsing2019} and optimization of binned
+Poisson likelihoods by Wunsch et al.~\cite{wunsch2021}. We vary the
+conditional probabilities freely at a fixed score law. The extreme
+points used below preserve cell moments within a given kernel's support.
+Tsitsiklis~\cite{tsitsiklis1993} studies extreme output distributions
+under multiple hypotheses.
+
+\begin{proposition}[first variation]\label{prop:split}
+At an $L^1(P)$ local maximum of $S$, almost surely every cell with
+$q_a(s)>0$ minimizes $d_c(s)$. A split requires a tie.
+\end{proposition}
+\begin{proof}
+Transfer $\epsilon h(s)$ from $a$ to $b$, where $0\le h\le q_a$.
+Since $S=\min_t (1,-t)I(1,-t)\T$ and the derivative in $t$
+vanishes at $\beta$, we have $\dot S=v\T\dot I v$.
+Adding unit mass at $s$ to cell $c$ differentiates its contribution to
+$v\T I v$ to give
+$2(v\T\mu_c)(v\T s)-(v\T\mu_c)^2=(v\T s)^2-d_c(s)$.
+Thus $\dot S=\int h(d_a-d_b)\,dP$. Take $h=q_a$ on the set
+$d_a>d_b$ and zero elsewhere. A positive integral contradicts local
+optimality. There are finitely many ordered pairs.
+\end{proof}
+
+For $S>0$ the log criterion gives the same test. Distinct projected
+centers and zero mass on their pairwise bisectors force a deterministic
+nearest-cell rule almost surely. Atomlessness alone allows mass on a
+line. Even with ties, for atomless $P$ the purification theorem of
+Dvoretzky, Wald and Wolfowitz~\cite{dww1950} gives a deterministic
+partition preserving all $W_c,m_c$: apply it to the measures with
+densities $1,x^+,x^-,y^+,y^-$ relative to $P$. Hence the two suprema
+agree. Purification does not prescribe a fixed tie priority.
+
+Coincident projected centers tie everywhere. For example, give the six
+scores $(\pm1,j)$, $j=-1,0,1$, equal weight and group by $j$.
+Then $C=2/3$ and every projected center is zero. This stationary
+kernel has $S=0$. Grouping the negative scores together and splitting
+the positive ones according to $j=1$ or $j<1$ gives $S=1$.
+Grouping instead by the three pairs of opposite scores gives $C=0$,
+where profiling is undefined. At an empty cell the incoming term is
+$\epsilon u u\T/w$ for incoming moment $\epsilon u$ and mass
+$\epsilon w>0$, so no pre-existing center supplies its derivative.
+The proposition neither guarantees attainment in the regular domain
+nor certifies a maximum.
+
+In Proposition~\ref{prop:convex} at $t=4/19$, $\beta=-21/19$.
+Of fourteen possible directed transfers from occupied atom-cell pairs,
+the two transfers of atom five between its two cells have zero derivative.
+Exactly two derivatives are positive, per unit mass:
+\[
+ (1,1\to2):5760/19,\qquad (2,1\to3):41760/361 .
+\]
+Indeed, evaluating $d_a-d_b$ gives these values. Sending an additional
+fraction $1/19$ of atom one to cell two gives by substitution
+$124609/475>4944/19$. The unrestricted optimum remains undetermined.
+
+\subsection{Rounding small atoms}
+Consider a finite law on distinct positive-mass atoms with largest mass
+$\eta$. Put $m=\min_c W_c$, and assume $C\ge\gamma>0$.
+
+\begin{theorem}[rounding]\label{thm:rounding}
+There is a kernel with the same masses and moments supported within
+the original assignments, with at most six split atoms. Round each of
+these to any one of its supported cells. Let $\delta$ be the total
+probability mass reassigned in this last step, and $E=6R^2\delta$.
+Then $\delta\le6\eta$. If $\delta<m$ and $E\le\gamma/2$, the rounded
+information $I'$ and profile $S'$ satisfy, in operator norm,
+\[
+ \|I'-I\|\le E,\qquad |S'-S|\le (1+2R^2/\gamma)E .
+\]
+If the original kernel satisfies the support condition of
+Proposition~\ref{prop:split}, then also
+\[
+ S-S'\le 2(1+R^2/\gamma)E^2/\gamma .
+\]
+\end{theorem}
+
+\begin{proof}
+Take a vertex of the nonempty compact polytope of joint masses with
+the given row sums, prescribed zeros and fixed masses and moments for
+the first two cells. The third follows by subtraction. For $n$ atoms
+there are at most $n+6$ independent equalities on allowed entries.
+More positive entries would admit a nonzero null direction feasible
+in both signs. Each row uses at least one entry, proving the split
+count. Equivalently, eliminate dependent within-row transfers until
+the remaining columns are independent.
+
+Along the segment from this vertex to its rounding each mass stays
+at least $m-\delta$: for each cell $|W'_c-W_c|\le\delta$ and
+$\|m'_c-m_c\|\le R\delta$ by the triangle inequality.
+A unit addition to one cell differentiates $I$
+to $s\mu_c\T+\mu_c s\T-\mu_c\mu_c\T$, of norm at most $3R^2$.
+Integrating the two terms per transfer gives the matrix bound and
+$C'\ge\gamma/2$. For either endpoint, the minimizing slope $t$ obeys
+$t^2\le A/C$ using that endpoint's entries, hence $t^2\le2R^2/\gamma$.
+Testing each quadratic at the other one's minimizer gives the absolute
+bound.
+
+Under the support condition all transfers at the vertex are between
+ties since the moments are unchanged. For fixed $v$ the function
+$v\T I v$ is convex in masses and moments by the quadratic perspective.
+Its initial directional derivative is zero, so $v\T I'v\ge S$.
+Completing the square gives, with $e_2=(0,1)\T$,
+\[
+ S-S'\le v\T I'v-S'=
+ \frac{(e_2\T(I'-I)v)^2}{C'}
+ \le\frac{2E^2}{\gamma}(1+R^2/\gamma).
+\]
+\end{proof}
+
+Thus along regular randomized maximizers with uniform $R,m$ and
+$\gamma$ bounds, the gap to the best deterministic value is
+$O(\eta^2)$. This controls information, without imposing convex cells
+or bounding log loss near zero.
+
+\emph{Loss of conditioning.}
+Start with three equal cell masses and means
+$(-2,3h),(0,-6h),(2,3h)$, so $B=0$ and $C=18h^2$.
+Split an atom $(-1,1)$ of mass $2r$ equally between the first two
+cells. Supply each remaining mass at the residual mean, spreading it
+symmetrically in the first coordinate within $1/10$ of that mean over
+enough distinct equally weighted points that none weighs more than
+$2r$. For small positive $r,h$ these are bounded scores satisfying
+the support condition. Round the split to cell two. When $h=r$ the
+new nuisance moments are $(0,-r,r)$, and the first-coordinate moments
+are $(-2/3+r,-r,2/3)$. Hence $C'/r^2\to6$, $B'/r\to2$ and
+$A'\to A$, so $S-S'\to2/3$. Even a supported rounding of a stationary
+kernel can lose a fixed amount as the nuisance block degenerates.
+This example concerns a particular rounding, without asserting a gap
+between global optima.
+
 \section{A remark on estimated scores}\label{sec:estimated}
 
 When the score is estimated, for instance from a classifier that approximates a density

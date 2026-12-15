@@ -958,3 +958,117 @@ def test_independent_convex_obstruction_by_integer_cross_products() -> None:
         values.append(Fraction(cross**2, nuisance))
     assert len(values) == 540
     assert sorted(values, reverse=True)[:12] == [Fraction(256)] * 6 + [Fraction(5547, 22)] * 6
+
+
+def test_split_transfer_derivatives() -> None:
+    paper = _paper_checks()
+    scores, weights, q = paper.split_example()
+    assert paper.split_audit() == {
+        "directions": 14,
+        "positive": {(0, 0, 1): Fraction(5760, 19), (1, 0, 2): Fraction(41760, 361)},
+        "improved": Fraction(124609, 475),
+    }
+    gradients = paper.variations(scores, weights, q)
+    assert {k for k, v in gradients.items() if not v} == {(4, 0, 1), (4, 1, 0)}
+    joint = np.asarray(q, float) * np.asarray(weights, float)[:, None]
+
+    def value(p: np.ndarray) -> float:
+        moments = p.T @ np.asarray(scores, float)
+        info = moments.T @ (moments / p.sum(axis=0)[:, None])
+        return float(np.linalg.det(info) / info[1, 1])
+
+    # Third-order forward differences stay feasible even at zero entries.
+    step = 3e-6
+    for (i, a, b), derivative in gradients.items():
+        delta = np.zeros_like(joint)
+        delta[i, a], delta[i, b] = -step, step
+        numerical = (
+            -11 * value(joint)
+            + 18 * value(joint + delta)
+            - 9 * value(joint + 2 * delta)
+            + 2 * value(joint + 3 * delta)
+        ) / (6 * step)
+        assert numerical == pytest.approx(float(derivative), abs=2e-6)
+    atoms, cells = [5, 3, 1, 4, 0, 2], [2, 0, 1]
+    permuted = paper.variations(
+        [scores[i] for i in atoms],
+        [weights[i] for i in atoms],
+        [[q[i][c] for c in cells] for i in atoms],
+    )
+    assert {(atoms[i], cells[a], cells[b]): v for (i, a, b), v in permuted.items()} == gradients
+
+
+def test_projected_ties_and_irregular_cells() -> None:
+    paper = _paper_checks()
+    scores = [[Fraction(x), Fraction(y)] for x, y in product((-1, 1), (-1, 0, 1))]
+    weights = [Fraction(1, 6)] * 6
+
+    def labels(z: list[int]) -> list[list[Fraction]]:
+        return [[Fraction(int(c == i)) for c in range(3)] for i in z]
+
+    tied = labels([0, 1, 2, 0, 1, 2])
+    assert paper.channel(scores, weights, tied)[1] == [[0, 0], [0, Fraction(2, 3)]]
+    assert set(paper.variations(scores, weights, tied).values()) == {0}
+    assert paper.profile(paper.channel(scores, weights, labels([0, 0, 0, 1, 1, 2]))[1]) == 1
+    with pytest.raises(ValueError, match="singular nuisance"):
+        paper.variations(scores, weights, labels([0, 1, 2, 2, 1, 0]))
+    with pytest.raises(ValueError, match="empty cell"):
+        paper.variations(scores, weights, labels([0, 0, 0, 1, 1, 1]))
+
+
+def test_support_compression_and_rounding() -> None:
+    paper = _paper_checks()
+    scores, weights, q = paper.rounding_family(512, Fraction(1, 8))
+    # Add many overlapping supports, including three-way splits.
+    for i in range(1, len(q), 4):
+        q[i] = [Fraction(9, 10) * p + Fraction(1, 30) for p in q[i]]
+    for order in ([0, 1, 2], [2, 0, 1]):
+        scores.reverse()
+        weights.reverse()
+        q.reverse()
+        kernel = [[row[c] for c in order] for row in q]
+        sparse = paper.compress_support(scores, weights, kernel)
+        assert sum(sum(p > 0 for p in row) - 1 for row in sparse) <= 6
+        for original, row in zip(kernel, sparse, strict=True):
+            assert min(row) >= 0 and sum(row) == 1
+            assert all(not p or original[c] for c, p in enumerate(row))
+
+        def totals(rows: list[list[Fraction]]) -> np.ndarray:
+            joint = np.array(rows) * np.array(weights)[:, None]
+            return joint.T @ np.array([[1, *s] for s in scores])
+
+        np.testing.assert_array_equal(totals(kernel), totals(sparse))
+        hard = [[Fraction(int(c == row.index(max(row)))) for c in range(3)] for row in sparse]
+        delta = sum(w * (1 - max(row)) for w, row in zip(weights, sparse, strict=True))
+        assert 0 < delta <= 6 * max(weights)
+        before, after = [paper.channel(scores, weights, p)[1] for p in (kernel, hard)]
+        error = 6 * 9 * delta
+        assert error <= before[1][1] / 2
+        assert delta < min(totals(kernel)[:, 0])
+        assert np.linalg.norm(np.asarray(after, float) - np.asarray(before, float), ord=2) <= float(
+            error
+        )
+        assert abs(paper.profile(after) - paper.profile(before)) <= (1 + 18 / before[1][1]) * error
+
+
+def test_stationary_rounding_and_loss_of_conditioning() -> None:
+    paper = _paper_checks()
+    previous = None
+    for n in (64, 256, 1024):
+        r = Fraction(1, 6 * n)
+        for h in (Fraction(1, 8), r):
+            scores, weights, q = paper.rounding_family(n, h)
+            assert max(weights) == 2 * r and sum(weights) == 1
+            assert len(set(map(tuple, scores))) == len(scores)
+            assert max(x * x + y * y for x, y in scores) < 9
+            assert max(paper.variations(scores, weights, q).values()) == 0
+            assert paper.channel(scores, weights, q)[1] == [[Fraction(8, 3), 0], [0, 18 * h * h]]
+        gamma = Fraction(18, 64)
+        error = 54 * r
+        assert error <= gamma / 2
+        loss = paper.rounding_loss(n, Fraction(1, 8))
+        assert 0 < loss <= 2 * (1 + 9 / gamma) * error**2 / gamma
+        if previous is not None:
+            assert 15 * loss < previous < 18 * loss
+        previous = loss
+        assert abs(paper.rounding_loss(n, r) - Fraction(2, 3)) < 4 * r

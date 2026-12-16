@@ -957,12 +957,92 @@ kernel can lose a fixed amount as the nuisance block degenerates.
 This example concerns a particular rounding, without asserting a gap
 between global optima.
 
-\section{A remark on estimated scores}\label{sec:estimated}
+\section{Retention with estimated scores}\label{sec:estimated}
 
-When the score is estimated, for instance from a classifier that approximates a density
-ratio~\cite{brehmer2018prl,brehmer2018prd}, the theorems hold for the estimated scores $\hat s_i$,
-but a retention computed from them is a surrogate: the information the labels carry is built from
-the cell means of the true score. Ranking does not control the surrogate. For $s=(-2,-1,1,2)$
+A classifier can supply scores through an estimated density
+ratio~\cite{brehmer2018prl,brehmer2018prd}. Freeze the resulting labels on the evaluation
+rows. Use the same weights throughout. Write $X$ for the matrix with rows
+$\sqrt{w_i}\hat s_i\T$ and $Y=X+E$ for its counterpart from the true scores.
+The error budget $\epsilon^2=\|E\|_F^2$ is the weighted sum of squared score errors
+(a mean for probability weights). The reference here is the estimate, so that a bound
+on error can be combined with the reported retention.
+
+Let $P$ project orthogonally onto the span of the weighted cell indicators
+$(\sqrt{w_i}\,\mathbf{1}_{z_i=c})_i$, omitting zero masses. Thus $(PX)_i$ is the
+estimated cell mean times $\sqrt{w_i}$, written as a row. In particular
+\[
+ \sum_c W_c\|\mu_c-\hat\mu_c\|^2=\|PE\|_F^2\le\epsilon^2.
+\]
+Write $G_Q(X)=X\T QX$ for either full ($Q=I$) or retained ($Q=P$) information.
+Expanding the product and using contraction gives
+\[
+ \|G_Q(Y)-G_Q(X)\|_2\le 2\|QX\|_2\epsilon+\epsilon^2.
+\]
+No minimum cell mass enters this absolute bound.
+
+\begin{theorem}[Angular retention bound]\label{thm:angular}
+Suppose $X$ has full column rank. Define
+\[
+ r=\sup_{v\ne0}\frac{\|Ev\|}{\|Xv\|}
+ =\|E(X\T X)^{-1/2}\|_2\le\epsilon/\sigma_{\min}(X).
+\]
+If $r<1$, then $Y$ has full column rank. Let $\cos^2\theta_j$ be the decreasing
+generalized eigenvalues of $(G_P(X),G_I(X))$, with angles in $[0,\pi/2]$.
+For $\delta=\arcsin r$, the corresponding angles for $Y$ satisfy
+\[
+ \max(0,\theta_j-\delta)\le\theta_j(Y)\le\min(\pi/2,\theta_j+\delta).
+\]
+Taking the geometric mean of squared cosines at the right and left endpoints gives
+lower and upper bounds, respectively, on true retention. Retained information may
+be singular. For $r\ge1$ use only $[0,1]$ if both full matrices are nonsingular.
+\end{theorem}
+
+\begin{proof}
+For each nonzero $v$, the vector $Yv$ lies in a ball about $Xv$ of radius
+$r\|Xv\|$. The ball excludes the origin and lies in the acute half-space about
+$Xv$. The distance from $Xv$ to the line through $Yv$ is at most the radius,
+so the angle between the vectors is at most $\delta$. Their angles to the
+cell subspace therefore differ by at most $\delta$, by the spherical triangle
+inequality. For $Xv$ this angle is $\arccos(\|PXv\|/\|Xv\|)$.
+By the Courant--Fischer principle its maximum over nonzero vectors in a
+$j$-dimensional parameter subspace, minimized over such subspaces, is
+$\theta_j$. The same subspaces index both optimizations, preserving the bound.
+\end{proof}
+
+The radius is unchanged by a common invertible change of coordinates.
+In one dimension the lower endpoint is attainable. On four equiprobable rows
+let $u=(1,1,-1,-1)\T$, $v=(1,-1,1,-1)\T$ and label by the sign of $u$.
+Take estimated score $tu$ and true score $t(16u+12v)/25$, $0<t<1$.
+Then $r=3/5$, the reported retention is one and the true retention is $16/25$.
+The mean-square error $9t^2/25$ tends to zero while the gap stays fixed.
+Both scores $s$ give positive component ratios $1\pm s/2$ of mean one
+against the uniform law. These yield score $s$ for the first mixing fraction at
+equal fractions. Even exact closure therefore permits this discrepancy.
+
+\begin{corollary}[Profiled retention]
+Assume both reference matrices are positive definite. Set $r_I=r$ and
+$r_P=\sup_{v\ne0}\|PEv\|/\|PXv\|$. If both radii are below one, then for
+ordinary or profiled retention $R$ with the same parameter split,
+\[
+ \left(\frac{1-r_P}{1+r_I}\right)^2
+ \le \frac{R(Y)}{R(X)} \le
+ \left(\frac{1+r_P}{1-r_I}\right)^2 .
+\]
+\end{corollary}
+\begin{proof}
+The triangle and reverse triangle inequalities give
+$(1-r_Q)^2 G_Q(X)\preceq G_Q(Y)\preceq(1+r_Q)^2 G_Q(X)$.
+For fixed interest coordinates, minimize all three quadratic forms over the
+nuisance coordinates. This gives the same inequalities for their Schur complements.
+Take determinants raised to the reciprocal of the dimension of interest and
+divide the retained bounds by the opposite full bounds.
+\end{proof}
+
+These are comparisons of two tables. Error control requires an oracle or
+independent assumptions. Changing weights, predicting new labels from corrected
+scores or refitting can change the projection and lies outside the comparison.
+
+Ranking does not control the surrogate. For $s=(-2,-1,1,2)$
 with equal weights and the cut at zero, the true retention is $\tfrac9{10}$; the increasing
 distortions $\hat s=(-\tfrac{11}{10},-\tfrac9{10},\tfrac9{10},\tfrac{11}{10})$ and
 $\hat s=(-2,-1,1,100)$ keep every label and the ordering of the scores, yet report

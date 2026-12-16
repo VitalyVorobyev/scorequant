@@ -38,8 +38,8 @@ this to a code change. Keep the existing baselines until then.
 
 ## Research program
 
-**Next research action.** Bound the effect of learned scores on a fixed rule in R4.
-The R2 and R3 proofs await independent review. The practical question is when
+**Next research action.** Start R5 with independent evaluation of a frozen rule.
+The R2 through R4 proofs await independent review. The practical question is when
 a finite optimum can be deployed as a simple score-space rule and what information
 that restriction costs. Each project should end in a precise theorem or a reproducible
 counterexample. A negative result that rules out a proposed guarantee is useful.
@@ -117,13 +117,20 @@ and population guarantees remain separate questions.
 
 ### R4. How trustworthy is retention from a learned score?
 
-For a frozen rule first compare true and estimated cell moments in the same measure.
-Bound changes in full and retained matrices using a weighted mean-square score error.
-State spectral assumptions before converting to relative D-efficiency or profiled loss.
-Then separate score estimation, changes in the observation law and refitting the rule.
-Use the paired ratio simulations as an oracle, FlowCyt patient variation and HEP shifted
-templates as stress tests. Require an interpretable bound or a counterexample showing why
-the proposed diagnostic is insufficient. Closure alone cannot certify shape.
+**Established in the draft.** For fixed labels and weights, the worst relative
+directional score error bounds changes in retention angles. The ordinary D
+interval allows singular retained information. A separate relative bound for
+profiled retention requires well-conditioned full and retained matrices.
+A scalar example attains the angular endpoint. Exact ratio closure and
+vanishing mean-square error coexist with a retention gap of 0.36.
+
+**Verification.** All 90 paired oracle comparisons satisfied the bound.
+Five intervals spanned the entire range. The ten FlowCyt patients illustrate
+changes of measure. The twelve Higgs shifts separate fixed labels from
+reassignment. See the [paper guide](research/paper/README.md) for reproduction.
+
+**Open.** Obtain a score error budget without an oracle. A bound for changing
+labels or a refitted rule needs additional assumptions.
 
 ### R5. When does a training result generalize?
 

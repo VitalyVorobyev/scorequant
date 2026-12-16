@@ -395,6 +395,27 @@ def compilation_checks() -> dict[str, tuple[F, F, F, F]]:
     return results
 
 
+def angular_endpoint(t: F) -> tuple[F, F, F]:
+    """Check normalized ratios, score error and equality at the lower endpoint."""
+    weights = [F(1, 4)] * 4
+    labels = [0, 0, 1, 1]
+    x = [t, t, -t, -t]
+    y = [(16 * a + 12 * b) / 25 for a, b in zip(x, [t, -t, t, -t], strict=True)]
+
+    def energy(values: Vector) -> F:
+        return sum((a * a for a in values), F(0)) / 4
+
+    def efficiency(values: Vector) -> F:
+        for sign in (-1, 1):
+            ratios = [1 + sign * a / 2 for a in values]
+            assert min(ratios) > 0 and sum(ratios) == 4
+        return cells([[a] for a in values], weights, labels, 2)[1][0][0] / energy(values)
+
+    error = energy([a - b for a, b in zip(x, y, strict=True)])
+    assert efficiency(x) == 1 and efficiency(y) == 1 - error / energy(x)
+    return error, efficiency(x), efficiency(y)
+
+
 def retention() -> list[F]:
     """Section 8: same labels and ranking, different reported retention."""
     reported = []
@@ -417,6 +438,7 @@ if __name__ == "__main__":
             "rounding losses (fixed, shrinking nuisance)",
             [(n, rounding_loss(n, F(1, 8)), rounding_loss(n, F(1, 6 * n))) for n in (16, 64, 256)],
         ),
+        ("angular endpoint", angular_endpoint(F(1, 2))),
         ("retention", retention()),
     ):
         print(f"{name}: {result}")

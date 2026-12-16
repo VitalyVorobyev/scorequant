@@ -95,6 +95,14 @@ changed weight, residual costs, signed log-determinant loss, upper bounds and sc
 time for each fit. A negative loss means a gain. Fast mode uses smaller inputs.
 The [paper guide](../research/paper/README.md) explains the comparison.
 
+### Check learned-score retention
+
+Run `JAX_ENABLE_X64=1 OMP_NUM_THREADS=2 uv run python -m examples.score_stability`
+with `SCOREQUANT_EXAMPLE_FAST` unset for the paired classifier simulations,
+FlowCyt patient comparison and shifted Higgs tables. The command prints results
+without changing the walkthrough data. Fast mode reduces replicates and fit budgets.
+Run `uv run pytest tests/test_score_stability.py` for the matrix and invariance checks.
+
 ### Reproduce the studies
 
 Run from the root with the locked environment. The full commands overwrite tracked evidence.

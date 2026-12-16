@@ -99,6 +99,47 @@ positive cell masses and a nuisance block bounded away from zero.
 The conditioning example in the paper shows a particular rounding whose
 loss approaches 2/3 when nuisance information vanishes.
 
+## Can a learned score overstate retention?
+
+Yes. Two perfectly normalized pairs of component ratios can report 100% and
+64% retention for the same labels. Shrinking both scores makes their absolute
+error arbitrarily small while leaving that gap intact.
+
+The draft bounds the error relative to the estimated score in the worst
+parameter direction. If this ratio is below one, its arcsine bounds the
+rotation of each score direction relative to the space of cell averages.
+This gives an interval for ordinary D retention. The profiled interval also
+needs control of the relative error in cell means. Both comparisons hold
+labels and weights fixed. Applying them requires a bound on the score error.
+
+For each of 30 paired simulations, we predicted four bins from the classifier
+and used the analytic mixture score to measure retention on those same rows.
+The interval uses the measured score error, so it checks the inequality
+without estimating uncertainty from data.
+
+| Training events per class | Median absolute retention error | Median interval width | Intervals spanning [0, 1] |
+| ---: | ---: | ---: | ---: |
+| 15 | 0.1226 | 0.8092 | 5 |
+| 60 | 0.0204 | 0.2421 | 0 |
+| 300 | 0.0024 | 0.0764 | 0 |
+
+All 90 comparisons fell within the intervals. Even at the largest training
+size the typical width considerably exceeds the observed discrepancy.
+
+Two stress tests illustrate changes beyond the theorem. Neither has oracle
+scores. On the smaller FlowCyt walkthrough fixture, the frozen eight-bin rule
+gave surrogate retention from 0.955 to 0.992 across ten held-out patients.
+Each patient supplies a different empirical measure. The audit also measures
+the Frobenius distance between each patient's cell moments and the pooled
+moments, with uniform probability weights within each sample.
+
+For Higgs, each six-bin profiled rule was fitted on the opposite half.
+Across six energy-scale shifts per half, five of the twelve profile intervals
+covered all of [0, 1]. At scale 1.10 on evaluation half 1, profiled retention
+went from 0.860 to 0.388 with frozen labels. Applying the same rule to the
+shifted scores moved 35% of the weight and gave 0.818. Only the comparison
+with frozen labels falls under the bound.
+
 ## Reproduce the results
 
 From the repository root, recompute the rational examples, check the independent
@@ -108,6 +149,7 @@ integer enumeration, and rebuild the illustration and manuscript.
 uv run python research/paper/check_numbers.py
 JAX_ENABLE_X64=1 uv run pytest tests/test_counterexamples.py
 OMP_NUM_THREADS=2 uv run python -m examples.compilation
+JAX_ENABLE_X64=1 OMP_NUM_THREADS=2 uv run python -m examples.score_stability
 MPLBACKEND=Agg uv run python -m examples.profiled_geometry
 (cd research/paper && tectonic --outdir "$(mktemp -d)" main.tex)
 ```

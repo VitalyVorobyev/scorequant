@@ -321,6 +321,8 @@ def test_paper_numbers_match_the_committed_fixtures() -> None:
     ]
 
     assert checks.retention() == [Fraction(9, 10), Fraction(100, 101), Fraction(5105, 10006)]
+    for t in (Fraction(1, 2), Fraction(1, 10**8)):
+        assert checks.angular_endpoint(t) == (Fraction(9, 25) * t**2, 1, Fraction(16, 25))
 
 
 def test_ds15_rank_vacuity_diagnosis_does_not_depend_on_the_labeling() -> None:

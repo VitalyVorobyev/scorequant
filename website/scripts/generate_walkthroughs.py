@@ -123,6 +123,16 @@ FACTS: tuple[Fact, ...] = (
     Fact("ratios", "flatRmse", f"{DOOR3}#/paired/flat_ratio/ratio_rmse", _fixed(3)),
     Fact("hep", "forward", f"{HEP_PYHF}#/held_out/a_to_b/ds_rule/pyhf_sigma_mu", _fixed(3)),
     Fact("hep", "reverse", f"{HEP_PYHF}#/held_out/b_to_a/ds_rule/pyhf_sigma_mu", _fixed(3)),
+    *(
+        Fact(
+            "hep",
+            key,
+            f"{HEP_PYHF}#/held_out/{direction}/classifier_logit_equal_width/pyhf_sigma_mu",
+            _fixed(3),
+        )
+        for key, direction in (("logitForward", "a_to_b"), ("logitReverse", "b_to_a"))
+    ),
+    Fact("hep", "studyForward", f"{HEP_PYHF}#/held_out/a_to_b/ds_rule/study_sigma_mu", _fixed(3)),
     Fact("hep", "mc", f"{HEP_PYHF}#/held_out/a_to_b/ds_rule/study_sigma_mu_mc_inflated", _fixed(2)),
     Fact(
         "flowcyt",
@@ -262,11 +272,18 @@ FACTS: tuple[Fact, ...] = (
         f"{HEP}#/cross_evaluation/mean/classifier_quantile/evaluation_profiled_retention",
         _fixed(4),
     ),
-    Fact(
-        "hep",
-        "evaluationCeilingAB",
-        f"{HEP}#/cross_evaluation/directions/0/evaluation_ceiling_retention",
-        _fixed(4),
+    *(
+        Fact(
+            "hep",
+            key + suffix,
+            f"{HEP}#/cross_evaluation/directions/{index}/{field}",
+            _fixed(4),
+        )
+        for index, suffix in enumerate(("AB", "BA"))
+        for key, field in (
+            ("evaluationCeiling", "evaluation_ceiling_retention"),
+            ("dsRetention", "rules/ds_rule/evaluation_profiled_retention"),
+        )
     ),
     # Downstream: the expected relative uncertainty on the signal strength from
     # the count table's own likelihood, with the simulation's actual energy-

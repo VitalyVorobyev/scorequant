@@ -21,47 +21,85 @@ export const targetPopulations = dataset.populations
 
 # Bone-marrow cell populations
 
-*A patient's bone marrow is measured one cell at a time, and the report is the fraction of cells in each of six populations. Can every cell be reduced to one of {f("bins")} categories, chosen once on reference patients, and still give the composition of patients the categories never saw? On this benchmark it can: the counts estimate held-out compositions almost as well as the cells themselves, and substantially better than the marker grid or marker clustering tested here.*
+*A flow cytometer measures each cell in a bone-marrow sample separately. The quantity to estimate is the fraction of cells in each of six populations. How accurately can we measure those fractions from {f("bins")} counts per patient?*
 
-## 1. A patient's composition
+## 1. The bone-marrow sample {#1-a-patients-composition}
 
-Flow cytometry passes cells one by one through a laser and records two scatter intensities and one fluorescence intensity per marker: twelve numbers per cell here. In the FlowCyt benchmark (&copy; {dataset.citation}, licensed{" "}
-<a href={dataset.licenseUrl} rel="noreferrer noopener" target="_blank">{f("license")}</a>, from its{" "}
-<a href={f("sourceRepository")} rel="noreferrer noopener" target="_blank">source repository</a>) an expert has labelled every cell of thirty bone-marrow aspirates as one of six populations: T cells, B cells, monocytes, mast cells, the CD34-positive progenitors (HSPCs), and everything else. A report states the **composition**, the fraction of a patient's cells in each population.
+As a cell passes through a laser beam, it scatters light. Fluorescent dyes attached to molecules on the cell give off light of their own. The instrument records twelve intensities per cell. Together they help distinguish one population from another.
+
+An expert labelled the cells in each FlowCyt sample. The bars below show the fractions of T cells, B cells, monocytes, mast cells and blood-forming stem and progenitor cells (HSPCs). All remaining cells form a sixth group.
 
 <CompositionBars patients={showcaseData.exploration.patients} populations={dataset.populations} targetsOnly />
 
-Each bar is one patient over the five target populations; the remaining compartment, about nine tenths of every patient, is left out so the variation is visible. That spread between patients is what an estimate has to resolve.
+T cells make up a substantial part of the coloured bars. The strip for mast cells is often too thin to see. To measure such a small fraction by counting cells individually, even a few mistaken assignments matter.
 
-A category rule and a few integer counts per patient make a summary a laboratory can archive, audit and compare across instruments; a hundred thousand continuous classifier outputs do not. The question is what the compression costs. The cohort was split once, before anything was fitted, into twenty reference patients and {f("heldOutPatients")} held-out patients. The categories and their calibration come from the reference patients only, and the main comparisons use the held-out ones.
+## 2. Counting cells in mixed groups
 
-## 2. The counts recover the composition
+Suppose a group of cells with similar readings contains both T and B cells. Counting the whole group as B cells would overestimate their abundance. We can still use the count if we know how often each population falls into the group.
 
-The {f("bins")} categories are fitted on the reference cells and frozen. Each held-out patient's cells are sorted into them, and a mixture fit turns the counts into six fractions; the expert labels only score the result.
+Call the group bin $b$. From labelled reference samples we estimate the fraction $T_{bk}$ of population $k$ that falls in bin $b$. If the patient's population fractions are $\theta_k$, the expected fraction of cells in the bin is
+
+$$
+q_b = \sum_k T_{bk}\,\theta_k .
+$$
+
+An increase in B cells changes several counts at once, in proportions given by the B-cell column of $T$. If T cells distribute differently across the bins, their effect can be distinguished from that of B cells. Fitting all the counts together gives an estimate of the patient's composition.
+
+The choice of bins determines how well these patterns can be distinguished.
+
+## 3. Which cells should share a bin?
+
+Suppose the B-cell fraction rises slightly and the fraction in the sixth group falls by the same amount. Let $p_B(x)$ and $p_{\rm other}(x)$ be the densities of the instrument readings $x$ for those two populations. At the reference composition the density of readings is $p(x)$. The relative change in that density per unit of fraction transferred is the B-cell **score**
+
+$$
+s_B(x) = \frac{p_B(x)-p_{\rm other}(x)}{p(x)} .
+$$
+
+A positive score means the reading becomes more common as the B-cell fraction rises. A negative score means it becomes rarer. If both readings go into the same bin, their effects on its count partly cancel.
+
+Repeating this calculation for each target population gives {f("freeFractions")} scores per cell. The [information lost in a bin](/ideas/score-space) is the scatter of the scores within it. ScoreQuant therefore groups cells with similar responses across all five populations.
+
+The population densities are unknown. A classifier trained on labelled cells supplies [estimates of their ratios](/walkthroughs/ratios/#classifier-to-score). A common factor cancels in the score, so these ratios suffice.
+
+The study reserved {f("heldOutPatients")} patients for testing. Training and calibration used the other twenty. Each reference cell received its score from a classifier trained on other patients.
+
+## 4. Inside the learned bins
+
+We fit a rule that assigns each cell to one of {f("bins")} bins using its scores. The reference labels let us see which populations the rule brings together.
+
+<BinCompositionHeatmap composition={showcaseData.binComposition} />
+
+Read down the mast-cell column. Even where their share is largest, mast cells are a small minority. Assigning each bin to its most common population would give every patient a mast-cell count of zero.
+
+The table shows what fraction of a **bin** consists of mast cells at the reference composition. The fit uses the fraction of **mast cells** that fall into each bin. We estimate the latter by passing a separate set of labelled reference cells through the fitted rule.
+
+## 5. Estimates for new patients
+
+With the rule and the table $T$ fixed, each new patient contributes {f("bins")} counts. We fit the fractions, then compare them with the expert labels. A second fit uses the classifier's continuous density ratios for every cell. Both fits start from the same classifier, so their difference measures the effect of compression.
 
 <EstimateScatter patients={showcaseData.patientEstimates} populations={dataset.populations} visible={targetPopulations} />
 
-The estimates track the reference labels across a wide range, from the mast cells near one part in ten thousand to the T cells near one in ten. Averaged over the five target populations, the root-mean-square error of the fitted fractions is {f("softVoronoiRmse")} from the counts, against {f("unbinnedMacroRmse")} when the classifier's continuous output for every cell goes into the same fit with no compression. The categories were chosen to preserve local sensitivity to changes in composition. This comparison covers one patient split. Finite-sample estimation error can move in either direction under compression.
+For each population we take the root mean square of the errors across patients, then average over the five targets. This average error in population fraction is {f("softVoronoiRmse")} from counts and {f("unbinnedMacroRmse")} from individual cells.
 
-## 3. Why gates and clusters fall short
+The average conceals how difficult mast cells are to measure. In repeated simulations at the reference composition, the mast-cell estimate reached zero in a fraction {f("mastBoundary")} of the fits, even with the calibration table held fixed. A symmetric error bar describes those estimates poorly.
 
-Near the reference composition, a category enters the information about the fractions through only two things: the share of cells it holds and the mean **score** of those cells, where a cell's score is the gradient of its log-likelihood with respect to the fractions. For categories $b$ with weights $W_b$ and mean scores $\mu_b$, the information kept about the fractions and the information lost are exactly
-
-$$
-I_{\mathrm{bin}}=\sum_b W_b\,\mu_b\mu_b^\top,
-\qquad
-I-I_{\mathrm{bin}}=\sum_b\sum_{i\in b} w_i\,(s_i-\mu_b)(s_i-\mu_b)^\top .
-$$
-
-What a category loses is the scatter of the scores inside it (<ReferenceLink to="guide/#how-it-works">user guide</ReferenceLink>). A rectangular gate on two marker axes, or a cluster of cells with similar marker vectors, groups cells by how they look, and cells that look alike in a few channels can say very different things about the composition. Such categories keep a large scatter, and with it they lose most of the information.
+## 6. How many bins?
 
 <MethodComparison baseline={comparison.unbinnedBaseline} methods={comparison.methods} />
 
-Dashed lines are the conventional reductions, given the same reference cells and budget. At {f("bins")} categories, k-means on the twelve marker channels reaches an error of {f("markerKmeansRmse")}, and a grid on the two leading principal components of the markers {f("twoDimensionalGridRmse")}. Cutting one score direction into intervals does little better. None closes the gap at any budget.
+At {f("bins")} bins, clustering cells by their twelve readings gives an error of {f("markerKmeansRmse")}. A grid on the two directions of greatest variation in those readings gives {f("twoDimensionalGridRmse")}. Clustering by score instead brings the error down to {f("scoreBaseline")}, close to the fitted rule.
 
-## 4. Categories drawn in score space
+There is a lower limit on the number of bins. The six fractions sum to one, leaving {f("freeFractions")} unknowns. With the total cell count fixed, five bins give only {f("fiveBinRankBound")} independent counts. Several compositions can then predict exactly the same counts.
 
-The population densities a score needs are unknown, so a classifier cross-fitted across the reference patients estimates them: its calibrated probabilities become density ratios, and the ratios become a five-coordinate score (the [density-ratio walkthrough](/walkthroughs/ratios/#classifier-to-score) explains the step). Because the score is estimated, the library reports the information it carries as a surrogate, never as exact Fisher information; the unbinned fit provides a comparison for the compression step. Both fits share the same classifier.
+<MethodComparison methods={comparison.methods} metric="heldOutEfficiency" />
+
+In the second plot, D-efficiency measures the share of information retained across the score directions, using a geometric mean. At {f("bins")} bins the fitted rule keeps {f("softVoronoiEfficiency")} and score clustering keeps {f("scoreBaselineD")}. Their order reverses for the patient errors. The information calculation uses estimated scores, so it describes local sensitivity under the classifier model.
+
+The five-bin point illustrates the limitation. The estimated scores need not average to zero, so their uncentred second moment can still give a positive efficiency of {f("fiveBinEfficiency")} even when the counts cannot identify the composition. Seven of ten starting seeds gave singular information during fitting. The plot uses the first regular run. Only {f("fiveConverged")} of {f("heldOutPatients")} patient fits converged, and the error includes the last estimates of the others.
+
+## 7. Fitting and applying the rule
+
+The plots use {f("studyCells")} cells. The following example uses a smaller table from the ScoreQuant repository. It contains the estimated scores and weights that give reference patients equal influence within each population.
 
 ```python
 import numpy as np
@@ -82,7 +120,7 @@ reference = sq.ScoreSample(
 )
 ```
 
-The weights make every reference patient count equally within a population, so no single patient's abundance sets the categories. `DOptimality` asks for categories that keep information about all five fractions at once, and `fit_quantizer` returns a **rule**, a map from a cell's score to a category, which is what lets it label the next patient rather than only the cells it was fitted on (<ReferenceLink to="guide/#1-which-task">user guide</ReferenceLink>).
+The fractions must be measured together. We use <ReferenceLink to="guide/#how-it-works">D-optimality</ReferenceLink> to choose bins that preserve information across all five directions. The soft fit allows cells to share weight between bins during training. The resulting rule assigns each cell to one bin.
 
 ```python
 quantizer = sq.fit_quantizer(
@@ -93,17 +131,7 @@ quantizer = sq.fit_quantizer(
 )
 ```
 
-## 5. What the categories are
-
-A five-dimensional partition cannot be drawn, but each category can be described by the populations of the cells it collects.
-
-<BinCompositionHeatmap composition={showcaseData.binComposition} />
-
-Six of the {f("bins")} categories act as gates, each dominated by one population, including one for the rare progenitors and one for the mast cells. The other two are mixed, and they are not a failure of the fit. They hold the cells the classifier is unsure about, and keeping them as their own counts is what lets the fit separate the populations the gates confuse.
-
-## 6. Applying the frozen rule
-
-The rule is applied to a separate set of labelled reference cells, which gives each category's probability under each population, and to the held-out cells, whose categories are counted per patient. The counts and that calibration table are the whole input to the mixture fit.
+First estimate $T$ from the labelled calibration cells. Then count the cells in each bin for each new patient. The expert labels enter only in the final comparison.
 
 ```python
 templates = estimate_bin_templates(
@@ -133,18 +161,8 @@ def macro_rmse(estimate):
 binned_rmse, unbinned_rmse = macro_rmse(binned), macro_rmse(unbinned)
 ```
 
-This code runs on a committed fixture-scale table, while the figures come from the full study on {f("studyCells")} cells. On the table the counts give {f("tableSoftVoronoiRmse")} against {f("tableUnbinnedRmse")} unbinned, because the calibration table is estimated from only {f("tableTemplateRows")} cells: at that size the calibration, not the categories, limits the fit. The classifier and the full study are in `examples/cell_population`.
+On this smaller table only {f("tableTemplateRows")} cells are available to estimate $T$. The error is {f("tableSoftVoronoiRmse")} from counts and {f("tableUnbinnedRmse")} from individual cells. The larger study in `examples/cell_population` shows how closely the two fits can agree with more reference data. The mast-cell estimates remain uncertain even there.
 
-## 7. How many categories
-
-<MethodComparison methods={comparison.methods} metric="heldOutEfficiency" />
-
-There is a floor, and it is exact. Six fractions that sum to one have {f("freeFractions")} free coordinates, and a fixed number of cells spread over $B$ categories gives only $B-1$ independent counts. Five categories therefore give {f("fiveBinRankBound")} independent counts for {f("freeFractions")} unknowns, the fit has a flat direction whatever the categories are, and they keep only {f("fiveBinEfficiency")} of the score's information on held-out cells. At {f("bins")} categories the curve reaches its knee, {f("softVoronoiEfficiency")}. More categories keep slightly more, but the fractions get no better: each new category adds calibration entries to estimate from the same reference cells, and the smallest ones run empty for some patients.
-
-The five-bin example is a negative control. Seven of ten optimizer seeds ended with singular soft information. We show the first regular training run. Only {f("fiveConverged")} of {f("heldOutPatients")} five-category fits converged. The reported error includes the last iterates. The positive surrogate efficiency measures uncentered estimated scores and cannot establish identifiability of the fixed-total likelihood.
-
-At the operating budget, score-space k-means has slightly higher surrogate efficiency ({f("scoreBaselineD")}) but higher composition error ({f("scoreBaseline")}). That comparison separates the benefit of using scores from the choice of optimizer. The uncertainty simulation uses frozen reference templates and excludes variation from refitting the classifier. At the reference composition, the fraction of simulated mast-cell estimates at the boundary is {f("mastBoundary")}. An ordinary symmetric error bar is unreliable there.
-
-## 8. What the result means
-
-A patient's composition does not need every cell. It needs the part of each cell that bears on the fractions, which is its score, and categories that group cells by score keep almost all of it in a handful of counts. Gates and clusters drawn on the markers group cells by appearance instead, and lose most of it at every budget. Because the categories were frozen before the held-out patients were touched, this is a statement about new patients, not about the cells the rule was fitted on. What no choice of categories can repair is the classifier behind the score: binning can only lose information, so the counts never carry more than the score they compress.
+The FlowCyt benchmark (&copy; {dataset.citation}) is available from the{" "}
+<a href={f("sourceRepository")} rel="noreferrer noopener" target="_blank">source repository</a> under{" "}
+<a href={dataset.licenseUrl} rel="noreferrer noopener" target="_blank">{f("license")}</a>.

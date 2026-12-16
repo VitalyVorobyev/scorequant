@@ -101,7 +101,7 @@ export function EstimateScatter({patients, populations, visible}: EstimateScatte
         ))}
       </svg>
       <Legend entries={visible.map((index) => ({color: populationColor(index), label: populations[index] ?? String(index)}))} />
-      <figcaption>Filled: fitted from the eight counts. Hollow: fitted from the unbinned classifier ratios. An estimate of exactly zero is drawn on the lower edge.</figcaption>
+      <figcaption>Each point compares an estimate with the expert fraction for one patient. Filled points use bin counts and hollow points use individual cells. Points on the diagonal agree with the expert. Zero estimates appear at the lower edge.</figcaption>
     </figure>
   );
 }

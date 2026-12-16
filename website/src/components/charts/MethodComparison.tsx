@@ -81,8 +81,8 @@ export function MethodComparison({baseline, methods, metric = "macroRmse"}: Meth
         </title>
         <desc>
           {isError
-            ? "Lower is better. ScoreQuant methods are drawn solid and coloured; convenience baselines are dashed and grey. The horizontal line is the unbinned classifier-ratio estimate."
-            : "Higher is better, on a linear axis from zero to one. ScoreQuant methods are drawn solid and coloured; convenience baselines are dashed and grey."}
+            ? "Lower is better. ScoreQuant methods are drawn solid and coloured; the other methods are dashed and grey. The horizontal line is the unbinned classifier-ratio estimate."
+            : "Higher is better, on a linear axis from zero to one. ScoreQuant methods are drawn solid and coloured; the other methods are dashed and grey."}
         </desc>
         <Axes
           frame={FRAME}
@@ -120,6 +120,11 @@ export function MethodComparison({baseline, methods, metric = "macroRmse"}: Meth
           ...(showBaseline ? [{color: "#64748b", label: baseline.label}] : []),
         ]}
       />
+      <figcaption>
+        {isError
+          ? "Lower curves indicate smaller errors. Each step of one on the vertical scale is a factor of ten in error. The horizontal line uses individual cells."
+          : "Higher curves indicate greater retention of the estimated scores’ information on the test patients."}
+      </figcaption>
     </figure>
   );
 }

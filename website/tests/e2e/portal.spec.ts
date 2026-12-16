@@ -206,18 +206,16 @@ test("the flowcyt walkthrough tells the study end to end without loading a runti
 
   await expect(page.getByRole("heading", {name: /Bone-marrow cell populations/, level: 1})).toBeVisible();
 
-  // The result before the method: the held-out estimate, then why marker
-  // gates fall short, then how the categories are built and applied.
   const sections = [
-    "1. A patient's composition",
-    "2. The counts recover the composition",
-    "3. Why gates and clusters fall short",
-    "4. Categories drawn in score space",
-    "5. What the categories are",
-    "6. Applying the frozen rule",
-    "7. How many categories",
-    "8. What the result means",
+    "1. The bone-marrow sample",
+    "2. Counting cells in mixed groups",
+    "3. Which cells should share a bin?",
+    "4. Inside the learned bins",
+    "5. Estimates for new patients",
+    "6. How many bins?",
+    "7. Fitting and applying the rule",
   ];
+  await expect(page.getByRole("table", {name: /Reference population composition/})).toBeVisible();
   // Docusaurus appends a zero-width-space anchor to every heading; strip it.
   const headings = (await page.getByRole("heading", {level: 2}).allInnerTexts()).map((text) => text.replace(/[\u200B\s]+$/g, ""));
   expect(headings).toEqual(sections);
@@ -236,6 +234,16 @@ test("the flowcyt walkthrough tells the study end to end without loading a runti
 
   const accessibility = await new AxeBuilder({page}).analyze();
   expect(accessibility.violations).toEqual([]);
+});
+
+test("the Higgs comparison separates template fits from score retention", async ({page}) => {
+  await page.goto("./walkthroughs/hep/");
+  await expect(page.getByAltText(/same simulated collisions/i)).toBeVisible();
+  await expect(page.locator('[id="5-the-uncertainty-on-the-signal-strength"]')).toBeVisible();
+  const paired = page.getByRole("table").filter({hasText: "Templates from"});
+  await expect(paired.getByRole("row")).toHaveCount(3);
+  await expect(page.getByRole("img", {name: /Fraction of profiled information retained/})).toBeVisible();
+  await expect(page.getByText("CC-BY-4.0", {exact: false})).toBeVisible();
 });
 
 test("the michelson article runs from the instrument to the experiment without loading a runtime", async ({page}) => {

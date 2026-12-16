@@ -245,6 +245,16 @@
         "text": "FAIR Universe - HiggsML Uncertainty Challenge Public Dataset",
         "value": "FAIR Universe - HiggsML Uncertainty Challenge Public Dataset"
       },
+      "dsRetentionAB": {
+        "source": "examples/outputs/hep-classifier.json#/cross_evaluation/directions/0/rules/ds_rule/evaluation_profiled_retention",
+        "text": "0.8604",
+        "value": 0.8604446560311627
+      },
+      "dsRetentionBA": {
+        "source": "examples/outputs/hep-classifier.json#/cross_evaluation/directions/1/rules/ds_rule/evaluation_profiled_retention",
+        "text": "0.8561",
+        "value": 0.8561338730366487
+      },
       "dsRuleHeldOut": {
         "source": "examples/outputs/hep-classifier.json#/cross_evaluation/mean/ds_rule/evaluation_profiled_retention",
         "text": "0.8583",
@@ -254,6 +264,11 @@
         "source": "examples/outputs/hep-classifier.json#/cross_evaluation/directions/0/evaluation_ceiling_retention",
         "text": "0.9642",
         "value": 0.9641742886714496
+      },
+      "evaluationCeilingBA": {
+        "source": "examples/outputs/hep-classifier.json#/cross_evaluation/directions/1/evaluation_ceiling_retention",
+        "text": "0.9699",
+        "value": 0.9698818941070824
       },
       "forward": {
         "source": "examples/outputs/hep-pyhf.json#/held_out/a_to_b/ds_rule/pyhf_sigma_mu",
@@ -280,10 +295,20 @@
         "text": "https://doi.org/10.5281/zenodo.15131565",
         "value": "https://doi.org/10.5281/zenodo.15131565"
       },
+      "logitForward": {
+        "source": "examples/outputs/hep-pyhf.json#/held_out/a_to_b/classifier_logit_equal_width/pyhf_sigma_mu",
+        "text": "1.284",
+        "value": 1.283678049295986
+      },
       "logitHeldOut": {
         "source": "examples/outputs/hep-classifier.json#/cross_evaluation/mean/classifier_logit_equal_width/evaluation_profiled_retention",
         "text": "0.2712",
         "value": 0.27115065206413
+      },
+      "logitReverse": {
+        "source": "examples/outputs/hep-pyhf.json#/held_out/b_to_a/classifier_logit_equal_width/pyhf_sigma_mu",
+        "text": "1.106",
+        "value": 1.1064865096495529
       },
       "mc": {
         "source": "examples/outputs/hep-pyhf.json#/held_out/a_to_b/ds_rule/study_sigma_mu_mc_inflated",
@@ -374,6 +399,11 @@
         "source": "examples/outputs/hep-classifier.json#/downstream/all_events/rules/classifier_quantile/sigma_mu_tes_fixed",
         "text": "0.669",
         "value": 0.6688983798041772
+      },
+      "studyForward": {
+        "source": "examples/outputs/hep-pyhf.json#/held_out/a_to_b/ds_rule/study_sigma_mu",
+        "text": "1.147",
+        "value": 1.147203903020798
       },
       "tesConstraintWidth": {
         "source": "examples/outputs/hep-classifier.json#/downstream/tes_constraint_width",

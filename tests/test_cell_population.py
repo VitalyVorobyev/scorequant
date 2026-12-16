@@ -405,6 +405,10 @@ def test_committed_full_patient_evidence_passes_the_frozen_gate() -> None:
     )
     composition = np.asarray(metrics["operating_partition"]["reference_bin_composition"])
     assert composition.shape == (8, 6)
+    # The walkthrough uses mast cells to explain estimation from mixed bins.
+    mast = CLASS_NAMES.index("mast cells")
+    assert 0.08 < composition[:, mast].max() < 0.09
+    assert mast not in composition.argmax(axis=1)
     np.testing.assert_allclose(np.sum(composition, axis=1), 1.0)
 
     closure = metrics["scientific_closure"]

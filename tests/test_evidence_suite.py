@@ -946,6 +946,8 @@ def test_held_out_template_fits_and_split_sensitivity() -> None:
     demo = json.loads(HEP_PYHF_METRICS.read_text())
     assert set(demo["held_out"]) == {"a_to_b", "b_to_a"}
     for split in demo["held_out"].values():
+        slices = split["classifier_logit_equal_width"]
+        assert split["ds_rule"]["pyhf_sigma_mu"] < slices["pyhf_sigma_mu"]
         for row in split.values():
             assert row["pyhf_sigma_mu_tes_fixed"] == pytest.approx(
                 row["study_sigma_mu_tes_fixed"], rel=1e-5

@@ -14,8 +14,8 @@ JOSS and mathematical publication proceed independently.
 | 3. Guarantees | 1 | Updated exact versus numerical compilation, capped exchange and rank explanations. Keep exact witnesses, the finite D proof and numerical boundary tests green. |
 | 4. Michelson | 3 | Reproduced the six-bin result at three resolutions. The bound is finite-grid and the log gap stays positive. |
 | 5. Classifier ratios | 3 | Reproduced thirty paired datasets and an exactly normalized, uninformative ratio. Check quantiles against individual runs. |
-| 6. FlowCyt | 3 | Reproduced paired patient errors, eight- and thirty-bin uncertainty, seed refusals and bounded versus full sampling checks. Keep the five-bin control separate from the operating point. |
-| 7. HEP | 3 | Reproduced opposite-half pyhf fits, four extra splits in both directions, two energy-scale slopes and the finite-template variance sensitivity. |
+| 6. FlowCyt | 3 | Verified the eight-bin composition and paired patient errors. The walkthrough uses mixed bins to explain how mast cells can be estimated. Keep the five-bin control and thirty-bin uncertainty study separate from the operating point. |
+| 7. HEP | 3 | Verified opposite-half pyhf comparisons, four extra splits, two energy-scale slopes and finite-template variance sensitivity. The walkthrough compares each half's score retention with its own bound. |
 | 8. Performance | 1 | Chunked Lloyd assignments and measured six shape/backend combinations. Investigate sustained timing changes with repeated isolated runs before moving baselines. |
 | 9. Onboarding | 2–8 | Verified fit, independent evaluation, prediction and archive reload. Both site builds, checked links and desktop/mobile browser suites pass locally. |
 | 10. Release candidate | 1–9 | Local gate and wheel smoke passed. Pending supported CI matrix, owner API sign-off, classifier and citation/version updates and explicit publication authorization. |
@@ -26,6 +26,10 @@ jaxlib and Optax even for NumPy users. The isolated NumPy-only probe loaded a JA
 its labels, but removing those dependencies from the normal wheel would break the
 default install. Reconsider a separate packaging route only with a tested default-install
 story. Do not promise bitwise equality across backends, dtypes or devices.
+
+**Next portal action.** Start the home page and Get started with a measurement a reader can
+follow from observations to counts. Use the Michelson and classifier walkthroughs as models.
+Then review Ideas, the benchmark and research pages for the same audience.
 
 **Performance follow-up.** Quality matched all twelve benchmark baselines. On this host
 the 20,000-row k-means case took about 3.3 times the stored time, within the loose CI

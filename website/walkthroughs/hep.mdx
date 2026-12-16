@@ -14,37 +14,41 @@ export const f = factsFor("hep");
 
 # A Higgs boson measurement
 
-*Simulated collision events are reported as {f("bins")} category counts, and the signal strength is fitted from them. How much does the choice of categories change its uncertainty, against slices of a classifier output, when the tau energy scale is fixed and when it floats?*
+*Suppose a detector records more collisions that look like Higgs boson decays than expected. Is the Higgs production rate higher, or has the detector overestimated the energy of the particles? Which {f("bins")} counts would help distinguish the two?*
 
 ## 1. The measurement
 
-A search for the Higgs boson decaying to two tau leptons counts collision events in a few categories and fits the counts. The parameter of interest is the signal strength $\mu$, the signal rate relative to the prediction. Two nuisances are fitted with it: the background rate $\nu$, and the tau energy scale $\alpha$, a calibration that shifts every energy-dependent quantity of every event. The usual categories are slices of a signal-versus-background classifier output.
+A Higgs boson can decay into a pair of tau leptons. The taus themselves decay before reaching the detector. From the particles they leave behind, the experiment reconstructs their energies and directions. Other collisions can produce much the same pattern.
 
-The page compares those slices with {f("bins")} categories drawn by ScoreQuant, on a committed fixture of {f("nEvents")} simulated events. Each event carries a Monte Carlo weight and copies at seven shifted energy scales. It is a simulation study, not a published analysis: one merged background, a selection held fixed under the shift, and ordinary gradient-boosted trees.
+We call the Higgs decays **signal** and the other collisions **background**. The quantity to measure is the signal strength $\mu$, the signal rate divided by its predicted value. If $\mu=1$, the prediction is correct.
 
-## 2. Why classifier slices lose the signal strength
+A classifier trained on simulated collisions ranks events by how much they resemble signal. Divide that ranking into intervals and count the events in each. An increase in the signal rate adds proportionally more events at the signal-rich end. A rise in the background rate changes the counts in a different pattern. The fit can use this difference to estimate both rates.
 
-A count table measures $\mu$ through the way each parameter changes the expected counts $n_b$ of its $K$ categories. With $\nu$ and $\alpha$ floating, the Poisson information about $\mu$ that survives is
+## 2. A change of calibration
 
-$$
-I_{\mu\mid\nu,\alpha}
-=
-\min_{c_\nu,\,c_\alpha}\;
-\sum_{b=1}^{K}
-\frac{\bigl(\partial_\mu n_b-c_\nu\,\partial_\nu n_b-c_\alpha\,\partial_\alpha n_b\bigr)^2}{n_b},
-$$
+Suppose the reconstructed tau energies are slightly too high. Some background events now look more like signal and move up the ranking. The excess at the signal-rich end could have either origin.
 
-and the expected uncertainty is $\sigma(\mu)=I_{\mu\mid\nu,\alpha}^{-1/2}$. The reason is simple: the fit explains away any change in the counts that the nuisances can imitate, and only the remainder measures $\mu$.
+We can study the effect in simulation by changing the energy calibration and reconstructing the same collision again. The sample contains {f("nEvents")} simulated events, each with a weight giving its contribution to the expected count. We keep the selection fixed and use seven settings of the tau energy scale.
 
-A single cut on the classifier output is the exact case. Its two counts cannot separate three parameters: the nuisances imitate any change of two counts, the minimum is zero, and the cut measures nothing once $\alpha$ floats.
+In the figure, events farther to the right look more like signal. The vertical coordinate measures how sensitive the probability of observing an event is to the energy scale. Near the top, raising the scale makes such events more common. Near the bottom, it makes them rarer.
 
-Finer slices come close to that. They order events by how signal-like they look, and raising the energy scale moves background up that order, into the slices where the signal adds its events. The energy-scale pattern imitates much of the signal pattern, and little remains: the classifier output, one number built to separate signal from background, does not record how an event responds to $\alpha$.
+<Figure
+  src={siteUrl("walkthrough-figures/hep-cells.png")}
+  alt="The same simulated collisions coloured by two binning rules. Vertical stripes on the left put events with opposite responses to calibration in the same bin. On the right, separate colours pick out large positive and negative responses at similar classifier values."
+  caption="Horizontal position gives the classifier prediction in log-odds. Vertical position gives the tau energy scale score (tes). Each colour is one count. Dotted lines mark the mean vertical coordinate for each colour."
+  paper
+  wide
+/>
 
-## 3. Scores from two classifiers
+Take two events at the same horizontal position, one high and one low. On the left they contribute to the same count, where their responses can cancel. On the right they can enter separate counts. A change of calibration then leaves a pattern the fit can recognise.
 
-ScoreQuant bins events by their scores, the derivatives of each event's log likelihood with respect to $\mu$, $\nu$ and $\alpha$. A signal-versus-background classifier supplies the two rate columns through the density ratio it estimates, and a second classifier, trained to tell an event's energy-scale-shifted-up copy from its shifted-down copy, supplies the energy-scale column as a central difference; the [density-ratio walkthrough](/walkthroughs/ratios/#classifier-to-score) explains the step.
+## 3. Measuring the response of each event
 
-`cross_fitted_table` builds the table under the Monte Carlo weights, and scores every event with classifiers that never saw it or its shifted copies:
+Write $\nu$ for the background rate relative to its prediction and $\alpha$ for the calibration shift. The **score** of an event gives the fractional change in the expected event density per unit change in each of $\mu$, $\nu$ and $\alpha$.
+
+The signal classifier supplies the first two coordinates through its [estimated density ratio](/walkthroughs/ratios/#classifier-to-score). A second classifier learns to distinguish simulations with the energy scale shifted up from those shifted down. Dividing the estimated log density ratio by the distance between settings gives an estimate of the third coordinate.
+
+Each event and all its shifted copies stay together when the training data are split. The classifiers that score an event have seen none of those copies.
 
 ```python
 import numpy as np
@@ -59,11 +63,23 @@ assert table.scores.shape == (data.n_events, 3)
 assert SCHEMA.parameters == ("mu_htautau", "nu_background", "tes")
 ```
 
-## 4. A rule fitted on half the events
+## 4. Choosing categories for the signal strength
 
-A search needs a rule, not a labelling of the simulated events: a function of an event's scores that returns a category, so that recorded data and shifted copies can be categorised too. The events are split once into two halves; the rule is fitted on one and applied to the other, which enters the fit only as a validation sample that never steers it.
+For a bin with expected count $n_b$, the derivative $\partial_\mu n_b$ is the expected change per unit increase in signal strength. It equals the count times the bin's mean signal score under the model. The same relation holds for the other two parameters.
 
-A category's response $\partial_\theta n_b$ is its expected count times its mean score, so the information of the previous section can be computed from the score table for any proposed categories. The profiled criterion $D_s$ maximises it (<ReferenceLink to="guide/#parameters-of-interest-with-nuisance">user guide</ReferenceLink>). Plain D-optimality, which values $\mu$, $\nu$ and $\alpha$ alike, is fitted the same way for comparison.
+Both $\nu$ and $\alpha$ are unknown. They are called nuisance parameters because we fit them alongside the quantity we want to report. To see how well we can measure $\mu$, first find the combination of their changes that most closely imitates a unit change in $\mu$. Only the residual helps distinguish the signal.
+
+For independent Poisson counts the variance in bin $b$ is $n_b$. Weighting the squared residual by the inverse of that variance gives the **profiled information**
+
+$$
+I_{\mu\mid\nu,\alpha}
+= \min_{u,v}\sum_b
+\frac{(\partial_\mu n_b-u\,\partial_\nu n_b-v\,\partial_\alpha n_b)^2}{n_b}.
+$$
+
+With just two bins, if the two nuisance responses are independent they span every possible pair of count changes. The residual vanishes. With {f("bins")} bins we have room to separate the effects. The <ReferenceLink to="guide/#parameters-of-interest-with-nuisance">profiled criterion</ReferenceLink> $D_s$ seeks a rule that makes this residual as large as possible in the weighted sum above.
+
+Here we fit the rule on half the events and count signal and background on the other half. The validation sample only supplies diagnostics.
 
 ```python
 from examples.hep_classifier.experiment import HEADLINE_BINS, SOLVER_SEED, event_split
@@ -88,19 +104,13 @@ signal_yield = np.bincount(labels, weights=signal, minlength=HEADLINE_BINS)
 background_yield = np.bincount(labels, weights=background, minlength=HEADLINE_BINS)
 ```
 
-These yields are the count table a search publishes; applied to the shifted copies, the rule gives them at every energy scale too.
-
-<Figure
-  src={siteUrl("walkthrough-figures/hep-cells.png")}
-  alt="Two panels of the same thousand events, classifier log-odds on the horizontal axis and the energy-scale score on the vertical. Left: six equal-width cells of the log-odds, which are vertical stripes that ignore the vertical axis. Right: the six cells of the profiled rule, which cut along the energy-scale score as well, so that events with a large positive or negative energy-scale response sit in their own cells. Dotted lines mark each cell's mean energy-scale score."
-  caption="Left: six equal-width slices of the classifier's log-odds. Right: the profiled rule on the same events. Only the right-hand rule resolves the vertical direction, the one a floating energy scale moves events along, so its counts can tell an energy-scale shift from a signal change."
-  paper
-  wide
-/>
+Applying the same rule to the shifted copies gives the expected counts at each calibration setting. These tables of expected counts are called templates.
 
 ## 5. The uncertainty on the signal strength
 
-The table uses all events for rule fitting and template construction. The yield templates give the expected uncertainty on $\mu$ from the count table's own Poisson likelihood, as an Asimov value at $\mu=1$, with the simulation's actual energy-scale response rather than the estimated score.
+We can now check the rule against the simulation. We measure the change in each count directly from the shifted templates. This bypasses the classifier's estimate of the energy-scale derivative when evaluating the uncertainty.
+
+For this comparison we fit each rule and build its templates on the full sample. The table gives the expected local uncertainty $\sigma(\mu)=1/\sqrt{I_{\mu\mid\nu,\alpha}}$ at $\mu=1$. In the first column we hold the calibration fixed by setting $v=0$. In both columns we fit the background rate.
 
 | Rule, {f("bins")} categories | σ(μ), energy scale fixed | σ(μ), energy scale floating |
 | --- | --- | --- |
@@ -110,21 +120,30 @@ The table uses all events for rule fitting and template construction. The yield 
 | Classifier logit, equal width | {f("sigmaLogitFixed")} | {f("sigmaLogit")} |
 | Classifier intervals, max S²/(S+B) | {f("sigmaIntervalsFixed")} | {f("sigmaIntervals")} |
 
-With the energy scale fixed, every rule does about equally well, and the classifier slices are slightly ahead: they were built for that question. Once it floats, their σ(μ) grows roughly two- to threefold, to {f("sigmaLogit")} for equal-width logit bins, while the profiled rule's grows by a few percent, to {f("sigmaDsRule")}. Plain D is close behind, so most of the gain comes from binning in score space at all.
+For equal-width slices of the classifier log-odds, allowing the energy scale to vary raises the uncertainty from {f("sigmaLogitFixed")} to {f("sigmaLogit")}. For the profiled rule it rises from {f("sigmaDsRuleFixed")} to {f("sigmaDsRule")}. The classifier slices give the more precise measurement when the calibration is known. The order reverses when the fit must determine the calibration too.
 
-The same categories fed to pyhf, as a standard HistFactory model with free signal and background rates and the energy scale as a template variation, give σ(μ) of {f("pyhfDsRuleFixed")} and {f("pyhfDsRule")} for the profiled rule, and {f("pyhfLogitFixed")} and {f("pyhfLogit")} for equal-width logit bins, energy scale fixed then floating. The fixed values match the table. Floating, pyhf reads the energy-scale response from two shifted templates rather than a line through all seven, which changes the estimates but keeps their order (`examples/hep_classifier/pyhf_fit.py`).
+Plain D gives nearly the same precision as the profiled rule. It uses all three score coordinates and values precision on all three parameters. Most of the improvement here comes from including the calibration response when choosing the bins.
 
-The absolute values are not a projected sensitivity, because the fixture's weight is a subsample sum; the ratios between rows are the result. The table's rules were fitted on all events, since one half is too small to rank them precisely; held out, the profiled rule still beats every classifier binning with the energy scale floating, in both directions of the split. The Monte Carlo uncertainty of the yields, which a real analysis would add, is about forty times the Poisson uncertainty here, and the order of the rows survives it. A Gaussian constraint of width {f("tesConstraintWidth")} on $\alpha$ hardly moves any row: the counts already pin the energy scale more tightly.
+## 6. Testing on the other half
 
-On templates from the opposite half, pyhf gives {f("forward")} and {f("reverse")} for the profiled rule in the two directions with a floating energy scale. Four further splits of the frozen out-of-fold scores also favor the profiled rule over logit slicing in both directions. These splits test the binning step only. In the first direction the study’s approximate variance inflation for limited simulation raises the uncertainty to {f("mc")}. The idealized Poisson comparison assumes known templates.
+How much of that improvement survives on new events? We return to the split used in the code, build templates on the opposite half and repeat with the halves exchanged. The likelihood fit uses `pyhf`, which allows the energy scale to vary under a weak Gaussian constraint.
 
-## 6. What a held-out half retains
+| Rule fitted on | Templates from | Equal-width classifier bins, σ(μ) | Profiled rule, σ(μ) |
+| --- | --- | --- | --- |
+| A | B | {f("logitForward")} | {f("forward")} |
+| B | A | {f("logitReverse")} | {f("reverse")} |
 
-In information terms the comparison is strictly held out: each rule is fitted on one half, and the profiled information about $\mu$ that the other half's counts retain is divided by that half's unbinned profiled information.
+The profiled rule gives a smaller uncertainty in both directions. The same ordering holds on four further splits of the already computed scores. These checks test the binning step with the classifiers held fixed.
+
+The size of the simulated sample limits the comparison. The weights represent a subset of the simulation, so the absolute uncertainties do not predict the precision of an experiment. The table also treats the templates as known. For the rule fitted on A and tested on B, the calculation using all seven calibration settings gives an uncertainty of {f("studyForward")}. Including an approximate contribution from the sampling variance of the templates raises it to {f("mc")}.
+
+## 7. What the scores predict
+
+The rule was chosen using estimated scores. To check how well it compresses those scores, divide the profiled information in the bins by that in the individual events on the same evaluation half.
 
 <BinningComparison
-  axisLabel="Profiled information about the signal strength, held out"
-  caption={`Every rule uses ${f("bins")} categories, fitted on one half and scored on the other, averaged over both directions. The dashed line is the certified ceiling for the first evaluation half. Higher is better.`}
+  axisLabel="Fraction of profiled information retained on held-out scores"
+  caption="Each bar gives the mean over the two halves. A value of one would preserve all the information in the estimated scores."
   rows={[
     {
       label: "Classifier quantile bins",
@@ -152,21 +171,15 @@ In information terms the comparison is strictly held out: each rule is fitted on
       text: f("dsRuleHeldOut"),
       value: factValue("hep", "dsRuleHeldOut"),
     },
-    {
-      isCeiling: true,
-      label: "Certified ceiling",
-      text: f("evaluationCeilingAB"),
-      value: factValue("hep", "evaluationCeilingAB"),
-    },
   ]}
 />
 
-The profiled rule keeps {f("dsRuleHeldOut")} of the information on events it never saw, close to the certified ceiling (<ReferenceLink to="api/#the-efficient-score-upper-bound">API guide</ReferenceLink>); the classifier binnings keep between a quarter and two fifths, and which of them comes out best changes with the direction of the split.
+On half B the profiled rule retains {f("dsRetentionAB")} against an <ReferenceLink to="api/#the-efficient-score-upper-bound">upper bound</ReferenceLink> of {f("evaluationCeilingAB")}. On half A the corresponding values are {f("dsRetentionBA")} and {f("evaluationCeilingBA")}.
 
-These retentions rest on the estimated scores, which is why the rule records its information as a surrogate. The energy-scale column is the noisy one: two classifiers trained on disjoint events agree on it only at a correlation of {f("tesScoreCorrelation")}, so estimated retention can be sensitive to classifier noise. The σ(μ) table does not use that column, which is why it is the primary result.
+These bounds apply to the supplied scores. Two classifiers trained on disjoint samples produce energy-scale scores with a correlation of only {f("tesScoreCorrelation")}. The shifted templates give a separate check. In both halves of the simulation, separating events by their estimated response to calibration improves the precision on the signal strength when the energy scale has to be fitted.
 
-## 7. What the result means
+### Reproducing the comparison
 
-Slicing a classifier output is the right compression when the energy scale is known: the classifier separates signal from background, and that is all a fit with $\alpha$ fixed asks. Once $\alpha$ floats, the fit also needs the changes in the counts that the energy scale cannot imitate, and the classifier output does not record them. Categories drawn in score space keep them, because each event carries its response to every parameter, and the uncertainty on the signal strength stays close to where it was with the energy scale fixed.
+The events come from the {f("datasetName")}, released under {f("license")} through <a href={f("licenseRecordUrl")}>{f("licenseRecordDoi")}</a>. The study combines all backgrounds into one component.
 
-The study is small and simulated: the scores are estimates, and the categories are small enough that Monte Carlo statistics would dominate a real analysis. The events are a subset of the {f("datasetName")}, released under {f("license")} through record <a href={f("licenseRecordUrl")}>{f("licenseRecordDoi")}</a>. To reproduce the study, run `JAX_ENABLE_X64=1 MPLBACKEND=Agg uv run python -m examples.hep_classifier`, then `uv run python -m examples.hep_classifier.pyhf_fit` for the template checks.
+From the repository root, run `JAX_ENABLE_X64=1 MPLBACKEND=Agg uv run python -m examples.hep_classifier`, then `uv run python -m examples.hep_classifier.pyhf_fit`. The first calculation fits a slope through all seven calibration settings. The second uses two shifted templates. On the full sample, `pyhf` gives uncertainties of {f("pyhfLogit")} for equal-width slices and {f("pyhfDsRule")} for the profiled rule with the energy scale free.

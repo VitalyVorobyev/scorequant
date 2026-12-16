@@ -57,8 +57,8 @@ export function BinCompositionHeatmap({composition}: BinCompositionHeatmapProps)
         </tbody>
       </table>
       <figcaption>
-        Each row is one of the {String(composition.bins)} learned categories; each entry is the probability
-        that a cell in that category belongs to the column population, at the reference composition.
+        Each row shows the population fractions in one bin at the reference composition.
+        Darker cells indicate larger fractions. Values are rounded to two decimal places.
       </figcaption>
     </figure>
   );

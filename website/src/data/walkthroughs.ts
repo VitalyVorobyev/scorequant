@@ -105,55 +105,39 @@ export const WALKTHROUGHS: readonly WalkthroughCard[] = [
     slug: "hep",
     title: "A Higgs boson measurement",
     href: "/walkthroughs/hep",
-    lead:
-      `Fit a ${hep("bins")}-category rule on half the simulated collisions, apply it to the other ` +
-      "half, and measure the signal strength while the tau energy scale floats.",
+    lead: `Can ${hep("bins")} counts distinguish an increase in Higgs decays from a shift in detector calibration?`,
     problem:
-      "Simulated collision events, a signal strength to estimate, and a tau energy scale that " +
-      `floats in the fit as a nuisance. Only ${hep("bins")} counts are kept. The page fits a ` +
-      "reusable rule for the profiled information about the signal strength, applies it to " +
-      "events it never saw, and shows in the fitted uncertainty why slices of the classifier " +
-      "output fall apart once the energy scale floats.",
-    data:
-      "Simulated events from the FAIR Universe HiggsML public dataset, each with a Monte Carlo " +
-      "weight and shifted-energy-scale copies. A simulation study, not an analysis.",
+      "A shift in the measured energy can make background collisions look more like signal. " +
+      "Events that look equally promising to a classifier can respond quite differently to that shift.",
+    data: "Simulated collisions from the FAIR Universe HiggsML dataset, reconstructed at several energy scales.",
     result:
-      "Once the energy scale floats, cuts on the classifier output lose much of their precision " +
-      "on the signal strength; a rule fitted with the energy scale profiled out loses little.",
+      "When the fit must also determine the energy calibration, grouping collisions by their " +
+      "response to calibration gives a more precise signal rate than slicing the classifier output.",
     tags: [
       {kind: "task", label: "fit_quantizer"},
-      {kind: "task", label: "optimize_partition"},
       {kind: "input", label: "ScoreSample"},
       {kind: "criterion", label: "ProfiledDOptimality"},
       {kind: "criterion", label: "DOptimality"},
-      {kind: "solver", label: "SoftVoronoiConfig"},
-      {kind: "solver", label: "DExchangeConfig"}
+      {kind: "solver", label: "SoftVoronoiConfig"}
     ]
   },
   {
     slug: "flowcyt",
     title: "Bone-marrow cell populations",
     href: "/walkthroughs/flowcyt",
-    lead:
-      `Fit ${flowcyt("bins")} categories on reference patients, apply them to held-out patients, ` +
-      "and measure what the reduction costs.",
+    lead: `How accurately can ${flowcyt("bins")} counts describe the composition of a bone-marrow sample?`,
     problem:
-      "Each cell carries marker intensities and an expert label; the quantity to estimate is a " +
-      `patient's population fractions. The page fits ${flowcyt("bins")} categories on reference ` +
-      "patients from classifier-estimated scores, freezes them, applies them to held-out " +
-      "patients, fits the fractions from the counts, and measures the error the reduction costs.",
-    data:
-      "Real cells from the FlowCyt classification benchmark, with whole patients held out before " +
-      "anything was fitted.",
+      "Mast cells are a minority in every bin. To estimate their abundance, we measure how " +
+      "each population spreads across the bins in labelled reference samples.",
+    data: "Bone-marrow samples from the FlowCyt benchmark, with whole patients set aside for testing.",
     result:
-      `Reduced to ${flowcyt("bins")} counts each, held-out patients give population fractions ` +
-      "with an error of the same order as using every cell.",
+      `On the patients set aside for testing, ${flowcyt("bins")} counts gave nearly the same average ` +
+      "error in population fractions as the individual classifier readings.",
     tags: [
       {kind: "task", label: "fit_quantizer"},
       {kind: "input", label: "ScoreSample"},
       {kind: "criterion", label: "DOptimality"},
-      {kind: "solver", label: "SoftVoronoiConfig"},
-      {kind: "solver", label: "DExchangeConfig"}
+      {kind: "solver", label: "SoftVoronoiConfig"}
     ]
   }
 ];

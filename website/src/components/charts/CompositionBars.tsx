@@ -82,7 +82,7 @@ export function CompositionBars({patients, populations, targetsOnly = false}: Co
         ))}
       </svg>
       <Legend entries={legendPopulations.map((name, index) => ({color: populationColor(index), label: name}))} />
-      <figcaption>▸ marks the ten held-out patients, frozen before any fitting.</figcaption>
+      <figcaption>Each bar shows one patient’s fractions on a common scale. {targetsOnly && "The remaining cells are omitted. "}The triangle marks patients reserved for testing.</figcaption>
     </figure>
   );
 }

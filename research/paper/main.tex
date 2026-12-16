@@ -43,7 +43,9 @@ improve is strictly nearest-centroid in the metric $\Ib^{-1}$. The nearest-centr
 from such a labelling therefore reproduces it exactly. For a scalar parameter this reduces to
 known facts about score-function quantizers and Hartigan's $k$-means method; the content is the
 determinant criterion for a vector parameter. The proof is machine-checked in Lean~4 with
-Mathlib. We also give exact examples showing that the iteration ``assign to the nearest centroid
+Mathlib. For simultaneous reassignment we derive a sharp determinant bound from
+the residuals of the changed rows. With bounded scores in the original information
+metric the loss is at most quadratic in their mass. We also give exact examples showing that the iteration ``assign to the nearest centroid
 in the current metric'' can decrease the objective, that a strict nearest-centroid labelling need
 not be stable, and that a global optimum of the profiled $D_s$ criterion can be impossible to realize
 by any partition into convex cells.
@@ -89,14 +91,16 @@ of a training sample defines a rule for new observations, the nearest centroid i
 and that this rule reproduces the training labels without any tie-breaking convention
 (Corollary~\ref{cor:compile}).
 
-The contribution is modest and structural. It is not a new algorithm: the exchange algorithm and
-its update formulas are known, and we credit them in Section~\ref{sec:moves}. What we add is the
-theorem, its machine-checked proof, and exact examples marking where it stops. For the vector criterion, the batch nearest-centroid iteration can decrease the objective, and
-with nuisance parameters profiled out even a global optimum can violate the nearest-centroid
-rule of its own efficient metric or even require a nonconvex cell. Two others are one-dimensional, where D coincides with
-$k$-means, and restate known facts: a strict nearest-centroid labelling need not be
-stable~\cite{telgarsky2010}, and unmerged duplicate scores break the conclusion. They are
-included to show that the hypotheses of the theorem are needed.
+The exchange algorithm and its update formulas are known (Section~\ref{sec:moves}).
+We give a machine-checked proof of the geometric implication. The converse fails even
+for scalar scores~\cite{telgarsky2010}, and unmerged duplicates can spoil strictness.
+
+A solver stops at a positive gain tolerance. What happens if the resulting rule changes
+some training labels? Even an arbitrarily small tolerance allows a simultaneous
+reassignment that destroys a direction of information (Proposition~\ref{prop:square}).
+Theorem~\ref{thm:changed} gives a separate check using two sums over the changed rows.
+For the profiled criterion the difficulty arises even at exact global optimality.
+A cell may have to be nonconvex.
 
 \section{Setting}\label{sec:setting}
 
@@ -106,7 +110,7 @@ labelling is a map $z:\{1,\dots,N\}\to\{1,\dots,K\}$. For a cell $c$ write $C_c=
 \[
 W_c=\sum_{i\in C_c}w_i,\qquad m_c=\sum_{i\in C_c}w_is_i,\qquad \mu_c=m_c/W_c .
 \]
-Throughout, every cell is nonempty, so $W_c>0$ and the centroid $\mu_c$ is defined. The
+Unless stated otherwise, every cell is nonempty, so $W_c>0$ and the centroid $\mu_c$ is defined. The
 retained information of $z$ is
 \begin{equation}\label{eq:info}
 \Ib=\sum_{c=1}^K W_c\,\mu_c\mu_c\T=\sum_{c=1}^K \frac{m_cm_c\T}{W_c}.
@@ -552,8 +556,125 @@ For a light row $\alpha\beta\approx w_i^2$, so with $w_i=1/N$ the bound reads ro
 $q_\delta\le2N\sqrt{\varepsilon}$, while Lemma~\ref{lem:leverage} already gives
 $q_\delta\le1/W_a+1/W_c$, of order $K$ for balanced cells. The tolerance bound therefore says
 little unless $\varepsilon\lesssim(K/N)^2$. Distinct centroids and exact reproduction of the
-training labels are no longer implied, and the reference implementation checks the reproduction
-rather than assuming it. This tolerance statement is not mechanized.
+training labels are no longer implied. The implementation checks each disagreement
+for admissibility and gain against the original labelling. The following numerical
+results are outside the Lean development.
+
+\subsection*{How much can simultaneous reassignment lose?}
+
+The rule can change many light rows at once. We can bound the resulting loss by measuring
+two sums of squared distances on just those rows. The number of rows and the smallest cell
+mass do not enter the bound. Unlike general absolute determinant perturbation bounds
+such as those of Ipsen and Rehman~\cite{ipsen2008}, the estimate uses the signs of two
+changes in within-cell scatter.
+
+\begin{theorem}[changed-row bound]\label{thm:changed}
+Let $I=\Ib\succ0$, $G=I^{-1}$ and let the original cells be occupied. Take any new
+labelling $y$ into the same cells. Set $J=I(y)$, omitting empty cells, and $M=\{i:y_i\ne z_i\}$.
+Using the \emph{original} means in both sums, form
+\[
+ a=\sum_{i\in M}w_i\|s_i-\mu_{z_i}\|_G^2,\qquad
+ b=\sum_{i\in M}w_i\|s_i-\mu_{y_i}\|_G^2 .
+\]
+If $b<1$, then $J\succ0$ and
+\begin{equation}\label{eq:changed}
+ \frac{\det J}{\det I}\ge (1+a)(1-b).
+\end{equation}
+For nearest-centroid assignment in $G$, with any choice among ties, $a\ge b$.
+Consequently the loss $L=\log\det I-\log\det J$ satisfies
+\[
+ L\le -\log(1-b)-\log(1+a)\le -\log(1-b^2).
+\]
+\end{theorem}
+
+\begin{proof}
+Write $H=I^{-1/2}$ and $r_{ic}=H(s_i-\mu_c)$. Let $A$ and $B$ be the weighted sums
+of $r_{ic}r_{ic}\T$ over $M$ with $c=z_i$ and $c=y_i$, respectively.
+They are positive semidefinite with traces $a$ and $b$. Write $W'_c,\mu'_c$ for the
+new masses and means. Evaluating within-cell scatter first about the old centres and
+then about the new ones gives, by~\eqref{eq:pythagoras},
+\[
+ HJH=\mathrm{Id}+A-B+C,\qquad
+ C=\sum_{c:W'_c>0} W'_c H(\mu'_c-\mu_c)(\mu'_c-\mu_c)\T H\succeq0.
+\]
+Indeed the cross terms vanish because the residuals about each new mean sum to zero
+with their weights. In particular $\tr(G(J-I))=a-b+\tr C$, nonnegative for a nearest
+assignment even when $b\ge1$.
+
+Put $P=\mathrm{Id}+A$ and $D=P^{-1/2}BP^{-1/2}$. Since $P^{-1}\preceq\mathrm{Id}$,
+$D\succeq0$ and $\tr D=\tr(BP^{-1})\le b<1$. Thus
+$P-B=P^{1/2}(\mathrm{Id}-D)P^{1/2}\succ0$. Adding $C$ cannot decrease its determinant.
+Multiplying eigenvalue factors gives
+$\det P\ge 1+\tr A$ and $\det(\mathrm{Id}-D)\ge1-\tr D$.
+This proves~\eqref{eq:changed}. Choosing a nearest mean decreases each summand
+of the squared distance, giving the last assertion.
+\end{proof}
+
+Normalise the weights to sum to one before computing $I$ and put
+$\delta=\sum_{i\in M} w_i$, $R=\max_i\|s_i\|_G$ over positive weights.
+Each mean has norm at most $R$, so $b\le4R^2\delta$. For $4R^2\delta<1$ the nearest
+rule loses at most $-\log(1-16R^4\delta^2)$ nats. This is quadratic for fixed $R$.
+A Euclidean score bound $S$ gives $R^2\le S^2/\lambda_{\min}(I)$.
+These statements apply within a fixed retained subspace. The costs $a,b$ are invariant
+under invertible changes of coordinates and common weight scaling, as the inverse
+information compensates for the weights. Zero-weight rows can be dropped.
+
+Equation~\eqref{eq:changed} also covers labels returned by an approximate predictor.
+If $b>a$, one must keep both costs. The quadratic conclusion need not follow.
+All inequalities concern exact moments of the two assignments. Evaluating them in
+floating point gives a diagnostic, without certified control of roundoff. Nor does
+$J\succ0$ guarantee that every cell remains occupied.
+
+\begin{proposition}[sharpness and the limit of a stopping tolerance]\label{prop:square}
+The bound $1-b^2$ is attained for every $0<b<1$. At $b=1$ the new information can
+be singular. Even with unique nearest means, uniformly bounded scores and $I=\mathrm{Id}$,
+the largest positive single-move gain can tend to zero while the simultaneous loss
+stays bounded away from zero or is infinite.
+\end{proposition}
+
+\begin{proof}
+Take four cells of mass $1/4$ at the corners $(\pm1,\pm1)$, named by the signs of
+their means. Fix $0<t\le1/8$ and $h\ge0$. Cells $++$ and $--$ consist of their means.
+Cell $-+$ has mass $1/4-2t$ at its mean (omit if zero) and mass $t$ at each of
+\[
+ (h,2+h),\qquad (-2-h,-h).
+\]
+Cell $+-$ is its reflection through the origin. The means are as specified and
+$I=\mathrm{Id}$. Send ties to the same-sign corners by numbering these first.
+The first displayed point moves to $++$, the second to $--$, and their reflections
+move oppositely. Every choice is strict for $h>0$.
+
+Here $\delta=4t$ and $b=8t(1+h^2)$. The two same-sign cells now have mass $1/4+2t$
+each and moments $\pm(1/4+2t(1+h))(1,1)\T$. The other two retain their means
+when occupied. In the two diagonal directions the eigenvalues of $J$ are therefore
+\[
+ \frac{(1+8t(1+h))^2}{1+8t},\qquad 1-8t.
+\]
+At $h=0$ we have $a=b=8t$ and determinant $1-b^2$. Taking $h=t^2$ instead gives
+$L/\delta^2\to4$ as $t\downarrow0$, with no ties.
+
+Now fix $t$ and take $h=n^{-2}$ for $n\ge2$. Replace each displayed point by $n$
+distinct points of mass $w=t/n$, replacing the magnitude $2+h$ by
+$2+h+(2j+1-n)/(4n)$ for $0\le j<n$, and reflect as before.
+The old and new moments and all destinations are unchanged.
+A row at its own mean cannot improve by moving, by Proposition~\ref{prop:rank2}.
+For any other row, $q_{aa}\le4$ and $q_{aa}-q_{bb}\le4h$ for every destination,
+since the only wrong sign is on the coordinate of magnitude $h$.
+By~\eqref{eq:coeffs}, $\alpha-\beta\le12w^2$ and $\beta\le w$.
+The determinant ratio in~\eqref{eq:ratio} is at most
+\[
+ 1+(\alpha-\beta)q_{aa}+\beta(q_{aa}-q_{bb})\le1+48w^2+4wh,
+\]
+since the subtracted Gram determinant is nonnegative. Hence the largest positive
+log gain tends to zero. The simultaneous determinant tends to $1-64t^2$ and is
+identically zero at $t=1/8$, where both opposite-sign cells empty.
+\end{proof}
+
+Finally take $t=1/16$, $h=0$ in the unsplit example, multiply all masses by
+$0<\eta<1$, and add a fifth cell of mass $1-\eta$ at the origin. The moving points
+are strictly farther from the origin than from their nearest corners.
+Both information matrices scale by $\eta$, so the determinant ratio stays $3/4$
+although $\delta=\eta/4\to0$. Bounded raw scores alone cannot replace control of $R$.
 
 \section{Nuisance parameters}\label{sec:nuisance}
 
@@ -917,7 +1038,8 @@ Proposition~\ref{prop:lloyd} requires. Each example of Sections~\ref{sec:sharp},
 \texttt{tests/fixtures/counterexamples}, and the library names the fixture when it refuses a
 request. The script
 \texttt{research/paper/check\_numbers.py}, which uses only the Python standard library,
-recomputes every fixture number quoted here. The Lean development is in
+recomputes every fixture number quoted here and constructs the four-corner family of
+Proposition~\ref{prop:square}. The Lean development is in
 \texttt{research/formal} and builds with
 \begin{verbatim}
 cd research/formal && lake exe cache get && lake build --wfail

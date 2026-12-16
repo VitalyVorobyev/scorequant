@@ -38,8 +38,8 @@ this to a code change. Keep the existing baselines until then.
 
 ## Research program
 
-**Next research action.** Develop the numerical compilation bound in R3.
-The R2 proofs await independent review. The practical question is when
+**Next research action.** Bound the effect of learned scores on a fixed rule in R4.
+The R2 and R3 proofs await independent review. The practical question is when
 a finite optimum can be deployed as a simple score-space rule and what information
 that restriction costs. Each project should end in a precise theorem or a reproducible
 counterexample. A negative result that rules out a proposed guarantee is useful.
@@ -98,12 +98,22 @@ optima. Keep randomized channels outside the hard-label library.
 
 ### R3. What is a numerical compilation certificate worth?
 
-Use the exact D relocation identity. Separate per-move tolerance from total disagreement
-mass and the change in hard log determinant. Seek an a posteriori bound from measured
-mass, score radius and the smallest retained eigenvalue. Check singleton ties, light rows
-and simultaneous relabelings against the existing counterexamples. A useful bound should
-narrow as disagreement mass vanishes under fixed conditioning. Keep refusal behavior until
-a theorem and backend tests support a change.
+**Established in the draft.** Sum the weighted squared distances of changed rows to
+their old and destination centres in the original inverse information metric.
+For costs a and b with b below one, the determinant ratio is at least (1+a)(1−b).
+Exact nearest assignment gives the sharp lower bound 1−b² and quadratic loss
+in changed mass for bounded metric radius. The four-corner family can lose rank
+even as the largest individual gain tends to zero.
+
+**Verification.** Rational examples cover sharpness, weak information and empty cells.
+Both backends reproduce a strict loss. Default ordinary D fits on the four study
+inputs reproduced their labels. At relaxed tolerance the bound predicted a gain
+on Michelson. The public compiler and its refusal behaviour remain unchanged.
+
+**Open.** Seek independent review before exposing diagnostics. For Lean, isolate
+the determinant inequality for two positive semidefinite updates first. The
+existing rank-two relocation proof covers only a single move. Roundoff enclosures
+and population guarantees remain separate questions.
 
 ### R4. How trustworthy is retention from a learned score?
 

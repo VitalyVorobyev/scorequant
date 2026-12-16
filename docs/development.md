@@ -87,6 +87,14 @@ portal link into the reference resolves. It does not deploy: `site.yml` deploys 
 Every example honours `SCOREQUANT_EXAMPLE_FAST`: any non-empty value shrinks sizes and budgets.
 Use `examples/_env.py`'s `is_fast_mode()` and `example_scale(full, fast)` in example code.
 
+### Check ordinary D compilation
+
+Run `OMP_NUM_THREADS=2 uv run python -m examples.compilation` from the root with
+`SCOREQUANT_EXAMPLE_FAST` unset. This reads the committed studies and prints the
+changed weight, residual costs, signed log-determinant loss, upper bounds and scan
+time for each fit. A negative loss means a gain. Fast mode uses smaller inputs.
+The [paper guide](../research/paper/README.md) explains the comparison.
+
 ### Reproduce the studies
 
 Run from the root with the locked environment. The full commands overwrite tracked evidence.

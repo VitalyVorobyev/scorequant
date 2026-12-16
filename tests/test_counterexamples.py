@@ -1072,3 +1072,100 @@ def test_stationary_rounding_and_loss_of_conditioning() -> None:
             assert 15 * loss < previous < 18 * loss
         previous = loss
         assert abs(paper.rounding_loss(n, r) - Fraction(2, 3)) < 4 * r
+
+
+def test_compilation_sharpness_and_conditioning() -> None:
+    checks = _paper_checks()
+    rows = checks.compilation_checks()
+    assert rows["LLOYD"][2] > 1
+    assert rows["COMPILE-BATCH-TOLERANCE"][3] == 4
+    assert rows["COMPILE-SINGLETON-TIE"][1:] == (0, 0, 1)
+    assert rows["1/8"][3] == 0
+    for n in (16, 64, 256):
+        t = Fraction(1, n)
+        x, w, z = checks.square(t, t**2)
+        delta, a, b, ratio = checks.compilation(x, w, z)
+        assert delta == 4 * t and a > b
+        assert ratio == (1 - 8 * t) * (1 + 8 * t * (1 + t**2)) ** 2 / (1 + 8 * t)
+        assert 3 < (1 - ratio) / delta**2 < 4
+        # The added origin never attracts a boundary point. The radius in the
+        # old information metric diverges while the Euclidean scores stay bounded.
+        x, w, z = checks.square(Fraction(1, 16))
+        diluted = checks.compilation(
+            [*x, [Fraction(0), Fraction(0)]], [*(t * v for v in w), 1 - t], [*z, 4]
+        )
+        assert diluted == (t / 4, Fraction(1, 2), Fraction(1, 2), Fraction(3, 4))
+
+
+@pytest.mark.parametrize("backend", ["numpy", "jax"])
+def test_strict_compilation_loss_at_small_gain_tolerance(backend: str) -> None:
+    from examples.compilation import _audit
+
+    checks = _paper_checks()
+    n = 32
+    x, w, z = checks.square(Fraction(1, 16), Fraction(1, n**2), n)
+    assert len(set(map(tuple, x))) == len(x)
+    mass, _, _, ratio = checks.compilation(x, w, z)
+    scores = np.asarray(x, dtype=float)
+    weights = np.asarray(w, dtype=float)
+    part = sq.optimize_partition(
+        scores,
+        weights=weights,
+        n_bins=4,
+        initial_labels=z,
+        execution=sq.ExecutionConfig(backend=backend, precision="float64"),
+        config=sq.DExchangeConfig(gain_tolerance=1e-3),
+    )
+    assert part.exchange_stable and part.accepted_moves == 0
+    new = part.compile_quantizer().predict_scores(scores)
+    stats = _audit(scores, weights, part.labels, new, 4)
+    assert stats["delta"] == float(mass)
+    assert stats["loss"] == pytest.approx(-math.log(float(ratio)))
+    assert 0.28 < stats["loss"] <= stats["bound"] < stats["generic"]
+
+
+def test_changed_row_bound_for_arbitrary_labels_and_nearby_centres() -> None:
+    from examples.compilation import _audit
+
+    rng = np.random.default_rng(311)
+    for gap in (0.0, 1e-9, 0.1):
+        centres = np.array([[1, 0], [1, gap], [0, 1], [-1, -1]])
+        offsets = rng.normal(size=(4, 12, 2)) / 20
+        x = (centres[:, None, :] + np.concatenate([offsets, -offsets], axis=1)).reshape(-1, 2)
+        w = np.ones(len(x))
+        z = np.repeat(np.arange(4), 24)
+        new = z.copy()
+        new[:12] = 1
+        stats = _audit(x, w, z, new, 4)
+        assert stats["loss"] <= stats["bound"] + 1e-14
+        assert stats["bound"] < stats["generic"]
+        # Change coordinates, split and reorder rows, scale weights and permute bins.
+        order = rng.permutation(len(x) * 2) // 2
+        transformed = _audit(
+            x[order] @ [[2, 1], [-1, 3]], 7 * w[order], 3 - z[order], 3 - new[order], 4
+        )
+        assert transformed == pytest.approx(stats, abs=1e-13)
+
+
+def test_split_atoms_vanishing_individual_gain() -> None:
+    checks = _paper_checks()
+    for n in (2, 4, 8):
+        t = Fraction(1, 16)
+        h = Fraction(1, n**2)
+        x, w, z = checks.square(t, h, n)
+        means, info = checks.cells(x, w, z, 4)
+        assert info == [[1, 0], [0, 1]]
+        # Directly regroup every admissible move, independently of the rank-two formula.
+        best = Fraction(1)
+        for i, c in enumerate(z):
+            distances = [checks.dist(info, x[i], m) for m in means]
+            assert distances.count(min(distances)) == 1
+            if z.count(c) == 1:
+                continue
+            for b in range(4):
+                if b != c:
+                    moved = [*z[:i], b, *z[i + 1 :]]
+                    best = max(best, checks.det(checks.cells(x, w, moved, 4)[1]))
+        assert 1 < best <= 1 + 48 * (t / n) ** 2 + 4 * h * t / n
+        assert checks.compilation(x, w, z)[3] < 1
+        assert checks.compilation(*checks.square(2 * t, h, n))[3] == 0

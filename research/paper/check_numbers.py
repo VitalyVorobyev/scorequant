@@ -338,6 +338,63 @@ def rounding_loss(n: int, h: F) -> F:
     return before - profile(channel(scores, weights, q)[1])
 
 
+def square(t: F, h: F = F(0), n: int = 1) -> tuple[Matrix, Vector, list[int]]:
+    """Construct the four-cell sharpness example, optionally splitting each moving atom."""
+    assert 0 < t <= F(1, 8) and h >= 0 and n >= 1
+    scores: Matrix = []
+    weights: Vector = []
+    labels: list[int] = []
+
+    def add(x: F, y: F, w: F, c: int) -> None:
+        if w:
+            scores.append([x, y])
+            weights.append(w)
+            labels.append(c)
+
+    for sign, target, source in ((F(1), 0, 2), (F(-1), 1, 3)):
+        add(sign, sign, F(1, 4), target)
+        add(-sign, sign, F(1, 4) - 2 * t, source)
+        for j in range(n):
+            y = 2 + h + F(2 * j + 1 - n, 4 * n)
+            add(sign * h, sign * y, t / n, source)
+            add(-sign * y, -sign * h, t / n, source)
+    return scores, weights, labels
+
+
+def compilation(scores: Matrix, weights: Vector, z: list[int]) -> tuple[F, F, F, F]:
+    """Return moved weight fraction, old and new residual costs, and determinant ratio."""
+    means, info = cells(scores, weights, z, max(z) + 1)
+    g = inverse(info)
+    new = [nearest(g, x, means) for x in scores]
+    # Empty cells contribute zero. Reindex only occupied cells for the exact checker.
+    ids = {c: j for j, c in enumerate(sorted(set(new)))}
+    _, after = cells(scores, weights, [ids[c] for c in new], len(ids))
+    mass = a = b = F(0)
+    for x, w, i, j in zip(scores, weights, z, new, strict=True):
+        if i != j:
+            mass += w
+            a += w * dist(g, x, means[i])
+            b += w * dist(g, x, means[j])
+    ratio = det(after) / det(info)
+    assert a >= b
+    if b < 1:
+        assert ratio >= (1 + a) * (1 - b)
+    return mass / sum(weights), a, b, ratio
+
+
+def compilation_checks() -> dict[str, tuple[F, F, F, F]]:
+    """Check the Lloyd and compilation fixtures plus the sharp and singular endpoints."""
+    results = {}
+    for name in ("LLOYD", "COMPILE-BATCH-TOLERANCE", "COMPILE-SINGLETON-TIE"):
+        scores, weights, record = load(f"CE-D-{name}-001")
+        results[name] = compilation(scores, weights, list(record["labels_before"]))
+    for t in (F(1, 64), F(1, 16), F(1, 8)):
+        row = compilation(*square(t))
+        assert row == (4 * t, 8 * t, 8 * t, 1 - 64 * t**2)
+        results[str(t)] = row
+    return results
+
+
 def retention() -> list[F]:
     """Section 8: same labels and ranking, different reported retention."""
     reported = []
@@ -351,6 +408,7 @@ def retention() -> list[F]:
 if __name__ == "__main__":
     for name, result in (
         ("Lloyd", lloyd()),
+        ("compilation", compilation_checks()),
         ("Voronoi converse", voronoi_converse()),
         ("D_s", profiled_optimum()),
         ("convex cells", convex_obstruction()),

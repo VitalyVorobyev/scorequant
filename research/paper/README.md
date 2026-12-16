@@ -7,6 +7,44 @@ determinant, each score lies strictly closest to its own cell mean in the invers
 binned information metric. The finite theorem has a [Lean proof](../formal/README.md).
 The numerical implementation checks the geometry at a positive tolerance.
 
+## How much can the compiled rule lose?
+
+A numerical solver checks one possible move at a time. The rule makes all its
+predictions at once. Even when each move would improve the objective by less than
+the stopping tolerance, changing the labels together can destroy a direction of
+information.
+
+There is a check that uses only the rows whose labels change. Measure each row's
+squared distance to its old centre and to its destination centre in the original
+inverse information metric. Call the weighted sums of those distances $a$ and $b$,
+respectively. Keep the centres fixed for both sums. If $b<1$, the determinant after
+recomputing the means is at least $(1+a)(1-b)$ times its original value.
+
+For exact nearest-centre assignment, $a\ge b$. The ratio is then at least $1-b^2$.
+The four-corner example attains equality. At $b=1$ the determinant can vanish.
+A larger value leaves the check inconclusive. The result concerns the same weighted
+sample in a fixed score subspace. The proof is in the draft and awaits independent
+review. The floating-point calculation does not enclose roundoff errors.
+
+### An application check
+
+The ordinary D fits on the Michelson grid, the final classifier training sample,
+the smaller FlowCyt walkthrough table and each half of the Higgs simulation all
+reproduced the positive-weight labels at the default double-precision tolerance.
+This checks compilation of an ordinary D partition. The profiled rule and the
+direct soft fit in the walkthroughs follow different procedures.
+
+At a deliberately loose tolerance of $10^{-4}$, only Michelson changed labels in
+this run. The changed rows carried 0.927% of the weight. Their costs were
+$a=0.007659$ and $b=0.007236$. Dropping the old cost would allow a loss of
+0.007262 nats. Using both costs predicts a gain of at least 0.000367 nats.
+Recomputing the information gave a gain of 0.000454 nats.
+
+The script reports the median time of 21 scans with labels, means and inverse
+already available. For $N$ rows, $m$ changes and $d$ coordinates, the scan costs
+$O(N+md^2)$ including label comparison. It needs no new nearest-centre search.
+Compare timings only on the same host.
+
 ## What changes when a nuisance parameter is estimated?
 
 Suppose only the first parameter matters. A good partition must distinguish changes
@@ -69,6 +107,7 @@ integer enumeration, and rebuild the illustration and manuscript.
 ```bash
 uv run python research/paper/check_numbers.py
 JAX_ENABLE_X64=1 uv run pytest tests/test_counterexamples.py
+OMP_NUM_THREADS=2 uv run python -m examples.compilation
 MPLBACKEND=Agg uv run python -m examples.profiled_geometry
 (cd research/paper && tectonic --outdir "$(mktemp -d)" main.tex)
 ```

@@ -392,6 +392,7 @@ class _RungContext:
     step: LadderStep
     scores: np.ndarray
     oracle_test_scores: np.ndarray
+    labels: np.ndarray
 
 
 def _run_rungs(
@@ -447,7 +448,7 @@ def _run_rungs(
             provider.ratio(closure_observations), np.ones(closure_observations.shape[0])
         )
         step = LadderStep(n_per_class, surrogate, true_retention, closure.max_residual)
-        contexts.append(_RungContext(step, provider_test_scores, oracle_test_scores))
+        contexts.append(_RungContext(step, provider_test_scores, oracle_test_scores, labels))
     return contexts
 
 

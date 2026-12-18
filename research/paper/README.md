@@ -158,3 +158,45 @@ The manuscript is also buildable with `latexmk -pdf main.tex` in this directory.
 The interferometer figure is a copy of `examples/outputs/michelson-d-geometry.png`.
 The profiled results have exact arithmetic checks. They are outside the Lean
 development and await independent review.
+
+## What can an independent sample certify?
+
+Freeze the score map and the rule before collecting independent evaluation
+rows. The draft bounds both information matrices if the score norm has a
+known upper bound. Reusing the evaluation rows to estimate cell means
+biases retained information upward. Each occupied cell contributes its
+conditional covariance divided by the sample size in conditional expectation.
+The proof allows empty cells and awaits independent review.
+
+Run `OMP_NUM_THREADS=2 uv run python -m examples.frozen_rule` with fast mode
+unset. Each observation chooses an axis, a fair sign and a radius equally
+likely to be one or one half. These are scores at zero in the exponential
+family obtained by tilting the atom probabilities by the score vector.
+The rule records axis and sign. Squaring the mean radius and dividing by
+the mean squared radius gives retention 0.9 along each axis.
+
+The rare case assigns the second axis probability 0.02 instead of half.
+The weak case scales that coordinate by 0.02. Both preserve retention.
+Merging the signs on the second axis loses rank and gives zero D-retention.
+
+Each row below uses 2,000 independent trials at nominal 95% confidence.
+The finite interval covered in every trial (95% Wilson interval for each
+coverage probability, 99.81% to 100%). The last column counts hits among
+trials where the asymptotic plug-in returned an interval.
+
+| Law | Rows | Mean finite width | Full range | Plug-in hits / available |
+| --- | ---: | ---: | ---: | ---: |
+| Balanced | 128 | 1 | 2000 | 1898 / 2000 |
+| Balanced | 4096 | 0.9535 | 2 | 1906 / 2000 |
+| Rare | 128 | 1 | 2000 | 742 / 1854 |
+| Rare | 4096 | 1 | 2000 | 1863 / 2000 |
+| Weak | 128 | 1 | 2000 | 1904 / 2000 |
+| Weak | 4096 | 1 | 2000 | 1905 / 2000 |
+| Rank loss | 128 | 1 | 2000 | 1821 / 1944 |
+| Rank loss | 4096 | 1 | 2000 | 1885 / 1981 |
+
+The finite bound rarely narrows the possible range much. Its absolute
+error depends on the chosen coordinates, as the weak case illustrates.
+The plug-in covered only 40.0% of available rare-cell trials at the
+smaller size (95% Wilson interval 37.8% to 42.3%). Population rank loss
+violates its assumptions even if a particular sample passes the rank check.

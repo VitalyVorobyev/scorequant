@@ -103,6 +103,13 @@ FlowCyt patient comparison and shifted Higgs tables. The command prints results
 without changing the walkthrough data. Fast mode reduces replicates and fit budgets.
 Run `uv run pytest tests/test_score_stability.py` for the matrix and invariance checks.
 
+### Check independent evaluation
+
+Run `OMP_NUM_THREADS=2 uv run python -m examples.frozen_rule` with fast mode
+unset for the coverage table in the [paper guide](../research/paper/README.md).
+Fast mode reduces both trial count and the larger sample size.
+Run `uv run pytest tests/test_frozen_rule.py` for the moment and interval checks.
+
 ### Reproduce the studies
 
 Run from the root with the locked environment. The full commands overwrite tracked evidence.
@@ -163,7 +170,7 @@ Needed only when `research/formal` changes; CI runs it with `leanchecker` and an
 See `research/formal/README.md`.
 
 For paper changes run `uv run python research/paper/check_numbers.py` and
-`uv run pytest tests/test_counterexamples.py`. Build the manuscript with
+`JAX_ENABLE_X64=1 uv run pytest tests/test_counterexamples.py`. Build the manuscript with
 `(cd research/paper && tectonic --outdir "$(mktemp -d)" main.tex)` or use latexmk as in CI.
 
 ## Benchmarks

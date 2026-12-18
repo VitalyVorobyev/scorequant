@@ -38,8 +38,8 @@ this to a code change. Keep the existing baselines until then.
 
 ## Research program
 
-**Next research action.** Start R5 with independent evaluation of a frozen rule.
-The R2 through R4 proofs await independent review. The practical question is when
+**Next research action.** Tighten the frozen-rule bound under weak information.
+The R2 through R5 proofs await independent review. The practical question is when
 a finite optimum can be deployed as a simple score-space rule and what information
 that restriction costs. Each project should end in a precise theorem or a reproducible
 counterexample. A negative result that rules out a proposed guarantee is useful.
@@ -134,12 +134,17 @@ labels or a refitted rule needs additional assumptions.
 
 ### R5. When does a training result generalize?
 
-Start with independent evaluation of a fixed rule, bounded scores and a finite number
-of cells. Separate estimation error from optimizer selection and approximation error.
-Only then seek uniform control over a specified family of learned partitions. Compare
-with [score geometry for quantized samples](https://web.stanford.edu/~aozgur/FisherAllerton.pdf).
-Test coverage under rare cells and near-singularity. A population claim requires a proof
-and an explicit sampling model. Keep research code outside the stable package.
+**Established in the draft.** Independent IID evaluation of a frozen rule
+with bounded scores gives simultaneous finite-sample matrix bounds and a
+D-retention interval. The bias identity accounts for empty and rare cells.
+
+**Verification.** All 16,000 trials covered, but 14,002 intervals spanned
+the full range. The asymptotic interval undercovered for rare cells.
+See the [paper guide](research/paper/README.md) for reproduction.
+
+**Open.** Try a preconditioner fixed independently of evaluation with a
+certified transformed score bound. Separate evaluation from model selection
+and approximation error before seeking uniform bounds over learned rules.
 
 ## Release history and owner decisions
 

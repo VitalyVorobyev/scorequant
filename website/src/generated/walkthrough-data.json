@@ -41,11 +41,6 @@
         "text": "6",
         "value": 6
       },
-      "hepCeiling": {
-        "source": "examples/outputs/hep-classifier.json#/cross_evaluation/directions/0/evaluation_ceiling_retention",
-        "text": "0.964",
-        "value": 0.9641742886714496
-      },
       "hepEqualWidth": {
         "source": "examples/outputs/hep-classifier.json#/cross_evaluation/mean/classifier_logit_equal_width/evaluation_profiled_retention",
         "text": "0.271",

@@ -550,12 +550,6 @@ FACTS: tuple[Fact, ...] = (
         _fixed(3),
     ),
     Fact("benchmark", "hepKmeans", f"{BENCHMARK}#/hep/kmeans_retention", _fixed(3)),
-    Fact(
-        "benchmark",
-        "hepCeiling",
-        f"{HEP}#/cross_evaluation/directions/0/evaluation_ceiling_retention",
-        _fixed(3),
-    ),
     # FlowCyt has no equal-width rule; its marker grid, cut at quantiles of the
     # two leading principal components, stands in for one and is named so.
     Fact("benchmark", "flowcytBins", f"{FLOWCYT_STUDY}#/operating_partition/n_bins", _count),

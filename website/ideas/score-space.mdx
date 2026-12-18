@@ -13,13 +13,13 @@ export const f = factsFor("ideas");
 
 # Bin by score, not by feature
 
-*Binning loses information in exactly one way: by putting events with different scores in the same bin. So the bins belong in score space.*
+*A bright band shifts to the right. One detector strip gains photons and its neighbour loses just as many. What would their combined count tell you about the shift?*
 
 ## Counting in bins
 
 Many measurements end in a histogram. Events are sorted into a few bins, the counts are recorded, and a parameter $\theta$ is fitted to the counts. The bins are usually drawn in the space the events were measured in: equal slices of an energy, a position on a detector, the output of a classifier.
 
-That compression has a cost, and Fisher information measures it. Its inverse is the smallest variance an unbiased estimate of $\theta$ can reach, so bins that keep half of the information double that bound.
+The lost precision depends on the parameter being measured. For a regular scalar model, the Cramér–Rao bound says that the variance of an unbiased estimate of $\theta$ is at least the reciprocal of the Fisher information. Keeping half the information doubles that lower bound.
 
 ## What a bin forgets
 
@@ -33,9 +33,9 @@ I-I_{\rm bin}
 \sum_b\sum_{i\in b} w_i\,(s_i-\mu_b)(s_i-\mu_b)^\top .
 $$
 
-This is the familiar split of a second moment into a between-group and a within-group part. The information lost is exactly the scatter of the score inside each bin. Nothing else enters: not how far apart the events were in the measured space, not whether a bin is one piece, not how wide it is.
+The right side measures the spread of scores around each bin’s own mean. That spread accounts for the entire loss of local Fisher information.
 
-The reason this points to score space is simple: two events with the same score are interchangeable for the measurement, however far apart they were recorded, while two neighbours with scores of opposite sign cancel when they share a bin. Good bins collect events with similar scores.
+Positions far apart on the detector can have identical scores. Combining those positions costs no local information. Opposite scores can cancel, as they do on the two sides of the bright band.
 
 ## A fringe pattern
 

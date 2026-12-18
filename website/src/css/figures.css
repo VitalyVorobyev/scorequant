@@ -44,6 +44,29 @@
 .binning-comparison__bar { fill: var(--border-strong); }
 .binning-comparison__bar--scorequant { fill: var(--accent); }
 
+/* Keep the same data and scale when the SVG labels would shrink below body size. */
+@media (max-width: 600px) {
+  .binning-comparison svg { display: none; }
+  .binning-comparison table.visually-hidden {
+    position: static;
+    overflow: visible;
+    clip-path: none;
+    width: 100%;
+    height: auto;
+    white-space: normal;
+    table-layout: fixed;
+    border-collapse: collapse;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  .binning-comparison :is(th, td) { padding: 8px; text-align: left; }
+  .binning-comparison tbody th { font-weight: 400; }
+  .binning-comparison td { font-family: var(--font-mono); }
+  .binning-comparison__meter { display: block; height: 5px; margin-top: 4px; background: var(--border-strong); }
+  .binning-comparison__chosen .binning-comparison__meter { background: var(--accent); }
+}
+
+
 /* ApertureStrip: stacked bands of coloured runs against a shared fringe-phase
    axis. Runs get a stroke so two neighbouring runs of one colour still read as
    distinct rectangles. */

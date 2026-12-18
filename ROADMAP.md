@@ -32,9 +32,14 @@ to counters. Get started converts Gaussian hits to scores and counts an independ
 exposure at the reference centre. Both site builds, reference links and desktop
 and mobile browser checks passed locally.
 
-**Next portal action.** Review Ideas, the benchmark and research pages for
-readers coming from the detector examples. Start with the measurement question,
-then explain the criterion and its limits.
+**Portal guides.** Ideas now starts with detector questions. The benchmark
+pairs each Higgs evaluation with its own bound and uses readable comparison
+tables on phones. Research distinguishes the exact finite theorem from
+numerical compilation and independent evaluation.
+
+**Next portal action.** Check the path from the retention essay to the API
+guide when users encounter missing uncertainty estimates. Keep finite-sample
+research separate from the public plug-in interval.
 
 **Performance follow-up.** Quality matched all twelve benchmark baselines. On this host
 the 20,000-row k-means case took about 3.3 times the stored time, within the loose CI

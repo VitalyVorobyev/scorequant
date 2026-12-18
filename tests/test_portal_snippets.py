@@ -38,6 +38,7 @@ import re
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+import numpy as np
 import pytest
 
 import scorequant as sq
@@ -122,6 +123,21 @@ def test_get_started_cells_execute_and_produce_a_result() -> None:
     assert produced, (
         "the get-started program never bound a PartitionResult or QuantizerResult; "
         "the page must carry a reader all the way to a fit"
+    )
+
+    # Reproduce the next exposure independently of the displayed code.
+    rng = np.random.default_rng(21)
+    rng.normal(size=(1200, 2))
+    fresh = rng.normal(size=(300, 2))
+    np.testing.assert_array_equal(namespace["new_scores"], fresh)
+    labels = np.asarray(namespace["labels"])
+    counts = np.asarray(namespace["counts"])
+    np.testing.assert_array_equal(counts, np.bincount(labels, minlength=5))
+    assert counts.shape == (5,) and counts.sum() == len(fresh)
+    np.testing.assert_array_equal(namespace["reloaded"], labels)
+    report = sq.information_report(fresh, labels, n_bins=5, execution=namespace["execution"])
+    assert namespace["held_out"].geometric_mean_retention == pytest.approx(
+        report.geometric_mean_retention
     )
 
 

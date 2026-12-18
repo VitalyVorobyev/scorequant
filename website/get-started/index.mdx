@@ -12,9 +12,9 @@ import {Snippet} from "@site/src/components/Snippet";
 
 # Get started
 
-ScoreQuant turns score vectors into a few hard labels that keep as much Fisher information as possible. You supply one score vector per event; ScoreQuant chooses the bins and reports what they kept.
+Imagine measuring the centre of a light spot. Each photon leaves a horizontal and a vertical coordinate. You want to keep just five counts and still be able to tell which way the spot moved.
 
-This page fits a rule, uses it on new data and saves it. The <Link to="/walkthroughs">walkthroughs</Link> follow complete problems, and the <ReferenceLink to="guide/">user guide</ReferenceLink> covers inputs, criteria, solvers and nuisance parameters.
+Fit a rule on simulated hits, send each new hit to one counter and check how much information those counts keep about the centre. Run the Python blocks in order in the same session.
 
 ## Install
 
@@ -24,27 +24,31 @@ uv add scorequant
 
 or `pip install scorequant`, on Python 3.12 or newer.
 
-## Fit a quantizer
+## Turn detector positions into scores
 
-For a Gaussian location model with identity covariance, the score at the origin is the observation itself, `s(x) = x`, so the example draws scores directly. Everything after this point is the same whatever produced your scores. The cells share one namespace and together form one file you can run.
+Model the hits as a Gaussian cloud with independent coordinates of unit variance. The unknown mean is the centre of the spot. Choose the origin as the reference centre.
+
+For this model the score is the hit position minus the reference centre. A hit to the right favours a small shift to the right. A hit above the centre favours an upward shift.
 
 <Snippet id="setup" />
 
-Fit five bins:
+## Fit a quantizer
+
+Give ScoreQuant the scores and equal weights. The fitted rule assigns each score to one of five bins.
 
 <Snippet id="fit" />
 
-The **D-efficiency** is the share of the information the five labels keep, averaged geometrically over the parameter directions; one would mean nothing was lost. The **effective rank** counts informative directions in the unbinned score sample. Check the retained eigenvalues to see whether binning loses a direction.
+The **effective rank** counts the directions in which the original hits carry information. **D-efficiency** measures the fraction of information retained by the bins, averaged geometrically across those directions. A value of one means no loss. This first report describes the hits used to fit the rule.
 
-## Use the rule on new data
+## Count fresh hits
 
-`fit_quantizer` returns a rule in score space, and it labels scores it has never seen:
+Simulate another exposure at the same reference centre. Keep the rule fixed. Convert the new positions to scores, then call `predict_scores` to get one label per photon. Each entry in `counts` is the number of photons with that label.
 
 <Snippet id="predict" />
 
-The held-out D-efficiency compares these frozen labels with the unbinned scores on the new sample. Keep this sample independent of fitting and model selection.
+The counts add up to the number of hits in the new exposure. The held-out D-efficiency compares those labels with the full positions through their scores. Keep this sample independent of fitting and model selection.
 
-Prediction takes scores, not raw observations, so how you compute the scores stays in your own code and in view.
+Moving the simulated spot would also change the distribution of hits. That is a separate test of how the rule behaves away from its reference centre.
 
 ## Save and load
 
@@ -61,6 +65,8 @@ If no new events will arrive, `optimize_partition` labels the rows you already h
 It returns labels, not a rule. Many rules agree on one sample and disagree elsewhere, so `PartitionResult` has no predict method. This fit uses a fixed seed and exact relocation gains, so you can rerun it in your browser:
 
 <GetStartedFirstFitLiveFit />
+
+For a detector with fringes, see the <Link to="/walkthroughs/michelson">Michelson walkthrough</Link>. The <ReferenceLink to="guide/">user guide</ReferenceLink> covers score providers, criteria and nuisance parameters.
 
 ## Backends and precision
 

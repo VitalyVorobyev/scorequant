@@ -1117,6 +1117,96 @@ variance. Singular retained information is allowed. A sample maximum
 cannot replace the assumed score bound. Choosing a rule on these same
 rows invalidates the conditioning argument.
 
+\subsection{Bounding within-cell loss}\label{sec:scatter}
+
+Small cells in score space can have small diameters even when the score
+norm is large. Put $W=V-B$ and $\widehat W=\widehat V-\widehat B$.
+We may first apply an invertible linear map fixed before evaluation,
+keeping the labels. Congruence preserves the determinant ratio. All
+bounds below must hold in the transformed coordinates.
+
+\begin{theorem}\label{thm:scatter}
+Under the assumptions of Theorem~\ref{thm:frozen}, let $D$ bound the
+diameter of each conditional score support (one may take $2L$). Set
+\[
+ t=(1+\sqrt{\log(2/\delta)})/\sqrt n,\qquad
+ f=L^2t,\quad g=D^2t,\quad h=(D^2/4)\min(K/n,1).
+\]
+With probability at least $1-\delta$,
+\[
+ \widehat V-fI\preceq V\preceq\widehat V+fI,\qquad
+ \widehat W-gI\preceq W\preceq\widehat W+(g+h)I.
+\]
+Also $W\preceq (D^2/4)I$. For scalar scores one may instead take
+$t=\sqrt{\log(4/\delta)/(2n)}$ and replace $L^2$ in $f$ by the
+range length of the squared score.
+\end{theorem}
+
+\begin{proof}
+Every unit projection in a cell lies in an interval of length at most
+$D$. Its variance is at most $D^2/4$ by comparison to the midpoint.
+This bounds $W$ and, by the occupancy identity above, gives
+$0\preceq W-E\widehat W\preceq hI$.
+
+Removing one observation leaves a common sample for comparing two
+possible replacements. Adding $s$ to a cell of size $m>0$ and mean $a$
+increases the unnormalized within-cell scatter by
+$m(s-a)(s-a)\T/(m+1)$ by expansion. An empty cell gives zero increment.
+Since $a$ is a convex combination, the increment has Frobenius norm
+at most $D^2$. Two such positive semidefinite increments have nonnegative
+inner product. Thus replacement changes $\widehat W$ by at most
+$\sqrt 2 D^2/n$ in Frobenius norm. The same argument for $ss\T$
+gives $\sqrt 2 L^2/n$ for $\widehat V$.
+
+For either statistic $F$, write the replacement bound as $\sqrt2 C/n$.
+Reveal rows successively in the conditional expectation of $F$.
+Given the past, the possible next conditional expectations have diameter
+at most $\sqrt2 C/n$ by averaging over the same future rows. The
+conditional mean squared norm of each martingale difference is at most
+$C^2/n^2$, by taking half the expected squared distance between
+independent conditional copies. Orthogonality gives
+$E\|F-EF\|_F^2\le C^2/n$. Apply one-sided McDiarmid to
+$\|F-EF\|_F$, whose mean is at most $C/\sqrt n$ and whose replacement
+bound is unchanged. With failure probability at most $\delta/2$ this
+norm is at most $Ct$, hence so is the operator norm. Union bound the
+two statistics and add the bias. In one dimension the increments lie
+in intervals of length $C$, so two-sided McDiarmid directly gives
+the stated scalar version.
+\end{proof}
+
+For $V\succ0$ let $H(A,M)$ for $M\succ0$ be the geometric mean of
+$1-\lambda_i$ after clipping the generalized eigenvalues of $(A,M)$
+to $[0,1]$. Then $H(W,V)$ is the retention. On the theorem event,
+\[
+ H(W,V)\le H(\widehat W-gI,\widehat V+fI).
+\]
+When $M_-=\widehat V-fI\succ0$, a lower bound is
+\[
+ \max\{H(\widehat W+(g+h)I,M_-),H((D^2/4)I,M_-)\}.
+\]
+Otherwise use zero below. Indeed every directional loss quotient is
+bounded above by both upper numerators over the smaller denominator.
+The lower numerator over the larger denominator bounds it below,
+trivially when negative. The min--max principle transfers these
+comparisons to ordered eigenvalues. Clipping is valid since the true
+loss fractions lie in $[0,1]$.
+
+\paragraph{Disjoint axes.}
+Suppose each score lies on a single known axis and the label identifies
+the axis. Then both matrices are diagonal and each positive axis
+probability cancels in its ratio. Condition on axis counts, apply the
+scalar theorem within each occupied axis at failure probability
+$\delta/d$, and take geometric means of the endpoints. Conditional
+on the axis sequence the draws on each axis are independent with the
+corresponding conditional law, so averaging preserves coverage. Use
+$[0,1]$ for an unobserved axis. In the example the absolute nonzero
+coordinate lies in $[1/2,1]$ after rescaling. Intersect the full moment
+bounds with $[1/4,1]$ and cap loss by $D^2/4$, with $D=1/2$ for
+separate signs and $D=2$ for merged signs. The support restrictions
+must be known before sampling. The three procedures here and above have
+individual coverage guarantees. Selecting the shortest after evaluation
+would require simultaneous control.
+
 \section{Related work}\label{sec:related}
 
 \emph{Quantization for estimation.} Fine-quantization and asymptotic analyses of detection and

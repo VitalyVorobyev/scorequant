@@ -1048,6 +1048,75 @@ distortions $\hat s=(-\tfrac{11}{10},-\tfrac9{10},\tfrac9{10},\tfrac{11}{10})$ a
 $\hat s=(-2,-1,1,100)$ keep every label and the ordering of the scores, yet report
 $\tfrac{100}{101}$ and $\tfrac{5105}{10006}\approx0.51$.
 
+\section{Independent evaluation of a frozen rule}\label{sec:frozen}
+
+Condition on training, including the choice of score map and rule. Let
+$(S,Z)$ be a fresh score and its label, with $\|S\|_2\le L$ almost surely
+for a known constant fixed before evaluation. Write $p_c$, $\mu_c$ and
+$\Sigma_c$ for cell probabilities, conditional means and covariances,
+omitting null cells. Set
+\[
+ V=E[SS\T],\qquad B=\sum_c p_c\mu_c\mu_c\T .
+\]
+For true scores at the reference law and a fixed observation partition,
+under differentiation through the cell integrals this is the quantized
+Fisher information of Barnes, Han and \"Ozg\"ur~\cite{barnes2018,barnes2020}.
+Here we estimate the matrices of one rule. We make no comparison with
+the best rule in a class or the best training partition. For supplied
+surrogate scores the target remains a pair of uncentred moments.
+
+\begin{theorem}\label{thm:frozen}
+Use $n$ independent copies from this law in dimension $d$ with $K$
+declared cells. Form $\widehat V,\widehat B$ by empirical substitution,
+giving empty cells zero contribution. For $0<\delta<1$ put
+\[
+ f=L^2\sqrt{2\log(4\cdot9^d/\delta)/n},\qquad
+ r=4f+L^2\min(K/n,1).
+\]
+With probability at least $1-\delta$, simultaneously
+$\|\widehat V-V\|_{\rm op}\le f$ and $\|\widehat B-B\|_{\rm op}\le r$.
+\end{theorem}
+
+\begin{proof}
+Given cell counts $N_c$, each occupied sample mean has conditional
+second moment $\mu_c\mu_c\T+\Sigma_c/N_c$. Thus
+\[
+ E\widehat B-B=n^{-1}\sum_c[1-(1-p_c)^n]\Sigma_c .
+\]
+This positive semidefinite bias has norm at most $L^2\min(K/n,1)$
+since the expected number of occupied cells is at most $\min(K,n)$.
+
+For a fixed unit vector $u$, completing squares gives
+\[
+ u\T\widehat B u=\max_{a\in[-L,L]^K}
+ n^{-1}\sum_i (2a_{Z_i}u\T S_i-a_{Z_i}^2).
+\]
+Each summand lies in $[-3L^2,L^2]$. Replacing a row therefore changes
+even the maximum by at most $4L^2/n$. For $\widehat V$ the corresponding
+bound is $L^2/n$. Take a maximal $1/4$-separated set on the unit sphere.
+Disjoint open balls of radius $1/8$ inside the ball of radius $9/8$
+give at most $9^d$ points. For a symmetric matrix $A$, replacing an
+extremal unit eigenvector by its nearest net point changes its quadratic
+form by at most $\|A\|_{\rm op}/2$ by expanding the difference in two
+terms. McDiarmid's two-sided inequality at deviations $f/2$ and $2f$
+from the respective expectations, summed over the net and both matrices,
+gives failure probability at most $4\cdot9^d\exp(-nf^2/(2L^4))$
+for $L>0$. Add the bias bound. For $L=0$ both matrices vanish.
+\end{proof}
+
+Suppose $V$ is positive definite. Let $v_i,b_i$ be the empirical
+eigenvalues of $\widehat V,\widehat B$ in increasing order. If $v_1>f$,
+Weyl's inequality bounds $(\det B/\det V)^{1/d}$ on the same event by
+\[
+ \left(\prod_i\frac{(b_i-r)_+}{v_i+f}\right)^{1/d}
+ \quad\text{and}\quad
+ \min\left\{1,\left(\prod_i\frac{b_i+r}{v_i-f}\right)^{1/d}\right\}.
+\]
+Otherwise use $[0,1]$, since $0\preceq B\preceq V$ by conditional
+variance. Singular retained information is allowed. A sample maximum
+cannot replace the assumed score bound. Choosing a rule on these same
+rows invalidates the conditioning argument.
+
 \section{Related work}\label{sec:related}
 
 \emph{Quantization for estimation.} Fine-quantization and asymptotic analyses of detection and

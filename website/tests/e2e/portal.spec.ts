@@ -2,6 +2,8 @@ import AxeBuilder from "@axe-core/playwright";
 import type {Page} from "@playwright/test";
 import {expect, test} from "@playwright/test";
 
+import {factsFor} from "../../src/lib/facts";
+
 /**
  * Drives the real header control (`.theme-toggle`, wired to Docusaurus's
  * `useColorMode`) rather than `page.emulateMedia`, so the scan below
@@ -101,12 +103,46 @@ test("home states the task and runs nothing", async ({page}) => {
 test("the research page states the theorem, its limits and the record, and is in the navigation", async ({page}) => {
   await page.goto("./research/");
   await expect(page.getByRole("heading", {name: "Research", level: 1})).toBeVisible();
-  const sections = ["The theorem", "Where it stops", "What is new", "Proofs and counterexamples"];
+  const sections = ["When labels give a rule", "Where the guarantee stops", "What will a new exposure retain?", "Proofs and counterexamples"];
   const headings = (await page.getByRole("heading", {level: 2}).allInnerTexts()).map((text) => text.replace(/[\u200B\s]+$/g, ""));
   expect(headings).toEqual(sections);
   await expect(page.locator('nav[aria-label="Primary"] a').filter({hasText: "Research"})).toHaveAttribute("href", /\/scorequant\/research\/?$/);
   await expect(page.getByRole("link", {name: "research/formal"})).toHaveAttribute("href", "https://github.com/VitalyVorobyev/scorequant/tree/main/research/formal");
   await expect(page.getByRole("link", {name: "tests/fixtures/counterexamples"})).toHaveAttribute("href", "https://github.com/VitalyVorobyev/scorequant/tree/main/tests/fixtures/counterexamples");
+});
+
+test("the retention essay links directly to the independent evaluation section", async ({page}) => {
+  await page.goto("./ideas/retention/");
+  await page.getByRole("link", {name: "research page", exact: true}).click();
+  await expect(page).toHaveURL(/research\/#evaluation$/);
+  const heading = page.locator("h2#evaluation");
+  await expect(heading).toBeInViewport();
+  await expect.poll(async () => {
+    const target = await heading.boundingBox();
+    const header = await page.locator(".site-header").boundingBox();
+    if (target === null || header === null) return -1;
+    return target.y - (header.y + header.height);
+  }).toBeGreaterThan(0);
+});
+
+test("the benchmark pairs each Higgs result with the correct evaluation half", async ({page}) => {
+  await page.goto("./benchmark/");
+  const chart = page.locator(".binning-comparison").first();
+  if (await page.evaluate(() => matchMedia("(max-width: 600px)").matches)) {
+    await expect(chart.locator("svg")).toBeHidden();
+    await expect(chart.locator("table")).toHaveCSS("position", "static");
+    await expect(chart.locator(".binning-comparison__meter").first()).toBeVisible();
+  } else {
+    await expect(chart.locator("svg")).toBeVisible();
+  }
+  const hep = factsFor("hep");
+  const comparison = page.getByText(/^The bars average two evaluations/);
+  await expect(comparison).toContainText(
+    `On half B the profiled rule keeps ${hep("dsRetentionAB")} against a bound of ${hep("evaluationCeilingAB")}`,
+  );
+  await expect(comparison).toContainText(
+    `On half A it keeps ${hep("dsRetentionBA")} against ${hep("evaluationCeilingBA")}`,
+  );
 });
 
 test("every route renders one main landmark and none of them loads a runtime", async ({page}) => {
@@ -242,7 +278,14 @@ test("the Higgs comparison separates template fits from score retention", async 
   await expect(page.locator('[id="5-the-uncertainty-on-the-signal-strength"]')).toBeVisible();
   const paired = page.getByRole("table").filter({hasText: "Templates from"});
   await expect(paired.getByRole("row")).toHaveCount(3);
-  await expect(page.getByRole("img", {name: /Fraction of profiled information retained/})).toBeVisible();
+  const name = /Fraction of profiled information retained/;
+  if (await page.evaluate(() => matchMedia("(max-width: 600px)").matches)) {
+    const table = page.getByRole("table", {name});
+    await expect(table.getByRole("columnheader", {name})).toBeVisible();
+    await expect(table.locator(".binning-comparison__chosen .binning-comparison__meter")).toBeVisible();
+  } else {
+    await expect(page.getByRole("img", {name})).toBeVisible();
+  }
   await expect(page.getByText("CC-BY-4.0", {exact: false})).toBeVisible();
 });
 

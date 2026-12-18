@@ -2,7 +2,7 @@
 title: How much did my binning keep?
 sidebar_label: How much did it keep?
 sidebar_position: 6
-description: Retention is the binned information over the unbinned; a certified ceiling, the quality of the scores and sampling error decide how far to trust it.
+description: Compare the information in counts with the original events and check what limits that comparison.
 ---
 
 import {BinningComparison} from "@site/src/components/BinningComparison";
@@ -14,7 +14,7 @@ export const r = factsFor("ratios");
 
 # How much did my binning keep?
 
-*One ratio answers the question: the information in the bins over the information in the events. Three further questions decide how far to trust it. How much could any binning keep? Were the scores right? How noisy is the number?*
+*After a second exposure you have a fresh set of counts. How precisely could you locate the light spot from those counts compared with the original hits?*
 
 ## Retention
 
@@ -57,7 +57,7 @@ The reason the ceiling holds is simple. The profiled information of any bins is 
 
 <BinningComparison
   axisLabel="Profiled phase information retained"
-  caption={`The interferometer phase with the fringe frequency as nuisance, ${m("bins")} bins each. The dashed line is the certified ceiling. Higher is better.`}
+  caption={`The interferometer phase with the fringe frequency as nuisance, ${m("bins")} bins each. The ceiling applies to this detector grid. Higher is better.`}
   rows={[
     {
       label: "Equal segments",
@@ -84,18 +84,20 @@ The reason the ceiling holds is simple. The profiled information of any bins is 
   ]}
 />
 
-In the [interferometer walkthrough](/walkthroughs/michelson/) the profiled bins reach the ceiling to the digits shown, so no partition of that size could do noticeably better. The D-optimal bins, built to resolve both parameters, fall short of it, and equal segments fall far short. Without the ceiling, the profiled bins' retention would look merely good; with it, the question of whether a better binning exists is closed. With more than one parameter of interest there is no certified ceiling, and ScoreQuant raises an error rather than return an uncertified number.
+The profiled bins and the ceiling agree to the displayed precision on this detector grid. A small positive gap remains. The bound applies to this table and bin budget. It says nothing about a finer grid or a fresh exposure. The [Michelson walkthrough](/walkthroughs/michelson/) compares resolutions.
 
 ## Were the scores right?
 
 Retention is computed from the scores the analysis supplied. When they are estimated, by a classifier for instance, the fit grades the bins against the very score it was fitted to, so information lost in estimating the score is invisible to it. In the [density-ratio walkthrough](/walkthroughs/ratios/), bins fitted on a classifier trained on {r("smallTrainSize")} events per component report {r("smallSurrogate")}, but achieve only {r("smallTrue")} when graded against the exact score, which a synthetic problem happens to know. The gap closes only as the classifier improves.
 
-ScoreQuant marks such results as surrogate information rather than Fisher information, through `information_kind`. A real analysis has no exact score to compare against, but it can check that its density ratios close (<ReferenceLink to="glossary/#ratio-closure">glossary</ReferenceLink>).
+Check `information_kind` to see whether the report measures a surrogate. [Ratio closure](/walkthroughs/ratios/) tests normalization. Even a constant ratio can pass that check while losing all sensitivity to the parameter.
 
 ## How noisy is the number?
 
-A retention measured on a finite held-out sample is an estimate. `retention_uncertainty` attaches a standard error and a Wald confidence interval to it, as in the code above. It applies to a frozen rule, evaluated on fresh, equally weighted events whose scores are the model's true scores at the reference point. It does not cover the estimated-score gap of the previous section, weighted samples, or profiled retention, and as an asymptotic interval it can undercover on heavy-tailed scores (<ReferenceLink to="api/#held-out-retention-uncertainty">API guide</ReferenceLink>).
+Freeze the rule before collecting independent evaluation events. For ordinary D-retention with equally weighted true scores at the reference point, `retention_uncertainty` estimates a standard error and a large-sample interval under the <ReferenceLink to="api/#held-out-retention-uncertainty">conditions in the API guide</ReferenceLink>.
+
+A rare bin may get almost no hits in a new exposure. The large-sample interval can then miss the true retention much more often than its nominal level suggests. The [research page](/research/#evaluation) describes a finite-sample alternative that needs known bounds on the scores. Neither interval measures error from learning the score.
 
 ## Reading the number
 
-A retention close to one is good news only if the scores were right, and only if its error bar is small. A modest retention is bad news only if the ceiling says a better binning exists. ScoreQuant reports the three pieces separately because each answers a different question, and none can stand in for another.
+First check the score source. Then compare with a ceiling computed on the same table, if one exists. A gap leaves room for improvement but does not prove a better partition exists. Finally, report how much the result varies on new data.

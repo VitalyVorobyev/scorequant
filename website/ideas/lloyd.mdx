@@ -2,7 +2,7 @@
 title: When Lloyd goes backwards
 sidebar_label: When Lloyd goes backwards
 sidebar_position: 4
-description: Lloyd's algorithm, borrowed from k-means for D-optimal bins, can make the bins worse; moving one event at a time cannot.
+description: A batch update can lose information. Learn how the solver checks a proposed change.
 ---
 
 import {Figure} from "@site/src/components/Figure";
@@ -14,19 +14,19 @@ export const f = factsFor("ideas");
 
 # When Lloyd goes backwards
 
-*Lloyd's algorithm alternates two steps that each improve k-means. Borrowed for D-optimal bins, the same alternation can make them worse. Moving one event at a time cannot.*
+*You have assigned a counter to each detector position. Many positions now look closer to another counter’s mean score. Is it safe to move them all at once?*
 
 ## Why Lloyd works for k-means
 
-Lloyd's algorithm is how k-means is usually run. Assign every point to its nearest cell mean; move each mean to the centre of its points; repeat. Neither step can raise the summed squared distance from points to their means. The first picks, for every point, the cell where that distance is smallest given the means; the second picks, for every cell, the mean that makes it smallest given the points. So the objective falls at every step, and the algorithm stops where nothing changes.
+Lloyd’s algorithm alternates two operations. Assign every point to its nearest cell mean, then replace each mean with the average of its assigned points. With fixed Euclidean distances, neither operation can increase the sum of squared distances.
 
-The reason it works is simple: both steps minimize the same quantity, in a metric that never changes.
+The important word is *fixed*. When the distance depends on how much information the counters keep, changing the assignments also changes the distance used to judge them.
 
 ## The borrowed version
 
 [The previous post](./kmeans.mdx) showed that D-optimal bins, which maximize $\log\det I_{\rm bin}$, are also nearest-mean partitions, but in the metric of $I_{\rm bin}^{-1}$, which depends on the bins themselves. The obvious batch algorithm is Lloyd in that metric: freeze the metric of the current bins, move every event to its nearest mean, recompute, repeat.
 
-Each such step still lowers the distortion in the frozen metric. But D-optimality is not a distortion in a fixed metric, and lowering the frozen distortion only raises a linear approximation of $\log\det I_{\rm bin}$, its tangent at the current bins. Because $\log\det$ is concave, that tangent lies above the curve:
+Each such step can only reduce or preserve the distortion in the frozen metric. But D-optimality is not a distortion in a fixed metric, and lowering the frozen distortion only raises a linear approximation of $\log\det I_{\rm bin}$, its tangent at the current bins. Because $\log\det$ is concave, that tangent lies above the curve:
 
 $$
 \log\det I_{\rm new}
@@ -48,13 +48,13 @@ ScoreQuant keeps a counterexample: eight equally weighted scores in two dimensio
   wide
 />
 
-How often does this happen? In a sweep of {f("ledgerRuns")} unguarded runs from random starting labels on three synthetic problems, {f("ledgerDownhill")} stepped downhill. A different failure was common: {f("ledgerEmptied")} of them emptied a cell, because a batch step can move every event out of a cell at once. So the downhill step is rare; in this sweep it never occurred. But it exists, and an algorithm that can lose ground cannot promise to end anywhere in particular.
+In {f("ledgerRuns")} unguarded runs from random starting labels on three synthetic problems, {f("ledgerDownhill")} stepped downhill and {f("ledgerEmptied")} emptied a cell. The constructed example shows why an improvement check still matters even when a random sweep finds no downhill step.
 
 ## One event at a time
 
 Exact exchange takes the other route. It considers moving a single event to another cell. Such a move changes the scatter of just two cells, each by a rank-one term, so the new determinant follows exactly from a two-by-two determinant, cheaply. The move is made only if that exact change is positive. The objective therefore rises with every accepted move, there are finitely many partitions, and the algorithm stops at one that no single move improves, which is what exchange-stable means.
 
-Exchange cannot go backwards because it never trusts an approximation of the objective: it checks every move against the objective itself.
+A numerical run can stop at its scan limit before it verifies stability. Check `exchange_stable` before treating the labels as a local solution.
 
 Exchange-stable is a local property, not a global one. Restarts help, and a small instance can be proved optimal by exhaustive search (<ReferenceLink to="guide/#proving-a-small-instance-optimal">user guide</ReferenceLink>).
 

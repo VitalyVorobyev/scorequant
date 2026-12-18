@@ -2,7 +2,7 @@
 title: Why k-means is the wrong clustering for D
 sidebar_label: k-means and D
 sidebar_position: 3
-description: k-means adds up the information each direction keeps; D-optimality multiplies it, and with several parameters they choose different bins.
+description: Compare the sum and the product of retained information fractions when several parameters matter.
 ---
 
 import {Figure} from "@site/src/components/Figure";
@@ -14,7 +14,7 @@ export const f = factsFor("ideas");
 
 # Why k-means is the wrong clustering for D
 
-*k-means adds up the information each direction keeps. D-optimality multiplies it. With more than one parameter, they choose different bins.*
+*Suppose a detector must locate a light spot both horizontally and vertically. A set of bins resolves horizontal motion precisely but barely responds to vertical motion. Would a good average be enough?*
 
 ## Two ways to make the scatter small
 
@@ -64,4 +64,4 @@ The metric depends on the bins, so it moves whenever they change. This makes D-o
 
 With a single parameter there is nothing to trade. The trace and the determinant of a one-by-one matrix are the same number, so k-means on the score and D-optimality are the same criterion and have the same best bins: intervals of the score. The difference starts with the second parameter.
 
-Running both on a real problem is cheap, and the user guide recommends it: the gap between them says whether the determinant buys anything on that data (<ReferenceLink to="guide/#3-which-criterion">user guide</ReferenceLink>).
+Fit both criteria and compare the smallest retained fraction as well as the geometric mean. If your main concern is the area of a joint confidence ellipse, the product of the fractions tells you which fit to prefer. See the <ReferenceLink to="guide/#3-which-criterion">criterion guide</ReferenceLink>.

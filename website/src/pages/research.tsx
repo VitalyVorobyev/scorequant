@@ -1,3 +1,5 @@
+import Link from "@docusaurus/Link";
+import useBrokenLinks from "@docusaurus/useBrokenLinks";
 import Layout from "@theme/Layout";
 
 import {Figure} from "../components/Figure";
@@ -7,39 +9,41 @@ import {siteUrl} from "../lib/site";
 
 const REPOSITORY = "https://github.com/VitalyVorobyev/scorequant/tree/main";
 
-/**
- * The research page: the one theorem the library relies on, where it stops,
- * and what in it is new. Static prose; the proofs and counterexamples it links
- * to are the record.
- */
 export default function Research(): React.JSX.Element {
+  // Plain TSX headings need explicit registration for links from MDX.
+  useBrokenLinks().collectAnchor("evaluation");
   return (
     <Layout
       title="Research"
-      description="The theorem behind ScoreQuant's reusable rules, its limits, and what in it is new."
+      description="When fitted labels give a rule for new events and how to measure the information it retains."
     >
       <article className="home-article">
         <header>
           <h1>Research</h1>
           <p className="home-article__lead">
-            One theorem lets a fitted partition become a reusable rule. Its proof is machine-checked,
-            and a few exact counterexamples mark where it stops.
+            You have assigned every simulated photon to a counter. Where should the next
+            photon go? A theorem tells us when the fitted labels determine a nearest-centre
+            rule. A separate question is how much information it keeps on a new exposure.
           </p>
         </header>
 
         <section aria-labelledby="theorem">
-          <h2 id="theorem">The theorem</h2>
+          <h2 id="theorem">When labels give a rule</h2>
           <p>
-            Take a finite weighted sample of score vectors, split into cells, and let{" "}
-            <Tex>I</Tex> be the Fisher information the cell counts keep. Call the partition stable
-            if no single move of one event to another cell raises <Tex>{String.raw`\log\det I`}</Tex>.
-            Then, when <Tex>I</Tex> is nonsingular, every event of a stable partition is strictly
-            nearer the mean score of its own cell than to any other, in the metric of{" "}
-            <Tex>{String.raw`I^{-1}`}</Tex>. A stable partition is therefore a Voronoi diagram in
-            score space, and it compiles into a nearest-centroid rule that labels new events. Every
-            globally optimal partition is stable, so the optimum is always such a rule. The{" "}
-            <ReferenceLink to="guide/#the-one-crossing-compiling-a-partition">user guide</ReferenceLink>{" "}
-            shows the call.
+            Start with a finite table of distinct scores after merging duplicates and setting
+            aside zero-weight rows. Every bin must have positive mass. Write <Tex>I</Tex> for
+            the information retained by the bins and assume it is nonsingular.
+          </p>
+          <p>
+            For ordinary D-optimality, a partition is exchange-stable if no admissible move
+            of a single score to another bin increases <Tex>{String.raw`\log\det I`}</Tex>.
+            In exact arithmetic every score in such a partition lies strictly closer to its
+            own bin mean than to any other in the metric <Tex>{String.raw`I^{-1}`}</Tex>.
+          </p>
+          <p>
+            This gives a prediction rule. Compute the new photon’s score and choose the
+            nearest mean in that metric. The rule reproduces the original positive-weight
+            labels. Stability alone leaves open whether a different grouping could do better.
           </p>
           <Figure
             src={siteUrl("walkthrough-figures/michelson-d-geometry.png")}
@@ -50,48 +54,67 @@ export default function Research(): React.JSX.Element {
         </section>
 
         <section aria-labelledby="limits">
-          <h2 id="limits">Where it stops</h2>
+          <h2 id="limits">Where the guarantee stops</h2>
           <p>
-            <strong>Lloyd iteration can go backwards.</strong> Moving every event to its nearest
-            centroid in the current metric, all at once, can lower{" "}
-            <Tex>{String.raw`\log\det I`}</Tex>. The library keeps such a step only when the exact
-            objective rises.
+            <strong>Numerical compilation.</strong> A scan limit can leave improving moves.
+            Check <code>exchange_stable</code> before calling{" "}
+            <ReferenceLink to="guide/#the-one-crossing-compiling-a-partition">compile_quantizer</ReferenceLink>.
+            At positive tolerance the compiler checks disagreements individually. Their combined
+            effect can still destroy a direction of information.
           </p>
           <p>
-            <strong>A Voronoi partition need not be stable.</strong> The converse fails: a
-            partition can be nearest-centroid in that metric and still admit a single move that
-            raises <Tex>{String.raw`\log\det I`}</Tex>.
+            <strong>Changing labels.</strong> A nearest-centre partition can still admit an
+            improving move. Moving every event to its current nearest centre at once can
+            even reduce the determinant. The <Link to="/ideas/lloyd">Lloyd example</Link>{" "}
+            shows why the solver checks a proposed batch.
           </p>
           <p>
-            <strong>Nuisance parameters break the geometry.</strong> When nuisance parameters are
-            profiled out (<Tex>{String.raw`D_s`}</Tex>), even a globally optimal partition can
-            violate its own nearest-cell rule. Such a partition does not compile, and a rule has to
-            be fitted directly.
+            <strong>Fitting nuisance parameters.</strong> Suppose the fringe spacing is uncertain
+            and only the phase matters. With this profiled objective, even the best partition
+            can require a nonconvex cell. The{" "}
+            <Link to="/ideas/nuisance">triangle example</Link> shows why a reusable profiled rule
+            needs a separate fit.
           </p>
         </section>
 
-        <section aria-labelledby="new">
-          <h2 id="new">What is new</h2>
+        <section aria-labelledby="evaluation">
+          <h2 id="evaluation">What will a new exposure retain?</h2>
           <p>
-            The exact change in the determinant when one event moves is classical: Banfield and
-            Bassill (1977) used it in a transfer algorithm for clustering, and Fedorov-style exchange
-            in optimal design rests on the same algebra. For a single parameter, binning by the
-            score is score-function quantization (Venkitasubramaniam, Tong and Swami, 2007). The new
-            part is the statement above, for the determinant criterion and a vector parameter.
+            Freeze the score map and the rule before collecting independent hits from the
+            reference distribution. With true scores,{" "}
+            <ReferenceLink to="api/#held-out-retention-uncertainty">retention_uncertainty</ReferenceLink>{" "}
+            estimates sampling error for ordinary D-retention under large-sample assumptions.
+            Rare bins can make the interval unreliable.
+          </p>
+          <p>
+            The <a href={`${REPOSITORY}/research/paper#what-can-an-independent-sample-certify`}>coverage study</a>{" "}
+            compares finite-sample bounds for bounded scores. One approach measures how much
+            scores can vary inside a bin. It can give tighter intervals when those limits
+            and the score units are fixed in advance. Rare directions can still leave almost
+            the entire range possible.
+          </p>
+          <p>
+            These bounds concern the score you supplied. A classifier can give inaccurate
+            scores even when its density ratios average to the expected value. The{" "}
+            <Link to="/ideas/retention">retention essay</Link> separates that error from
+            uncertainty due to the size of the sample.
           </p>
         </section>
 
         <section aria-labelledby="record">
           <h2 id="record">Proofs and counterexamples</h2>
           <p>
-            The theorem and the lemmas under it are proved in Lean 4 with Mathlib, in{" "}
-            <a href={`${REPOSITORY}/research/formal`}>research/formal</a>. The proofs check the
-            mathematics, not the Python code. Each limit above is an exact fixture in{" "}
-            <a href={`${REPOSITORY}/tests/fixtures/counterexamples`}>
-              tests/fixtures/counterexamples
-            </a>
-            , and the library names the fixture when it refuses a request. A short paper is in
-            preparation.
+            The exact finite theorem has a Lean proof in{" "}
+            <a href={`${REPOSITORY}/research/formal`}>research/formal</a>. It builds on the
+            single-parameter theory of score thresholds and classical determinant updates
+            for moving a point between clusters. The proof covers vector scores and checks
+            the mathematics. The Python implementation has separate numerical tests.
+          </p>
+          <p>
+            The <a href={`${REPOSITORY}/research/paper`}>draft manuscript</a> gives the arguments
+            for simultaneous reassignment, nuisance parameters, estimated scores and independent
+            evaluation. These extensions await independent review. Exact examples are in{" "}
+            <a href={`${REPOSITORY}/tests/fixtures/counterexamples`}>tests/fixtures/counterexamples</a>.
           </p>
         </section>
       </article>

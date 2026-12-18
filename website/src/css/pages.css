@@ -30,7 +30,7 @@ a:hover > .reference-link__icon { opacity: 1; }
 /* Home and research pages: an article at the reading measure. */
 .home-article { width: var(--page); max-width: var(--reading); margin: 0 auto; padding: 56px 0 88px; color: var(--ink-700); font-size: 16px; line-height: 1.7; }
 .home-article h1 { margin: 0 0 14px; font-family: var(--font-heading); font-size: 30px; font-weight: 600; letter-spacing: -.02em; line-height: 1.15; color: var(--text); }
-.home-article h2 { margin: 40px 0 12px; font-family: var(--font-heading); font-size: 21px; font-weight: 600; letter-spacing: -.015em; line-height: 1.25; color: var(--text); }
+.home-article h2 { scroll-margin-top: calc(var(--header-height) + 24px); margin: 40px 0 12px; font-family: var(--font-heading); font-size: 21px; font-weight: 600; letter-spacing: -.015em; line-height: 1.25; color: var(--text); }
 .home-article p { margin: 0 0 14px; }
 .home-article__lead { color: var(--text); font-size: 18px; line-height: 1.55; }
 .home-article__install { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; margin-bottom: 22px; }

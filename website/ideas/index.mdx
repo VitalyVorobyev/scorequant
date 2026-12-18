@@ -8,19 +8,19 @@ description: Short essays on binning events without losing what they say about a
 
 # Ideas
 
-Short essays on one question: how to sort events into a few bins without throwing away what they
-say about the parameters being measured. Each takes one idea and one picture, and assumes basic
-statistics but nothing about ScoreQuant. They are best read in order.
+A detector records where photons land. You can save only a handful of counts.
+Which hits should share a counter, and how will you know whether the counts
+still tell you what you wanted to measure?
 
-1. **[Bin by score, not by feature](./score-space.mdx).** Binning loses exactly the scatter of the
-   score inside each bin, so the bins belong in score space.
-2. **[Why k-means is the wrong clustering for D](./kmeans.mdx).** k-means adds up what each
-   direction keeps; D-optimality multiplies it.
-3. **[When Lloyd goes backwards](./lloyd.mdx).** The k-means recipe, borrowed for D-optimality,
-   can make the bins worse. Moving one event at a time cannot.
-4. **[Nuisance parameters break the rule](./nuisance.mdx).** With a nuisance parameter fitted
-   alongside, the best bins no longer contain a rule for new events.
-5. **[How much did my binning keep?](./retention.mdx)** One ratio, and the three questions that
-   decide how far to trust it.
+## Designing the bins
 
-The [walkthroughs](/walkthroughs/) carry the same ideas through four complete problems.
+- **[Which hits belong together?](./score-space.mdx)** A shift of a fringe adds photons on one side and removes them on the other. See how a single counter can hide the shift.
+- **[How should a binning balance several parameters?](./kmeans.mdx)** Compare two ways to judge the same clusters when the position of a spot matters in both directions.
+- **[Can a faster update make the fit worse?](./lloyd.mdx)** Follow a batch of label changes and see why the solver checks the information again.
+
+## Using the counts
+
+- **[What if the fringe spacing is uncertain?](./nuisance.mdx)** Fitting a second parameter can change which bins are best and whether they define a rule for the next exposure.
+- **[How much information survived?](./retention.mdx)** Separate limits on the binning from errors in the scores and uncertainty from a small evaluation sample.
+
+Try the [detector example](/get-started/) in Python or compare the choices on the [benchmark](/benchmark/).

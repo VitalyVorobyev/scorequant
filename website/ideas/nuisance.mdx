@@ -14,11 +14,11 @@ export const m = factsFor("michelson");
 
 # Nuisance parameters break the rule
 
-*When only some parameters are reported and the rest are fitted alongside, the best bins can require a nonconvex cell. That changes how we build a rule for new events.*
+*A fringe moved. Did the phase change, or did the bands spread apart? If both explanations fit the counts, the phase is hard to measure.*
 
 ## Reporting one parameter
 
-Often only some of the parameters are wanted. An interferometer reports a phase, but the fringe frequency has to be fitted with it; a particle search reports a signal strength, but an energy scale floats. The parameters fitted and not reported are nuisance parameters. What matters is the information about the parameter of interest $\psi$ that survives estimating the nuisance $\lambda$ from the same counts, the profiled information
+In the [Michelson measurement](/walkthroughs/michelson/) the phase is the quantity to report. The fringe frequency also affects the counts, so the fit must allow it to vary. We call it a nuisance parameter. Write $\psi$ for the parameter of interest and $\lambda$ for the nuisance. The information left for $\psi$ after fitting both is the profiled information
 
 $$
 I_{\psi\mid\lambda}
@@ -80,4 +80,4 @@ The [interferometer walkthrough](/walkthroughs/michelson/#7-a-reusable-rule-for-
 
 The [Higgs walkthrough](/walkthroughs/hep/#5-the-uncertainty-on-the-signal-strength) shows why it matters. With the tau energy scale floating, slices of a signal-versus-background classifier lose most of their information about the signal strength, because the energy scale can imitate much of the signal's pattern across them. A profiled rule, fitted on half the events and tested on the other half, keeps most of it.
 
-In both cases the partition alone was not enough, and a rule had to be fitted. For one parameter of interest there is also a certified ceiling on what any partition can keep, which [the last post](./retention.mdx) uses to judge how close a binning came.
+For a single parameter of interest, a finite table also gives a way to bound how much information any grouping can keep. The [last essay](./retention.mdx) explains how to read that bound.

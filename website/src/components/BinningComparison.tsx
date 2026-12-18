@@ -35,8 +35,8 @@ const MARGIN = {bottom: 34, right: 16, top: 10};
  * binning method the reader could choose.
  *
  * The SVG carries the whole story in its `<title>` (the chart's accessible
- * name); a visually-hidden table repeats every row as text for anyone who
- * cannot read the bars, including the axe scan's screen-reader check.
+ * name); the accessible table becomes the visible comparison on narrow screens
+ * where scaling the SVG would make its labels too small.
  */
 export function BinningComparison({axisLabel, caption, rows}: BinningComparisonProps): React.JSX.Element {
   const barRows = rows.filter((row) => row.isCeiling !== true);
@@ -131,7 +131,7 @@ export function BinningComparison({axisLabel, caption, rows}: BinningComparisonP
         </text>
       </svg>
       <table className="visually-hidden">
-        <caption>{accessibleName}</caption>
+        <caption className="visually-hidden">{accessibleName}</caption>
         <thead>
           <tr>
             <th scope="col">Method</th>
@@ -140,13 +140,21 @@ export function BinningComparison({axisLabel, caption, rows}: BinningComparisonP
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr key={row.label}>
+            <tr key={row.label} className={row.isScoreQuant === true ? "binning-comparison__chosen" : undefined}>
               <th scope="row">
                 {row.label}
                 {row.isScoreQuant === true ? " (ScoreQuant)" : ""}
-                {row.isCeiling === true ? " (reference ceiling)" : ""}
               </th>
-              <td>{row.text}</td>
+              <td>
+                {row.text}
+                {row.isCeiling !== true && (
+                  <span
+                    aria-hidden="true"
+                    className="binning-comparison__meter"
+                    style={{width: `${String(100 * scale(row.value) / plotWidth)}%`}}
+                  />
+                )}
+              </td>
             </tr>
           ))}
         </tbody>

@@ -27,9 +27,14 @@ its labels, but removing those dependencies from the normal wheel would break th
 default install. Reconsider a separate packaging route only with a tested default-install
 story. Do not promise bitwise equality across backends, dtypes or devices.
 
-**Next portal action.** Start the home page and Get started with a measurement a reader can
-follow from observations to counts. Use the Michelson and classifier walkthroughs as models.
-Then review Ideas, the benchmark and research pages for the same audience.
+**Portal onboarding.** The home page follows photons from detector positions
+to counters. Get started converts Gaussian hits to scores and counts an independent
+exposure at the reference centre. Both site builds, reference links and desktop
+and mobile browser checks passed locally.
+
+**Next portal action.** Review Ideas, the benchmark and research pages for
+readers coming from the detector examples. Start with the measurement question,
+then explain the criterion and its limits.
 
 **Performance follow-up.** Quality matched all twelve benchmark baselines. On this host
 the 20,000-row k-means case took about 3.3 times the stored time, within the loose CI

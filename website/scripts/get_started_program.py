@@ -38,9 +38,10 @@ rng = np.random.default_rng(21)
 # NumPy at float64, so your output matches this page; see the last section.
 execution = sq.ExecutionConfig(backend="numpy", precision="float64", device="cpu")
 
-# N(mu, I_2) at mu0 = 0 has score s(x) = x: these observations already
-# are the score vectors.
-scores = rng.normal(size=(1_200, 2))
+# Gaussian location with identity covariance has score x - reference.
+reference = np.zeros(2)
+observations = rng.normal(loc=reference, size=(1_200, 2))
+scores = observations - reference
 weights = np.ones(scores.shape[0])
 
 # %% cell: fit
@@ -57,11 +58,13 @@ print(f"D-efficiency    {report.geometric_mean_retention:.4f}")
 print(f"effective rank  {report.effective_rank}")
 
 # %% cell: predict
-new_scores = rng.normal(loc=0.2, size=(300, 2))
+new_observations = rng.normal(loc=reference, size=(300, 2))
+new_scores = new_observations - reference
 labels = fit.predict_scores(new_scores)
-counts = ", ".join(f"{count}" for count in np.bincount(labels, minlength=5))
+counts = np.bincount(labels, minlength=5)
 
-print(f"bin counts  [{counts}]")
+print(f"bin counts  {counts.tolist()}")
+print(f"events counted  {counts.sum()}")
 held_out = fit.evaluate_scores(new_scores)
 print(f"held-out D-efficiency  {held_out.geometric_mean_retention:.4f}")
 

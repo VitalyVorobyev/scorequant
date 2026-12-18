@@ -43,7 +43,7 @@ this to a code change. Keep the existing baselines until then.
 
 ## Research program
 
-**Next research action.** Tighten the frozen-rule bound under weak information.
+**Next research action.** Seek a variance-sensitive bound for rare cells.
 The R2 through R5 proofs await independent review. The practical question is when
 a finite optimum can be deployed as a simple score-space rule and what information
 that restriction costs. Each project should end in a precise theorem or a reproducible
@@ -143,13 +143,15 @@ labels or a refitted rule needs additional assumptions.
 with bounded scores gives simultaneous finite-sample matrix bounds and a
 D-retention interval. The bias identity accounts for empty and rare cells.
 
-**Verification.** All 16,000 trials covered, but 14,002 intervals spanned
-the full range. The asymptotic interval undercovered for rare cells.
-See the [paper guide](research/paper/README.md) for reproduction.
+**Verification.** A second proof bounds within-cell scatter after a fixed
+change of units. On 16,000 paired trials all three finite intervals covered.
+For weak scores at 4096 rows, mean width fell from 1 to 0.1047. For rare
+scores it remained 0.9614. Conditioning on disjoint axes improves the latter
+to 0.0603 under extra support assumptions. See the [paper guide](research/paper/README.md).
 
-**Open.** Try a preconditioner fixed independently of evaluation with a
-certified transformed score bound. Separate evaluation from model selection
-and approximation error before seeking uniform bounds over learned rules.
+**Open.** Control rare directions without assuming disjoint axes. Check
+all support assumptions independently of evaluation. Model selection and
+approximation error remain separate questions.
 
 ## Release history and owner decisions
 

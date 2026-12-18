@@ -179,24 +179,40 @@ The rare case assigns the second axis probability 0.02 instead of half.
 The weak case scales that coordinate by 0.02. Both preserve retention.
 Merging the signs on the second axis loses rank and gives zero D-retention.
 
-Each row below uses 2,000 independent trials at nominal 95% confidence.
-The finite interval covered in every trial (95% Wilson interval for each
-coverage probability, 99.81% to 100%). The last column counts hits among
-trials where the asymptotic plug-in returned an interval.
+The original interval bounds the full and retained moments separately.
+The scatter interval instead bounds the loss within cells. In the weak
+case it first undoes the known change of units. The generator guarantees
+a unit norm bound and cell diameters at most one half after rescaling,
+except when signs merge and the diameter reaches two. Estimating these
+bounds from the evaluation rows would invalidate the proof.
 
-| Law | Rows | Mean finite width | Full range | Plug-in hits / available |
-| --- | ---: | ---: | ---: | ---: |
-| Balanced | 128 | 1 | 2000 | 1898 / 2000 |
-| Balanced | 4096 | 0.9535 | 2 | 1906 / 2000 |
-| Rare | 128 | 1 | 2000 | 742 / 1854 |
-| Rare | 4096 | 1 | 2000 | 1863 / 2000 |
-| Weak | 128 | 1 | 2000 | 1904 / 2000 |
-| Weak | 4096 | 1 | 2000 | 1905 / 2000 |
-| Rank loss | 128 | 1 | 2000 | 1821 / 1944 |
-| Rank loss | 4096 | 1 | 2000 | 1885 / 1981 |
+The axis interval also uses the known support. Each label identifies its
+axis, so the axis probability cancels from each retained fraction. An
+unobserved axis contributes the full interval for that fraction. This
+shortcut does not apply to a general detector or learned classifier.
 
-The finite bound rarely narrows the possible range much. Its absolute
-error depends on the chosen coordinates, as the weak case illustrates.
+Each entry gives mean width and the number of full-range intervals in
+2,000 paired trials at nominal 95% confidence. All three finite intervals
+covered every time (per-row 95% Wilson interval for coverage, 99.81% to
+100%). Each guarantee applies to a procedure chosen before evaluation.
+The final column counts plug-in hits among available intervals.
+
+| Law | Rows | Original | Scatter | Axis | Plug-in hits / available |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Balanced | 128 | 1 / 2000 | 0.9913 / 1893 | 0.1194 / 0 | 1898 / 2000 |
+| Balanced | 4096 | 0.9535 / 2 | 0.1047 / 0 | 0.0221 / 0 | 1906 / 2000 |
+| Rare | 128 | 1 / 2000 | 1 / 2000 | 0.2278 / 0 | 742 / 1854 |
+| Rare | 4096 | 1 / 2000 | 0.9614 / 0 | 0.0603 / 0 | 1863 / 2000 |
+| Weak | 128 | 1 / 2000 | 0.9872 / 1856 | 0.1192 / 0 | 1904 / 2000 |
+| Weak | 4096 | 1 / 2000 | 0.1047 / 0 | 0.0221 / 0 | 1905 / 2000 |
+| Rank loss | 128 | 1 / 2000 | 1 / 2000 | 0.9931 / 8 | 1821 / 1944 |
+| Rank loss | 4096 | 1 / 2000 | 0.7985 / 0 | 0.4858 / 0 | 1885 / 1981 |
+
+At the larger size, rescaling restores the weak case to the precision
+of the balanced case. A rare axis still leaves the scatter interval
+nearly uninformative. The tighter axis result depends on the extra
+structure. Neither improvement guarantees a shorter interval on every draw.
+
 The plug-in covered only 40.0% of available rare-cell trials at the
 smaller size (95% Wilson interval 37.8% to 42.3%). Population rank loss
 violates its assumptions even if a particular sample passes the rank check.

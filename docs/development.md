@@ -107,7 +107,9 @@ Run `uv run pytest tests/test_score_stability.py` for the matrix and invariance 
 
 Run `OMP_NUM_THREADS=2 uv run python -m examples.frozen_rule` with fast mode
 unset for the coverage table in the [paper guide](../research/paper/README.md).
-Fast mode reduces both trial count and the larger sample size.
+Compare original, scatter and axis widths on the same draws. The last two
+use support bounds from the generator. Fast mode reduces the trial count
+and the larger sample size.
 Run `uv run pytest tests/test_frozen_rule.py` for the moment and interval checks.
 
 ### Reproduce the studies

@@ -96,7 +96,9 @@ Check `information_kind` to see whether the report measures a surrogate. [Ratio 
 
 Freeze the rule before collecting independent evaluation events. For ordinary D-retention with equally weighted true scores at the reference point, `retention_uncertainty` estimates a standard error and a large-sample interval under the <ReferenceLink to="api/#held-out-retention-uncertainty">conditions in the API guide</ReferenceLink>.
 
-A rare bin may get almost no hits in a new exposure. The large-sample interval can then miss the true retention much more often than its nominal level suggests. The [research page](/research/#evaluation) describes a finite-sample alternative that needs known bounds on the scores. Neither interval measures error from learning the score.
+Read the returned `status` first. For `insufficient_cells`, reconsider the bin budget. For a singular result, check which directions the model and the counts can identify. If the interval is missing, report the status and leave the interval out. A missing standard error does not mean zero uncertainty.
+
+Even with `ok`, inspect the counts. A rare bin may get almost no hits in a new exposure. The large-sample interval can then miss the true retention much more often than its nominal level suggests. If rare bins drive the result, plan a larger independent evaluation or check coverage in simulation before quoting an interval. The [research page](/research/#evaluation) describes a finite-sample alternative that needs known bounds on the scores. Neither interval measures error from learning the score.
 
 ## Reading the number
 

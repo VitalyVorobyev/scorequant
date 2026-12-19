@@ -8,19 +8,61 @@
   ],
   "rules": {
     "ds_rule": {
-      "label": "Profiled Ds rule",
-      "study_sigma_mu_mc_inflated": 28.496598856501688,
       "pyhf_sigma_mu_tes_fixed": 0.7058036617312118,
       "pyhf_sigma_mu": 0.7102618653010563,
+      "failures": {},
+      "n_bins": 6,
+      "occupied_bins": 6,
+      "label": "Profiled Ds rule",
+      "study_sigma_mu_mc_inflated": 28.496598856501688,
       "study_sigma_mu_tes_fixed": 0.7058046175912842,
       "study_sigma_mu": 0.7174953357983797,
       "study_sigma_mu_central_difference": 0.7102632938987609
     },
+    "soft_d_rule": {
+      "pyhf_sigma_mu_tes_fixed": 0.7651927314800477,
+      "pyhf_sigma_mu": 0.8032536964260083,
+      "failures": {},
+      "n_bins": 6,
+      "occupied_bins": 6,
+      "label": "Soft ordinary D",
+      "study_sigma_mu_mc_inflated": 31.521450156278696,
+      "study_sigma_mu_tes_fixed": 0.765194817058258,
+      "study_sigma_mu": 0.7939485729904561,
+      "study_sigma_mu_central_difference": 0.8032482068976967
+    },
+    "d_rule": {
+      "pyhf_sigma_mu_tes_fixed": 0.7349657262819264,
+      "pyhf_sigma_mu": 0.7708120440407489,
+      "failures": {},
+      "n_bins": 6,
+      "occupied_bins": 6,
+      "label": "Plain D rule",
+      "study_sigma_mu_mc_inflated": 30.361173115196106,
+      "study_sigma_mu_tes_fixed": 0.7349662958635401,
+      "study_sigma_mu": 0.7647334317974998,
+      "study_sigma_mu_central_difference": 0.7708108547269715
+    },
+    "whitened_kmeans": {
+      "pyhf_sigma_mu_tes_fixed": 0.7351489220883229,
+      "pyhf_sigma_mu": 0.7710197287999021,
+      "failures": {},
+      "n_bins": 6,
+      "occupied_bins": 6,
+      "label": "Whitened k-means",
+      "study_sigma_mu_mc_inflated": 30.377432503788285,
+      "study_sigma_mu_tes_fixed": 0.7351492771620473,
+      "study_sigma_mu": 0.765143984136648,
+      "study_sigma_mu_central_difference": 0.771018244139557
+    },
     "classifier_logit_equal_width": {
-      "label": "Classifier logit, equal width",
-      "study_sigma_mu_mc_inflated": 57.98156284240298,
       "pyhf_sigma_mu_tes_fixed": 0.6360245664053608,
       "pyhf_sigma_mu": 1.5897922841434498,
+      "failures": {},
+      "n_bins": 6,
+      "occupied_bins": 6,
+      "label": "Classifier logit, equal width",
+      "study_sigma_mu_mc_inflated": 57.98156284240298,
       "study_sigma_mu_tes_fixed": 0.6360253003054837,
       "study_sigma_mu": 1.4595680269191333,
       "study_sigma_mu_central_difference": 1.5911671745078622
@@ -29,19 +71,61 @@
   "held_out": {
     "a_to_b": {
       "ds_rule": {
-        "label": "Profiled Ds rule",
-        "study_sigma_mu_mc_inflated": 45.58043962489255,
         "pyhf_sigma_mu_tes_fixed": 0.9129527364578672,
         "pyhf_sigma_mu": 1.0400944290190999,
+        "failures": {},
+        "n_bins": 6,
+        "occupied_bins": 6,
+        "label": "Profiled Ds rule",
+        "study_sigma_mu_mc_inflated": 45.58043962489255,
         "study_sigma_mu_tes_fixed": 0.9129545128292512,
         "study_sigma_mu": 1.147203903020798,
         "study_sigma_mu_central_difference": 1.0403541266754597
       },
+      "soft_d_rule": {
+        "pyhf_sigma_mu_tes_fixed": 0.8874520712416673,
+        "pyhf_sigma_mu": 0.9401963032274482,
+        "failures": {},
+        "n_bins": 6,
+        "occupied_bins": 6,
+        "label": "Soft ordinary D",
+        "study_sigma_mu_mc_inflated": 36.585229931497786,
+        "study_sigma_mu_tes_fixed": 0.8874529590828403,
+        "study_sigma_mu": 0.9243178106230704,
+        "study_sigma_mu_central_difference": 0.9402044846254597
+      },
+      "d_rule": {
+        "pyhf_sigma_mu_tes_fixed": 0.9763788187835062,
+        "pyhf_sigma_mu": 1.0416954813971362,
+        "failures": {},
+        "n_bins": 6,
+        "occupied_bins": 6,
+        "label": "Plain D rule",
+        "study_sigma_mu_mc_inflated": 40.71425398619457,
+        "study_sigma_mu_tes_fixed": 0.9763792513977424,
+        "study_sigma_mu": 1.0258904665452722,
+        "study_sigma_mu_central_difference": 1.0416886823086762
+      },
+      "whitened_kmeans": {
+        "pyhf_sigma_mu_tes_fixed": 0.9767025612484775,
+        "pyhf_sigma_mu": 1.0491330033526,
+        "failures": {},
+        "n_bins": 6,
+        "occupied_bins": 6,
+        "label": "Whitened k-means",
+        "study_sigma_mu_mc_inflated": 40.7575301579877,
+        "study_sigma_mu_tes_fixed": 0.9767028316962137,
+        "study_sigma_mu": 1.0269818740263212,
+        "study_sigma_mu_central_difference": 1.049127060785466
+      },
       "classifier_logit_equal_width": {
-        "label": "Classifier logit, equal width",
-        "study_sigma_mu_mc_inflated": 57.45297162442831,
         "pyhf_sigma_mu_tes_fixed": 0.9290370609992129,
         "pyhf_sigma_mu": 1.283678049295986,
+        "failures": {},
+        "n_bins": 6,
+        "occupied_bins": 6,
+        "label": "Classifier logit, equal width",
+        "study_sigma_mu_mc_inflated": 57.45297162442831,
         "study_sigma_mu_tes_fixed": 0.9290390552435132,
         "study_sigma_mu": 1.4467254987041689,
         "study_sigma_mu_central_difference": 1.2841541916444368
@@ -49,23 +133,191 @@
     },
     "b_to_a": {
       "ds_rule": {
-        "label": "Profiled Ds rule",
-        "study_sigma_mu_mc_inflated": 35.587907047493715,
         "pyhf_sigma_mu_tes_fixed": 0.8875839859933503,
         "pyhf_sigma_mu": 0.8970078878731632,
+        "failures": {},
+        "n_bins": 6,
+        "occupied_bins": 6,
+        "label": "Profiled Ds rule",
+        "study_sigma_mu_mc_inflated": 35.587907047493715,
         "study_sigma_mu_tes_fixed": 0.8875839478728936,
         "study_sigma_mu": 0.8973220859903246,
         "study_sigma_mu_central_difference": 0.8970078931049897
       },
+      "soft_d_rule": {
+        "pyhf_sigma_mu_tes_fixed": 1.0449926180986198,
+        "pyhf_sigma_mu": 1.0746316455722205,
+        "failures": {},
+        "n_bins": 6,
+        "occupied_bins": 6,
+        "label": "Soft ordinary D",
+        "study_sigma_mu_mc_inflated": 42.328687437850505,
+        "study_sigma_mu_tes_fixed": 1.0449930455653935,
+        "study_sigma_mu": 1.066839648768674,
+        "study_sigma_mu_central_difference": 1.074633486597046
+      },
+      "d_rule": {
+        "pyhf_sigma_mu_tes_fixed": 0.9586567385333407,
+        "pyhf_sigma_mu": 0.9785660192200918,
+        "failures": {},
+        "n_bins": 6,
+        "occupied_bins": 6,
+        "label": "Plain D rule",
+        "study_sigma_mu_mc_inflated": 38.497939574618336,
+        "study_sigma_mu_tes_fixed": 0.9586569199547256,
+        "study_sigma_mu": 0.9713622628678475,
+        "study_sigma_mu_central_difference": 0.9785644520695979
+      },
+      "whitened_kmeans": {
+        "pyhf_sigma_mu_tes_fixed": 0.9497653677865451,
+        "pyhf_sigma_mu": 0.9714314058859256,
+        "failures": {},
+        "n_bins": 6,
+        "occupied_bins": 6,
+        "label": "Whitened k-means",
+        "study_sigma_mu_mc_inflated": 38.20025354153556,
+        "study_sigma_mu_tes_fixed": 0.9497658694045519,
+        "study_sigma_mu": 0.9638135388954804,
+        "study_sigma_mu_central_difference": 0.9714308932390491
+      },
       "classifier_logit_equal_width": {
-        "label": "Classifier logit, equal width",
-        "study_sigma_mu_mc_inflated": 49.719982524515665,
         "pyhf_sigma_mu_tes_fixed": 0.856929021490626,
         "pyhf_sigma_mu": 1.1064865096495529,
+        "failures": {},
+        "n_bins": 6,
+        "occupied_bins": 6,
+        "label": "Classifier logit, equal width",
+        "study_sigma_mu_mc_inflated": 49.719982524515665,
         "study_sigma_mu_tes_fixed": 0.8569294982743672,
         "study_sigma_mu": 1.254350573070573,
         "study_sigma_mu_central_difference": 1.1067914169945032
       }
     }
+  },
+  "held_out_left_minus_right": {
+    "a_to_b": [
+      {
+        "left": "ds_rule",
+        "right": "soft_d_rule",
+        "pyhf_sigma_mu_tes_fixed": 0.02550066521619998,
+        "pyhf_sigma_mu": 0.09989812579165169
+      },
+      {
+        "left": "ds_rule",
+        "right": "d_rule",
+        "pyhf_sigma_mu_tes_fixed": -0.06342608232563895,
+        "pyhf_sigma_mu": -0.0016010523780363162
+      },
+      {
+        "left": "ds_rule",
+        "right": "whitened_kmeans",
+        "pyhf_sigma_mu_tes_fixed": -0.06374982479061031,
+        "pyhf_sigma_mu": -0.009038574333500193
+      },
+      {
+        "left": "ds_rule",
+        "right": "classifier_logit_equal_width",
+        "pyhf_sigma_mu_tes_fixed": -0.016084324541345674,
+        "pyhf_sigma_mu": -0.24358362027688618
+      },
+      {
+        "left": "soft_d_rule",
+        "right": "d_rule",
+        "pyhf_sigma_mu_tes_fixed": -0.08892674754183894,
+        "pyhf_sigma_mu": -0.10149917816968801
+      },
+      {
+        "left": "soft_d_rule",
+        "right": "whitened_kmeans",
+        "pyhf_sigma_mu_tes_fixed": -0.08925049000681029,
+        "pyhf_sigma_mu": -0.10893670012515189
+      },
+      {
+        "left": "soft_d_rule",
+        "right": "classifier_logit_equal_width",
+        "pyhf_sigma_mu_tes_fixed": -0.041584989757545654,
+        "pyhf_sigma_mu": -0.3434817460685379
+      },
+      {
+        "left": "d_rule",
+        "right": "whitened_kmeans",
+        "pyhf_sigma_mu_tes_fixed": -0.00032374246497135495,
+        "pyhf_sigma_mu": -0.007437521955463877
+      },
+      {
+        "left": "d_rule",
+        "right": "classifier_logit_equal_width",
+        "pyhf_sigma_mu_tes_fixed": 0.04734175778429328,
+        "pyhf_sigma_mu": -0.24198256789884987
+      },
+      {
+        "left": "whitened_kmeans",
+        "right": "classifier_logit_equal_width",
+        "pyhf_sigma_mu_tes_fixed": 0.047665500249264636,
+        "pyhf_sigma_mu": -0.234545045943386
+      }
+    ],
+    "b_to_a": [
+      {
+        "left": "ds_rule",
+        "right": "soft_d_rule",
+        "pyhf_sigma_mu_tes_fixed": -0.15740863210526945,
+        "pyhf_sigma_mu": -0.17762375769905725
+      },
+      {
+        "left": "ds_rule",
+        "right": "d_rule",
+        "pyhf_sigma_mu_tes_fixed": -0.07107275253999035,
+        "pyhf_sigma_mu": -0.08155813134692858
+      },
+      {
+        "left": "ds_rule",
+        "right": "whitened_kmeans",
+        "pyhf_sigma_mu_tes_fixed": -0.06218138179319477,
+        "pyhf_sigma_mu": -0.07442351801276237
+      },
+      {
+        "left": "ds_rule",
+        "right": "classifier_logit_equal_width",
+        "pyhf_sigma_mu_tes_fixed": 0.030654964502724313,
+        "pyhf_sigma_mu": -0.20947862177638965
+      },
+      {
+        "left": "soft_d_rule",
+        "right": "d_rule",
+        "pyhf_sigma_mu_tes_fixed": 0.0863358795652791,
+        "pyhf_sigma_mu": 0.09606562635212867
+      },
+      {
+        "left": "soft_d_rule",
+        "right": "whitened_kmeans",
+        "pyhf_sigma_mu_tes_fixed": 0.09522725031207468,
+        "pyhf_sigma_mu": 0.10320023968629488
+      },
+      {
+        "left": "soft_d_rule",
+        "right": "classifier_logit_equal_width",
+        "pyhf_sigma_mu_tes_fixed": 0.18806359660799377,
+        "pyhf_sigma_mu": -0.0318548640773324
+      },
+      {
+        "left": "d_rule",
+        "right": "whitened_kmeans",
+        "pyhf_sigma_mu_tes_fixed": 0.00889137074679558,
+        "pyhf_sigma_mu": 0.007134613334166207
+      },
+      {
+        "left": "d_rule",
+        "right": "classifier_logit_equal_width",
+        "pyhf_sigma_mu_tes_fixed": 0.10172771704271466,
+        "pyhf_sigma_mu": -0.12792049042946108
+      },
+      {
+        "left": "whitened_kmeans",
+        "right": "classifier_logit_equal_width",
+        "pyhf_sigma_mu_tes_fixed": 0.09283634629591908,
+        "pyhf_sigma_mu": -0.13505510376362728
+      }
+    ]
   }
 }

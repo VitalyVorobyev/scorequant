@@ -126,14 +126,21 @@ Plain D gives nearly the same precision as the profiled rule. It uses all three 
 
 ## 6. Testing on the other half
 
-How much of that improvement survives on new events? We return to the split used in the code, build templates on the opposite half and repeat with the halves exchanged. The likelihood fit uses `pyhf`, which allows the energy scale to vary under a weak Gaussian constraint.
+We fit each rule on half A and build its signal and background templates on half B. Then we exchange the halves. All rules get the same {f("bins")} categories and event weights. The classifier cuts use only the signal log-odds. The other rules use all three scores, with whitening learned on the training half.
 
-| Rule fitted on | Templates from | Equal-width classifier bins, σ(μ) | Profiled rule, σ(μ) |
-| --- | --- | --- | --- |
-| A | B | {f("logitForward")} | {f("forward")} |
-| B | A | {f("logitReverse")} | {f("reverse")} |
+We use `pyhf` to fit the same counts with the energy scale fixed or floating. The floating fit uses two shifted templates and a weak Gaussian constraint. Each entry is the expected uncertainty on the signal strength. Smaller is better.
 
-The profiled rule gives a smaller uncertainty in both directions. The same ordering holds on four further splits of the already computed scores. These checks test the binning step with the classifiers held fixed.
+| Rule | A → B fixed | A → B floating | B → A fixed | B → A floating |
+| --- | --- | --- | --- | --- |
+| Equal-width log-odds | {f("logitForwardFixed")} | {f("logitForward")} | {f("logitReverseFixed")} | {f("logitReverse")} |
+| Whitened k-means | {f("whitenedForwardFixed")} | {f("whitenedForward")} | {f("whitenedReverseFixed")} | {f("whitenedReverse")} |
+| Ordinary D, exchange | {f("exchangeDForwardFixed")} | {f("exchangeDForward")} | {f("exchangeDReverseFixed")} | {f("exchangeDReverse")} |
+| Ordinary D, soft fit | {f("softDForwardFixed")} | {f("softDForward")} | {f("softDReverseFixed")} | {f("softDReverse")} |
+| Profiled D, soft fit | {f("profiledForwardFixed")} | {f("profiledForward")} | {f("profiledReverseFixed")} | {f("profiledReverse")} |
+
+With the calibration free, all four rules using the three scores beat the classifier cuts on both halves. To isolate the effect of profiling, compare the last two rows. They share the same optimizer settings and seed. Ordinary D gives the smaller uncertainty on B, while profiled D gives the smaller uncertainty on A. Whitened k-means and exchange also give similar precision.
+
+A separate check varies the split four more times while keeping the classifiers fixed. It compares only the profiled rule and the equal-width cuts. The profiled rule gives a smaller uncertainty in both directions on every split when the calibration response is estimated from all seven settings.
 
 The size of the simulated sample limits the comparison. The weights represent a subset of the simulation, so the absolute uncertainties do not predict the precision of an experiment. The table also treats the templates as known. For the rule fitted on A and tested on B, the calculation using all seven calibration settings gives an uncertainty of {f("studyForward")}. Including an approximate contribution from the sampling variance of the templates raises it to {f("mc")}.
 

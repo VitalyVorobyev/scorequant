@@ -15,6 +15,7 @@ import pytest
 
 import scorequant as sq
 from examples.benchmark_baselines import michelson_baselines, ratio_baselines
+from examples.door3_classifier import _baseline_labels, naive_binning_row
 from examples.door3_classifier import run_study as run_door3_study
 from examples.hep_classifier.experiment import run_study as run_hep_study
 from examples.hep_classifier.pyhf_fit import run_demo as run_hep_pyhf_demo
@@ -337,6 +338,8 @@ PAGE_HEP_PARTITIONS: dict[str, tuple[int, float | None, float | None]] = {
     "d_partition": (6, 0.87456, 0.82381),
     "ds_rule": (6, 0.55909, 0.91482),
     "d_rule": (6, 0.87456, 0.82381),
+    "soft_d_rule": (6, 0.87436, 0.82628),
+    "whitened_kmeans": (6, 0.87456, 0.82381),
     "classifier_significance_intervals": (6, 0.23073, 0.33154),
     "classifier_logit_equal_width": (6, 0.24364, 0.33328),
     "classifier_quantile": (6, 0.23144, 0.26824),
@@ -353,6 +356,8 @@ PAGE_HEP_SWEEP = [
 PAGE_HEP_HELD_OUT: dict[str, float | None] = {
     "ds_rule": 0.8583,
     "d_rule": 0.8025,
+    "soft_d_rule": 0.7690,
+    "whitened_kmeans": 0.8024,
     "classifier_significance_intervals": 0.3244,
     "classifier_logit_equal_width": 0.2712,
     "classifier_quantile": 0.3682,
@@ -362,6 +367,8 @@ PAGE_HEP_HELD_OUT: dict[str, float | None] = {
 PAGE_HEP_SIGMA: dict[str, tuple[float, float | None]] = {
     "ds_rule": (0.706, 0.717),
     "d_rule": (0.735, 0.765),
+    "soft_d_rule": (0.765, 0.794),
+    "whitened_kmeans": (0.735, 0.765),
     "classifier_significance_intervals": (0.596, 1.909),
     "classifier_logit_equal_width": (0.636, 1.460),
     "classifier_quantile": (0.669, 1.190),
@@ -592,10 +599,15 @@ def test_pyhf_fit_of_the_hep_categories_matches_the_study() -> None:
         assert isinstance(split, dict)
         for key, row in split.items():
             stored = _mapping(stored_split, key)
-            assert row["pyhf_sigma_mu"] == pytest.approx(stored["pyhf_sigma_mu"], rel=1e-6)
+            for setting in ("pyhf_sigma_mu", "pyhf_sigma_mu_tes_fixed"):
+                assert row[setting] == pytest.approx(stored[setting], rel=1e-6)
     rerun = _mapping(demo, "rules")
     committed = _mapping(_load(HEP_PYHF_METRICS), "rules")
-    assert set(rerun) == set(committed) == {"ds_rule", "classifier_logit_equal_width"}
+    assert (
+        set(rerun)
+        == set(committed)
+        == {"ds_rule", "soft_d_rule", "d_rule", "whitened_kmeans", "classifier_logit_equal_width"}
+    )
     for key, row in rerun.items():
         stored = _mapping(committed, key)
         assert isinstance(row, dict)
@@ -740,64 +752,51 @@ def test_door3_json_matches_the_published_closure_measure_mismatch() -> None:
     assert float(mismatch["wrong_measure_residual"]) > 50 * float(ceiling["closure_residual"])  # type: ignore[arg-type]
 
 
-PAGE_DOOR3_NAIVE_BINNING: dict[int, tuple[float, float, float]] = {
-    15: (0.8842, 0.8648, 0.8847),
-    60: (0.9304, 0.9366, 0.9521),
-    300: (0.9378, 0.9678, 0.9665),
-}
+def test_door3_baseline_labels_are_independent_of_the_test_batch() -> None:
+    fit = np.array([0, 1, 3, 5, 6, 8, 9, 10], dtype=float)[:, None]
+    test = np.array([-100, 2.5, 5, 8, 100], dtype=float)[:, None]
+    labels = _baseline_labels(fit, test, 4)
+    np.testing.assert_array_equal(labels["equal_width"], [0, 1, 2, 3, 3])
+    np.testing.assert_array_equal(labels["equal_frequency"], [0, 1, 1, 2, 3])
+    extended = _baseline_labels(fit, np.vstack([test, np.full((50, 1), -1000.0)]), 4)
+    for name in ("equal_frequency", "equal_width", "kmeans"):
+        np.testing.assert_array_equal(extended[name][: len(test)], labels[name])
 
 
-def test_door3_json_matches_the_published_naive_binning() -> None:
-    """The one-dimensional naive-binning baseline the walkthrough's comparison beat needs.
-
-    Measured, not assumed: in one dimension quantile cells are close to the
-    D-optimal partition, and at the best-trained rung the naive equal-width
-    rule actually *beats* the fitted partition. That is the qualitative
-    ordering this test pins -- not the "ScoreQuant always wins" shape the
-    other examples happen to show.
-    """
-    metrics = _door3_metrics()
-    naive = _mapping(metrics, "naive_binning")
-    assert "measured, not assumed" in str(naive["description"]).lower()
-
-    rows = {int(row["n_per_class"]): row for row in _listing(naive, "rows")}  # type: ignore[call-overload]
-    assert set(rows) == set(PAGE_DOOR3_NAIVE_BINNING)
-    for n_per_class, (eq_freq, eq_width, true) in PAGE_DOOR3_NAIVE_BINNING.items():
-        row = rows[n_per_class]
-        assert round(float(row["equal_frequency_retention"]), 4) == pytest.approx(  # type: ignore[arg-type]
-            eq_freq, abs=5e-5
-        )
-        assert round(float(row["equal_width_retention"]), 4) == pytest.approx(  # type: ignore[arg-type]
-            eq_width, abs=5e-5
-        )
-        assert round(float(row["true_retention"]), 4) == pytest.approx(true, abs=5e-5)  # type: ignore[arg-type]
-
-    # The qualitative finding, pinned as observed: at 15/class the fitted
-    # partition and the quantile rule are within half a point of each other;
-    # at 300/class the naive equal-width rule actually beats the fit.
-    small = rows[15]
-    assert abs(float(small["true_retention"]) - float(small["equal_frequency_retention"])) < 0.001
-    large = rows[300]
-    assert float(large["equal_width_retention"]) > float(large["true_retention"])
-
-    ceiling_row = _mapping(naive, "exact_ceiling")
-    assert ceiling_row["n_per_class"] is None
-    assert round(float(ceiling_row["equal_width_retention"]), 4) == pytest.approx(  # type: ignore[arg-type]
-        0.9679, abs=5e-5
+def test_door3_reports_empty_bins_on_a_shifted_batch() -> None:
+    scores = np.arange(1.0, 9.0)[:, None]
+    comparison = naive_binning_row(
+        fit_scores=scores,
+        test_scores=scores + 100,
+        oracle_test_scores=scores,
+        n_bins=4,
+        true_retention=1.0,
+        n_per_class=None,
+        rule_labels=np.arange(8) % 4,
     )
-    assert round(float(ceiling_row["true_retention"]), 3) == pytest.approx(0.972, abs=5e-4)  # type: ignore[arg-type]
-    # Even the exact-score ceiling only opens a modest gap over naive
-    # equal-width cells of the same score -- the one-dimensional gap this
-    # study measures is small everywhere, including where there is no
-    # classifier to blame.
-    assert float(ceiling_row["true_retention"]) - float(ceiling_row["equal_width_retention"]) < 0.01
+    assert comparison.empty_bins == {"equal_frequency": 3, "equal_width": 3, "kmeans": 3}
 
-    # The single quoted figure: the largest gap the fit opens over the
-    # better naive rule, at any rung -- small, as expected for a
-    # one-dimensional score, and not at the smallest (worst-classifier) rung.
-    assert round(float(naive["largest_gap"]), 4) == pytest.approx(0.0155, abs=5e-5)  # type: ignore[arg-type]
-    assert naive["largest_gap_n_per_class"] == 60
-    assert float(naive["largest_gap"]) < 0.02
+
+def test_door3_json_matches_the_frozen_baselines() -> None:
+    metrics = _door3_metrics()
+    baselines = _mapping(metrics, "naive_binning")
+    expected = {
+        15: (0.8967, 0.8648, 0.8853, 0.8847),
+        60: (0.9261, 0.9366, 0.9521, 0.9521),
+        300: (0.9384, 0.9678, 0.9663, 0.9665),
+        None: (0.9384, 0.9679, 0.9724, 0.9724),
+    }
+    rows = [*_listing(baselines, "rows"), _mapping(baselines, "exact_ceiling")]
+    assert [row["n_per_class"] for row in rows] == list(expected)
+    names = ("equal_frequency", "equal_width", "kmeans")
+    for row in rows:
+        values = [row[f"{name}_retention"] for name in (*names, "true")]
+        np.testing.assert_allclose(values, expected[row["n_per_class"]], atol=5e-5)
+        for name in names:
+            gap = row["true_retention"] - row[f"{name}_retention"]
+            assert row[f"scorequant_minus_{name}"] == pytest.approx(gap)
+    assert baselines["largest_gap"] == pytest.approx(0.0)
+    assert baselines["largest_gap_n_per_class"] == 60
 
 
 def test_door3_json_matches_the_published_provenance() -> None:
@@ -911,11 +910,8 @@ def test_benchmark_baselines_rerun_to_the_committed_evidence() -> None:
     ratios = ratio_baselines()
     stored = _mapping(committed, "ratios")
     assert ratios["kmeans_retention"] == pytest.approx(stored["kmeans_retention"], rel=1e-6)
-    # The page's honest case: with one score coordinate, k-means is not behind
-    # the fitted rule.
-    door3 = _door3_metrics()
-    best_rung = _listing(door3, "ladder")[-1]
-    assert float(stored["kmeans_retention"]) >= float(best_rung["true_retention"])  # type: ignore[arg-type]
+    best = _listing(_mapping(_door3_metrics(), "naive_binning"), "rows")[-1]
+    assert stored["kmeans_retention"] == pytest.approx(best["kmeans_retention"], rel=1e-6)
 
 
 def test_michelson_finite_grid_convergence() -> None:
@@ -932,7 +928,18 @@ def test_paired_classifier_distributions() -> None:
     draws = paired["replicates"]
     assert len(draws) == 30
     assert all([step["n_per_class"] for step in draw] == [15, 60, 300] for draw in draws)
-    for name in ("true_retention", "surrogate_retention", "closure_residual"):
+    assert paired["quantile_levels"] == [0.1, 0.5, 0.9]
+    metrics = ["true_retention", "surrogate_retention", "closure_residual"]
+    for baseline in ("equal_width", "equal_frequency", "kmeans"):
+        retention = f"{baseline}_retention"
+        difference = f"scorequant_minus_{baseline}"
+        metrics.extend((retention, difference))
+        for draw in draws:
+            for step in draw:
+                assert 0 <= step[retention] <= 1
+                assert step[difference] == pytest.approx(step["true_retention"] - step[retention])
+    assert set(metrics) == set(paired["quantiles_by_size"])
+    for name in metrics:
         values = [[step[name] for step in draw] for draw in draws]
         quantiles = np.quantile(values, [0.1, 0.5, 0.9], axis=0)
         np.testing.assert_allclose(quantiles, paired["quantiles_by_size"][name])
@@ -942,13 +949,48 @@ def test_paired_classifier_distributions() -> None:
     assert paired["flat_ratio"]["ratio_rmse"] > 0.5
 
 
+def test_hep_failed_fit_preserves_pairs(monkeypatch: pytest.MonkeyPatch) -> None:
+    from examples.hep_classifier import pyhf_fit
+
+    def singular_fit(model: object, *, tes_floating: bool) -> float:
+        if tes_floating:
+            raise np.linalg.LinAlgError("singular curvature")
+        return 1.0
+
+    monkeypatch.setattr(pyhf_fit, "sigma_mu", singular_fit)
+    demo = pyhf_fit.run_demo()
+    for name, split in demo["held_out"].items():
+        for row in split.values():
+            assert row["failures"] == {"pyhf_sigma_mu": "singular curvature"}
+            assert row["pyhf_sigma_mu"] is None
+        for pair in demo["held_out_left_minus_right"][name]:
+            assert pair["pyhf_sigma_mu"] is None
+            assert pair["pyhf_sigma_mu_tes_fixed"] == 0.0
+
+
 def test_held_out_template_fits_and_split_sensitivity() -> None:
     demo = json.loads(HEP_PYHF_METRICS.read_text())
     assert set(demo["held_out"]) == {"a_to_b", "b_to_a"}
-    for split in demo["held_out"].values():
+    for direction, split in demo["held_out"].items():
+        assert set(split) == set(demo["rules"])
+        pairs = demo["held_out_left_minus_right"][direction]
+        assert len(pairs) == len({frozenset((p["left"], p["right"])) for p in pairs}) == 10
+        for pair in pairs:
+            left, right = split[pair["left"]], split[pair["right"]]
+            for field in ("pyhf_sigma_mu", "pyhf_sigma_mu_tes_fixed"):
+                assert pair[field] == pytest.approx(left[field] - right[field])
         slices = split["classifier_logit_equal_width"]
-        assert split["ds_rule"]["pyhf_sigma_mu"] < slices["pyhf_sigma_mu"]
+        assert all(
+            row["pyhf_sigma_mu"] < slices["pyhf_sigma_mu"]
+            for key, row in split.items()
+            if key != "classifier_logit_equal_width"
+        )
+        # The matched soft fits trade places when the test half changes.
+        gap = split["ds_rule"]["pyhf_sigma_mu"] - split["soft_d_rule"]["pyhf_sigma_mu"]
+        assert gap > 0 if direction == "a_to_b" else gap < 0
         for row in split.values():
+            assert row["n_bins"] == row["occupied_bins"] == 6
+            assert row["failures"] == {}
             assert row["pyhf_sigma_mu_tes_fixed"] == pytest.approx(
                 row["study_sigma_mu_tes_fixed"], rel=1e-5
             )

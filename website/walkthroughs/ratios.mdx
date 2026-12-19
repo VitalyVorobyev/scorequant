@@ -156,10 +156,16 @@ Even a classifier that always returns its balanced training priors passes closur
 
 The denominator determines the measure under which normalization is guaranteed. Here that is the balanced training mixture. On the reference mixture even the exact ratio leaves a residual of {f("wrongMeasureResidual")}, larger than the worst classifier's.
 
-In thirty paired repetitions, each larger training set extends the smaller one. Within a repetition the three fits share independent evaluation and closure samples. Median true retention rises from {f("smallMedian")} to {f("largeMedian")}. At the smallest size the tenth and ninetieth percentiles are {f("smallLow")} and {f("smallHigh")}. These describe variation across simulated datasets.
+## 6. Comparing frozen rules
 
-## 6. What the result means
+For each classifier, all four rules use the same estimated scores from {f("fitEvents")} reference events. Equal-width bins divide the observed range, quantile bins cut at sample quartiles and k-means uses the nearest of four fitted centres. ScoreQuant fits its D-optimal rule on those same events. We freeze the cuts and centres, assign {f("testEvents")} independent events and grade every set of labels against the exact score. The [benchmark](/benchmark/) shows the largest training size for the draw above.
 
-A classifier makes the score computable without a likelihood. Its calibrated posteriors, divided by the training proportions, are density ratios in a gauge the score does not see, and ScoreQuant bins that score as well as it bins any other. What it reports, though, is how much of the estimated score survives the binning, not how much of the information in the data. A better classifier closes that gap; the binning cannot, and closure on the training mixture is the check a real analysis has.
+In thirty new repetitions, each larger labelled training set extends the smaller one. Within a repetition the three sizes share the reference, evaluation and closure samples. Median achieved retention for ScoreQuant rises from {f("smallMedian")} to {f("largeMedian")}. At the smallest size the tenth and ninetieth percentiles are {f("smallLow")} and {f("smallHigh")}.
 
-The binning itself was the easy part here. With one score coordinate, equal-width or quantile bins of the same estimated score come close to the fitted partition, and at the largest training size equal-width bins edge slightly ahead. The choice of cells matters when several score coordinates must share a few bins, as in the [Higgs search](./hep.mdx) and the [cell populations](./flowcyt.mdx), both of which build their scores as described above.
+To compare rules, we subtract each baseline's achieved retention from ScoreQuant's within each repetition. At {f("largeTrainSize")} events per component the median difference against k-means is {f("kmeansGapMedian")}. The tenth and ninetieth percentiles are {f("kmeansGapLow")} and {f("kmeansGapHigh")}. These percentiles describe variation across datasets. With a single score coordinate, [k-means and D-optimality](/ideas/kmeans/) have the same objective up to scaling, so a close result makes sense.
+
+## 7. What the result means
+
+The largest loss here comes from estimating the score with too little labelled data. A real analysis can check ratio normalization and measure how much of the estimated score survives binning. Neither check establishes how much exact Fisher information survives.
+
+With several score coordinates, a few bins must preserve information about multiple parameters. The [Higgs search](./hep.mdx) and the [cell populations](./flowcyt.mdx) show how the choice of cells affects those measurements.

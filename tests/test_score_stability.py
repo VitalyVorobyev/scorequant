@@ -66,3 +66,12 @@ def test_matrix_and_profile_bounds() -> None:
         np.testing.assert_allclose(
             r.observed, (np.linalg.det(d.T @ d) / np.linalg.det(c.T @ c)) ** (1 / 3)
         )
+
+
+def test_classifier_stability_uses_same_frozen_assignments(monkeypatch: pytest.MonkeyPatch) -> None:
+    from examples.score_stability import _paired
+
+    # The paired check independently reconstructs both retentions from each score
+    # table and the original labels. Exercise that interface after any ladder change.
+    monkeypatch.setenv("SCOREQUANT_EXAMPLE_FAST", "1")
+    _paired()

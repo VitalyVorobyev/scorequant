@@ -21,20 +21,15 @@
         "text": "0.038",
         "value": 0.03780138996527318
       },
-      "flowcytQuantileRmse": {
-        "source": "examples/outputs/cell_population.json#/one_dimensional_score:8/target_macro_rmse",
-        "text": "0.0181",
-        "value": 0.018087934767159634
-      },
       "flowcytScoreQuant": {
         "source": "examples/outputs/cell_population.json#/soft_voronoi:8/held_out_d_efficiency",
-        "text": "0.985",
+        "text": "0.98462",
         "value": 0.9846216879860942
       },
-      "flowcytScoreQuantRmse": {
-        "source": "examples/outputs/cell_population.json#/soft_voronoi:8/target_macro_rmse",
-        "text": "0.0019",
-        "value": 0.0019285302742885712
+      "flowcytScores": {
+        "source": "examples/outputs/cell_population.json#/score_kmeans:8/held_out_d_efficiency",
+        "text": "0.98528",
+        "value": 0.9852758215441058
       },
       "hepBins": {
         "source": "examples/outputs/hep-classifier.json#/n_bins",
@@ -45,6 +40,11 @@
         "source": "examples/outputs/hep-classifier.json#/cross_evaluation/mean/classifier_logit_equal_width/evaluation_profiled_retention",
         "text": "0.271",
         "value": 0.27115065206413
+      },
+      "hepExchange": {
+        "source": "examples/outputs/hep-classifier.json#/cross_evaluation/mean/d_rule/evaluation_profiled_retention",
+        "text": "0.802",
+        "value": 0.8024888163477144
       },
       "hepKmeans": {
         "source": "examples/outputs/benchmark-baselines.json#/hep/kmeans_retention",
@@ -60,6 +60,16 @@
         "source": "examples/outputs/hep-classifier.json#/cross_evaluation/mean/ds_rule/evaluation_profiled_retention",
         "text": "0.858",
         "value": 0.8582892645339057
+      },
+      "hepSoft": {
+        "source": "examples/outputs/hep-classifier.json#/cross_evaluation/mean/soft_d_rule/evaluation_profiled_retention",
+        "text": "0.769",
+        "value": 0.7690030224133992
+      },
+      "hepWhitened": {
+        "source": "examples/outputs/hep-classifier.json#/cross_evaluation/mean/whitened_kmeans/evaluation_profiled_retention",
+        "text": "0.802",
+        "value": 0.8024333805716328
       },
       "michelsonBins": {
         "source": "examples/outputs/michelson-phase.json#/headline_bins",
@@ -103,13 +113,13 @@
       },
       "ratiosKmeans": {
         "source": "examples/outputs/benchmark-baselines.json#/ratios/kmeans_retention",
-        "text": "0.973",
-        "value": 0.972624331179771
+        "text": "0.966",
+        "value": 0.966329969378419
       },
       "ratiosQuantile": {
         "source": "examples/outputs/door3-classifier.json#/naive_binning/rows/2/equal_frequency_retention",
         "text": "0.938",
-        "value": 0.9377751388349206
+        "value": 0.9384126473320993
       },
       "ratiosScoreQuant": {
         "source": "examples/outputs/door3-classifier.json#/ladder/2/true_retention",
@@ -265,10 +275,25 @@
         "text": "0.9699",
         "value": 0.9698818941070824
       },
-      "forward": {
-        "source": "examples/outputs/hep-pyhf.json#/held_out/a_to_b/ds_rule/pyhf_sigma_mu",
-        "text": "1.040",
-        "value": 1.0400944290190999
+      "exchangeDForward": {
+        "source": "examples/outputs/hep-pyhf.json#/held_out/a_to_b/d_rule/pyhf_sigma_mu",
+        "text": "1.042",
+        "value": 1.0416954813971362
+      },
+      "exchangeDForwardFixed": {
+        "source": "examples/outputs/hep-pyhf.json#/held_out/a_to_b/d_rule/pyhf_sigma_mu_tes_fixed",
+        "text": "0.976",
+        "value": 0.9763788187835062
+      },
+      "exchangeDReverse": {
+        "source": "examples/outputs/hep-pyhf.json#/held_out/b_to_a/d_rule/pyhf_sigma_mu",
+        "text": "0.979",
+        "value": 0.9785660192200918
+      },
+      "exchangeDReverseFixed": {
+        "source": "examples/outputs/hep-pyhf.json#/held_out/b_to_a/d_rule/pyhf_sigma_mu_tes_fixed",
+        "text": "0.959",
+        "value": 0.9586567385333407
       },
       "intervalsHeldOut": {
         "source": "examples/outputs/hep-classifier.json#/cross_evaluation/mean/classifier_significance_intervals/evaluation_profiled_retention",
@@ -295,6 +320,11 @@
         "text": "1.284",
         "value": 1.283678049295986
       },
+      "logitForwardFixed": {
+        "source": "examples/outputs/hep-pyhf.json#/held_out/a_to_b/classifier_logit_equal_width/pyhf_sigma_mu_tes_fixed",
+        "text": "0.929",
+        "value": 0.9290370609992129
+      },
       "logitHeldOut": {
         "source": "examples/outputs/hep-classifier.json#/cross_evaluation/mean/classifier_logit_equal_width/evaluation_profiled_retention",
         "text": "0.2712",
@@ -305,6 +335,11 @@
         "text": "1.106",
         "value": 1.1064865096495529
       },
+      "logitReverseFixed": {
+        "source": "examples/outputs/hep-pyhf.json#/held_out/b_to_a/classifier_logit_equal_width/pyhf_sigma_mu_tes_fixed",
+        "text": "0.857",
+        "value": 0.856929021490626
+      },
       "mc": {
         "source": "examples/outputs/hep-pyhf.json#/held_out/a_to_b/ds_rule/study_sigma_mu_mc_inflated",
         "text": "45.58",
@@ -314,6 +349,26 @@
         "source": "examples/outputs/hep-classifier.json#/fixture/n_events",
         "text": "1,000",
         "value": 1000
+      },
+      "profiledForward": {
+        "source": "examples/outputs/hep-pyhf.json#/held_out/a_to_b/ds_rule/pyhf_sigma_mu",
+        "text": "1.040",
+        "value": 1.0400944290190999
+      },
+      "profiledForwardFixed": {
+        "source": "examples/outputs/hep-pyhf.json#/held_out/a_to_b/ds_rule/pyhf_sigma_mu_tes_fixed",
+        "text": "0.913",
+        "value": 0.9129527364578672
+      },
+      "profiledReverse": {
+        "source": "examples/outputs/hep-pyhf.json#/held_out/b_to_a/ds_rule/pyhf_sigma_mu",
+        "text": "0.897",
+        "value": 0.8970078878731632
+      },
+      "profiledReverseFixed": {
+        "source": "examples/outputs/hep-pyhf.json#/held_out/b_to_a/ds_rule/pyhf_sigma_mu_tes_fixed",
+        "text": "0.888",
+        "value": 0.8875839859933503
       },
       "pyhfDsRule": {
         "source": "examples/outputs/hep-pyhf.json#/rules/ds_rule/pyhf_sigma_mu",
@@ -339,11 +394,6 @@
         "source": "examples/outputs/hep-classifier.json#/cross_evaluation/mean/classifier_quantile/evaluation_profiled_retention",
         "text": "0.3682",
         "value": 0.3681631203472413
-      },
-      "reverse": {
-        "source": "examples/outputs/hep-pyhf.json#/held_out/b_to_a/ds_rule/pyhf_sigma_mu",
-        "text": "0.897",
-        "value": 0.8970078878731632
       },
       "sigmaDRule": {
         "source": "examples/outputs/hep-classifier.json#/downstream/all_events/rules/d_rule/sigma_mu",
@@ -395,6 +445,26 @@
         "text": "0.669",
         "value": 0.6688983798041772
       },
+      "softDForward": {
+        "source": "examples/outputs/hep-pyhf.json#/held_out/a_to_b/soft_d_rule/pyhf_sigma_mu",
+        "text": "0.940",
+        "value": 0.9401963032274482
+      },
+      "softDForwardFixed": {
+        "source": "examples/outputs/hep-pyhf.json#/held_out/a_to_b/soft_d_rule/pyhf_sigma_mu_tes_fixed",
+        "text": "0.887",
+        "value": 0.8874520712416673
+      },
+      "softDReverse": {
+        "source": "examples/outputs/hep-pyhf.json#/held_out/b_to_a/soft_d_rule/pyhf_sigma_mu",
+        "text": "1.075",
+        "value": 1.0746316455722205
+      },
+      "softDReverseFixed": {
+        "source": "examples/outputs/hep-pyhf.json#/held_out/b_to_a/soft_d_rule/pyhf_sigma_mu_tes_fixed",
+        "text": "1.045",
+        "value": 1.0449926180986198
+      },
       "studyForward": {
         "source": "examples/outputs/hep-pyhf.json#/held_out/a_to_b/ds_rule/study_sigma_mu",
         "text": "1.147",
@@ -409,6 +479,26 @@
         "source": "examples/outputs/hep-classifier.json#/classifiers/tes_reliability/weighted_correlation",
         "text": "0.50",
         "value": 0.49819665199074037
+      },
+      "whitenedForward": {
+        "source": "examples/outputs/hep-pyhf.json#/held_out/a_to_b/whitened_kmeans/pyhf_sigma_mu",
+        "text": "1.049",
+        "value": 1.0491330033526
+      },
+      "whitenedForwardFixed": {
+        "source": "examples/outputs/hep-pyhf.json#/held_out/a_to_b/whitened_kmeans/pyhf_sigma_mu_tes_fixed",
+        "text": "0.977",
+        "value": 0.9767025612484775
+      },
+      "whitenedReverse": {
+        "source": "examples/outputs/hep-pyhf.json#/held_out/b_to_a/whitened_kmeans/pyhf_sigma_mu",
+        "text": "0.971",
+        "value": 0.9714314058859256
+      },
+      "whitenedReverseFixed": {
+        "source": "examples/outputs/hep-pyhf.json#/held_out/b_to_a/whitened_kmeans/pyhf_sigma_mu_tes_fixed",
+        "text": "0.950",
+        "value": 0.9497653677865451
       }
     },
     "ideas": {
@@ -591,10 +681,30 @@
         "text": "exact_fisher",
         "value": "exact_fisher"
       },
+      "fitEvents": {
+        "source": "examples/outputs/door3-classifier.json#/n_train",
+        "text": "400",
+        "value": 400
+      },
       "flatRmse": {
         "source": "examples/outputs/door3-classifier.json#/paired/flat_ratio/ratio_rmse",
         "text": "0.630",
         "value": 0.6296925169660967
+      },
+      "kmeansGapHigh": {
+        "source": "examples/outputs/door3-classifier.json#/paired/quantiles_by_size/scorequant_minus_kmeans/2/2",
+        "text": "0.00011",
+        "value": 0.00011046538895910264
+      },
+      "kmeansGapLow": {
+        "source": "examples/outputs/door3-classifier.json#/paired/quantiles_by_size/scorequant_minus_kmeans/0/2",
+        "text": "-0.00017",
+        "value": -0.00016521986439784747
+      },
+      "kmeansGapMedian": {
+        "source": "examples/outputs/door3-classifier.json#/paired/quantiles_by_size/scorequant_minus_kmeans/1/2",
+        "text": "0.00000",
+        "value": 0.0
       },
       "largeClosure": {
         "source": "examples/outputs/door3-classifier.json#/ladder/2/closure_residual",
@@ -660,6 +770,11 @@
         "source": "examples/outputs/door3-classifier.json#/ladder/0/true_retention",
         "text": "0.8847",
         "value": 0.8847074988037688
+      },
+      "testEvents": {
+        "source": "examples/outputs/door3-classifier.json#/n_test",
+        "text": "600",
+        "value": 600
       },
       "wrongMeasureResidual": {
         "source": "examples/outputs/door3-classifier.json#/closure_measure_mismatch/wrong_measure_residual",

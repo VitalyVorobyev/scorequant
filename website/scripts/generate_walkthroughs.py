@@ -120,17 +120,32 @@ FACTS: tuple[Fact, ...] = (
     ),
     Fact("ratios", "smallLow", f"{DOOR3}#/paired/quantiles_by_size/true_retention/0/0", _fixed(3)),
     Fact("ratios", "smallHigh", f"{DOOR3}#/paired/quantiles_by_size/true_retention/2/0", _fixed(3)),
+    *(
+        Fact(
+            "ratios",
+            f"kmeansGap{suffix}",
+            f"{DOOR3}#/paired/quantiles_by_size/scorequant_minus_kmeans/{index}/2",
+            _fixed(5),
+        )
+        for index, suffix in enumerate(("Low", "Median", "High"))
+    ),
     Fact("ratios", "flatRmse", f"{DOOR3}#/paired/flat_ratio/ratio_rmse", _fixed(3)),
-    Fact("hep", "forward", f"{HEP_PYHF}#/held_out/a_to_b/ds_rule/pyhf_sigma_mu", _fixed(3)),
-    Fact("hep", "reverse", f"{HEP_PYHF}#/held_out/b_to_a/ds_rule/pyhf_sigma_mu", _fixed(3)),
     *(
         Fact(
             "hep",
-            key,
-            f"{HEP_PYHF}#/held_out/{direction}/classifier_logit_equal_width/pyhf_sigma_mu",
+            f"{method}{split}{setting}",
+            f"{HEP_PYHF}#/held_out/{direction}/{key}/pyhf_sigma_mu{suffix}",
             _fixed(3),
         )
-        for key, direction in (("logitForward", "a_to_b"), ("logitReverse", "b_to_a"))
+        for method, key in (
+            ("profiled", "ds_rule"),
+            ("softD", "soft_d_rule"),
+            ("exchangeD", "d_rule"),
+            ("whitened", "whitened_kmeans"),
+            ("logit", "classifier_logit_equal_width"),
+        )
+        for split, direction in (("Forward", "a_to_b"), ("Reverse", "b_to_a"))
+        for setting, suffix in (("Fixed", "_tes_fixed"), ("", ""))
     ),
     Fact("hep", "studyForward", f"{HEP_PYHF}#/held_out/a_to_b/ds_rule/study_sigma_mu", _fixed(3)),
     Fact("hep", "mc", f"{HEP_PYHF}#/held_out/a_to_b/ds_rule/study_sigma_mu_mc_inflated", _fixed(2)),
@@ -370,6 +385,8 @@ FACTS: tuple[Fact, ...] = (
     # ----------------------------------------------------------------- ratios
     Fact("ratios", "bins", f"{DOOR3}#/n_bins", _count),
     Fact("ratios", "signalFraction", f"{DOOR3}#/mixture/reference_fractions/0", _fixed(2)),
+    Fact("ratios", "fitEvents", f"{DOOR3}#/n_train", _count),
+    Fact("ratios", "testEvents", f"{DOOR3}#/n_test", _count),
     Fact("ratios", "smallTrainSize", f"{DOOR3}#/ladder/0/n_per_class", _count),
     Fact("ratios", "mediumTrainSize", f"{DOOR3}#/ladder/1/n_per_class", _count),
     Fact("ratios", "largeTrainSize", f"{DOOR3}#/ladder/2/n_per_class", _count),
@@ -550,6 +567,19 @@ FACTS: tuple[Fact, ...] = (
         _fixed(3),
     ),
     Fact("benchmark", "hepKmeans", f"{BENCHMARK}#/hep/kmeans_retention", _fixed(3)),
+    *(
+        Fact(
+            "benchmark",
+            key,
+            f"{HEP}#/cross_evaluation/mean/{rule}/evaluation_profiled_retention",
+            _fixed(3),
+        )
+        for key, rule in (
+            ("hepWhitened", "whitened_kmeans"),
+            ("hepExchange", "d_rule"),
+            ("hepSoft", "soft_d_rule"),
+        )
+    ),
     # FlowCyt has no equal-width rule; its marker grid, cut at quantiles of the
     # two leading principal components, stands in for one and is named so.
     Fact("benchmark", "flowcytBins", f"{FLOWCYT_STUDY}#/operating_partition/n_bins", _count),
@@ -557,7 +587,13 @@ FACTS: tuple[Fact, ...] = (
         "benchmark",
         "flowcytScoreQuant",
         f"{FLOWCYT_STUDY}#/soft_voronoi:8/held_out_d_efficiency",
-        _fixed(3),
+        _fixed(5),
+    ),
+    Fact(
+        "benchmark",
+        "flowcytScores",
+        f"{FLOWCYT_STUDY}#/score_kmeans:8/held_out_d_efficiency",
+        _fixed(5),
     ),
     Fact(
         "benchmark",
@@ -576,18 +612,6 @@ FACTS: tuple[Fact, ...] = (
         "flowcytKmeans",
         f"{FLOWCYT_STUDY}#/marker_kmeans:8/held_out_d_efficiency",
         _fixed(3),
-    ),
-    Fact(
-        "benchmark",
-        "flowcytScoreQuantRmse",
-        f"{FLOWCYT_STUDY}#/soft_voronoi:8/target_macro_rmse",
-        _fixed(4),
-    ),
-    Fact(
-        "benchmark",
-        "flowcytQuantileRmse",
-        f"{FLOWCYT_STUDY}#/one_dimensional_score:8/target_macro_rmse",
-        _fixed(4),
     ),
 )
 

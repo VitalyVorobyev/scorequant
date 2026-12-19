@@ -513,16 +513,18 @@ efficient_score_bound(
     weights=None,
     n_bins,
     config=None,
+    execution=None,
 ) -> EfficientScoreBound
 ```
 
 Efficient-score domination bounds the profiled information of every `n_bins`-cell rule of the full
 score space by the between-cell information of the full-data efficient score under that rule. For
-one parameter of interest the maximizing rule has ordered interval cells and is found exactly, so
-`upper_bound` is a certificate rather than an estimate, reported in the same log-determinant
-convention as `PartitionResult.objective` under `ProfiledDOptimality`. `gap_to(partition_result)`
-returns the remaining slack and is nonnegative up to floating-point error; `labels` doubles as the
-`initial_labels` initializer for profiled exchange. More than one interest column raises
+one parameter of interest, the scalar interval solver maximizes that between-cell information
+on the supplied rows. Its log value, `upper_bound`, bounds the profiled log determinant from
+above. The profiled objective may never attain this bound.
+
+Use `labels` as `initial_labels` for profiled exchange. Call `gap_to(partition_result)`
+on the same scores, weights, interest and bin budget to measure the remaining slack. More than one interest column raises
 `NotImplementedError`, because a multivariate efficient score would need a multivariate solver and
 the result would no longer be certified.
 
@@ -646,21 +648,15 @@ The two describe different objects — a strict Voronoi rule that exchange stabi
 efficient semimetric whose Voronoi rule a stable profiled partition may violate — so one shared
 name would claim an implication that does not hold.
 
-`GeometryReport` is a certificate at a tolerance, recorded as `gain_tolerance` and taken from the
-configuration that produced the labels. `voronoi_consistent` means `maximum_violation_gain <=
-gain_tolerance`: no Voronoi violation is worth more than the threshold the solver stopped at. It is
-not a claim at tolerance zero, and on a large sample it must not be — the Theorem-3 guaranteed gain
-falls like \(1/N^2\), so past roughly a million rows a few rows legitimately sit a hair past a cell
-boundary inside the float64 default \(10^{-10}\). `compile_quantizer()` reads that certificate
-rather than demanding bit-exact label reproduction, so on such a partition `predict_scores` on the
-training scores differs from `PartitionResult.labels` on those boundary rows and nowhere else; the
-partition's labels stay authoritative for the fixed sample. Assignment itself is unchanged —
-`argmin` decides, resolving a tie toward the lowest cell index. The bound concerns admissible
-individual relocations priced against the original partition, not simultaneous reassignment or
-global or population loss. Positive tolerance can admit coincident centers and singleton ties;
-result construction separately refuses inadmissible positive-weight prediction disagreements.
-Zero-weight rows remain predictable without a label-reproduction guarantee. The report uses
-numerical exact-formula gains in the retained coordinates, not interval arithmetic.
+`GeometryReport` records the solver's `gain_tolerance`. The check
+`voronoi_consistent` means `maximum_violation_gain <= gain_tolerance`. This comparison
+uses floating-point gains in the retained coordinates, even when the tolerance is zero.
+
+Keep `PartitionResult.labels` for the fixed sample. A compiled rule chooses the nearest
+center and breaks ties by lowest index. At positive tolerance, boundary rows can change
+labels. Each positive-weight disagreement must be admissible and within tolerance against
+the original partition. This check gives no joint guarantee for simultaneous changes or
+for new observations. Zero-weight rows remain predictable without a reproduction guarantee.
 
 `QuantizerResult.predict_scores(scores)` is the only prediction method. `evaluate_scores` assigns
 new scores with the frozen rule and computes supplied-score information. The stored transform,

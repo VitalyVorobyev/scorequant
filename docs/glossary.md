@@ -44,9 +44,9 @@ must be common to every column: ratio columns taken against different measures d
 In a model with interest parameters \(\psi\) and nuisance parameters \(\lambda\), the part
 of the interest score \(s_\psi\) that is left after regressing away the nuisance score
 \(s_\lambda\): \(e(s) = s_\psi - BC^{-1}s_\lambda\), where \(B\) and \(C\) are blocks of the
-unbinned information matrix. Profiled \(D_s\)-optimality's population stationarity
-condition is a nearest-cell rule in this projection alone; the directions it annihilates
-matter only through the regression coefficient, not directly.
+unbinned information matrix. ScoreQuant uses this projection for the
+[efficient-score upper bound](api.md#the-efficient-score-upper-bound). After binning,
+the regression coefficient can change because profiling uses the retained information.
 
 ### Exchange stability
 
@@ -103,10 +103,10 @@ classifier ratio is not an oracle merely because it is used without binning.
 
 ### Population design
 
-Optimization of a measurable rule under a specified score law itself, rather than only its
-finite realization. It is the inductive half of [space quantization](#space-quantization);
-`fit_quantizer` performs it exactly when given an `IntegrationSource` and approximately, as
-empirical inductive fitting, when given a finite sample.
+Choosing a rule for a specified score distribution or intensity measure.
+`fit_quantizer` approximates that measure with weighted quadrature nodes for an
+`IntegrationSource` or with sample rows for an empirical source. Even an exact
+optimum on those rows need not be optimal for the population.
 
 ### Ratio closure
 

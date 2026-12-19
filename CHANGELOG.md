@@ -2,17 +2,28 @@
 
 All notable changes to ScoreQuant are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
-[semantic versioning](https://semver.org/spec/v2.0.0.html) — with the usual `0.x` caveat that the
-public API may still change between minor releases.
+[semantic versioning](https://semver.org/spec/v2.0.0.html).
 
-An `[Unreleased]` section is created by the first change that lands after a release. The file
-deliberately carries no empty one: a standing `unreleased` heading was dated by a later commit
-once already, which retroactively asserted that unshipped work had shipped.
+## [1.0.0] — Unreleased
 
-## [Unreleased]
+### Compatibility
+
+- The [public API](docs/api.md#stability-contract-for-1x) preserves stable calls and
+  member semantics throughout 1.x. Diagnostic records may gain fields. Readers accept
+  format-1 quantizer archives. Plotting remains outside the stability guarantee.
+
+### Added
+
+- A fluorescence lifetime example compares four counters with conventional time gates
+  and full timing data on paired simulated pixels.
+- The Higgs study compares five binning rules in both holdout directions with calibration
+  fixed and floating. The patient benchmark compares score clustering with marker clustering
+  and reports errors alongside information retention.
 
 ### Fixed
 
+- The classifier comparison fits all cuts and k-means centers on the same reference
+  training sample as the D rule. Paired differences now use frozen rules on fresh events.
 - Empty bins have zero effective sample size without invalid NumPy division.
 - Weighted k-means records and ranks restarts by the returned centers and their final hard
   objective. Row chunks bound the working memory for dense distance calculations.

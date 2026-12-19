@@ -112,6 +112,17 @@ use support bounds from the generator. Fast mode reduces the trial count
 and the larger sample size.
 Run `uv run pytest tests/test_frozen_rule.py` for the moment and interval checks.
 
+### Four photon counters
+
+Run `OMP_NUM_THREADS=2 uv run python -m examples.fluorescence` with fast mode unset.
+The CSV compares a frozen joint D rule, equal-width gates, reference quartiles and
+all timing channels on the same simulated pixels. Fit failures count all attempts.
+Bias and root mean square error use the common successful pixels. Each paired difference
+subtracts the comparator from ScoreQuant, so a negative RMSE difference favors ScoreQuant.
+Compare the output with `examples/outputs/fluorescence.csv`. The fitted likelihood and
+simulation assume one exponential decay with a uniform background in a fixed time window.
+They omit timing drift, detector blur and pileup.
+
 ### Reproduce the studies
 
 Run from the root with the locked environment. The full commands overwrite tracked evidence.
@@ -135,6 +146,7 @@ export JAX_ENABLE_X64=1 MPLBACKEND=Agg OMP_NUM_THREADS=2
 uv run python -m examples.michelson_phase
 uv run python -m examples.profiled_geometry
 uv run python -m examples.door3_classifier
+uv run python -m examples.fluorescence --output examples/outputs/fluorescence.csv
 uv run python -m examples.hep_classifier
 uv run python -m examples.hep_classifier.pyhf_fit
 uv run python -m examples.cell_population --fixture flowcyt-results/flowcyt_sample_20000.npz \
@@ -193,7 +205,15 @@ versions. Investigate sustained slowdowns with the profiler before updating base
 
 ## Releasing
 
-Nothing publishes automatically: `release.yml` runs on a `v*` tag pushed by the owner, re-runs
+Review `tests/fixtures/api_1x.txt` alongside the API inventory before approval.
+It records the approved call signatures, members and required top-level diagnostic keys.
+Review any differences against supported calls. Do not refresh it merely to pass a failing test.
+
+A pull request runs only the Linux 3.13 test leg. Verify the same candidate commit on
+Linux 3.12 and 3.13 and macOS 3.13 via full CI, and check Site separately. Rehearse
+Release on a branch ref only. A version tag can publish, and a push to main deploys the site.
+
+When the owner pushes a `v*` tag, `release.yml` re-runs
 the gate, checks the tag against the packaged version, runs `twine check` and publishes through
 PyPI Trusted Publishing (project `scorequant`, workflow `release.yml`, environment `pypi`).
 

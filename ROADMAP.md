@@ -5,50 +5,64 @@ This is the only backlog. Keep each row current at handoff. Record shipped chang
 Release requires technical readiness and explicit owner approval of the API.
 JOSS and mathematical publication proceed independently.
 
-## Product work in priority order
+## What remains before publication
 
-| Package | Depends on | Acceptance and status |
+The owner approved the 43 stable entries in [the API inventory](docs/api.md), additive
+diagnostic records and format-1 archive support. The local package and browser wheel are
+1.0.0. Publication requires separate owner authorization.
+
+| Decision | Required evidence | Status |
 | --- | --- | --- |
-| 1. Numerical foundations | — | Implemented. Empty bins divide safely. K-means reports the returned state at convergence and at a cap. Both adapters have regression tests. |
-| 2. Installation and API | 1 | Locally checked. The public inventory covers fields and methods, the clean wheel round-trips both ways across backends. Owner review remains open. |
-| 3. Guarantees | 1 | Updated exact versus numerical compilation, capped exchange and rank explanations. Keep exact witnesses, the finite D proof and numerical boundary tests green. |
-| 4. Michelson | 3 | Reproduced the six-bin result at three resolutions. The bound is finite-grid and the log gap stays positive. |
-| 5. Classifier ratios | 3 | Reproduced thirty paired datasets and an exactly normalized, uninformative ratio. Check quantiles against individual runs. |
-| 6. FlowCyt | 3 | Verified the eight-bin composition and paired patient errors. The walkthrough uses mixed bins to explain how mast cells can be estimated. Keep the five-bin control and thirty-bin uncertainty study separate from the operating point. |
-| 7. HEP | 3 | Verified opposite-half pyhf comparisons, four extra splits, two energy-scale slopes and finite-template variance sensitivity. The walkthrough compares each half's score retention with its own bound. |
-| 8. Performance | 1 | Chunked Lloyd assignments and measured six shape/backend combinations. Investigate sustained timing changes with repeated isolated runs before moving baselines. |
-| 9. Onboarding | 2–8 | Verified fit, independent evaluation, prediction and archive reload. Both site builds, checked links and desktop/mobile browser suites pass locally. |
-| 10. Release candidate | 1–9 | Local gate and wheel smoke passed. Pending supported CI matrix, owner API sign-off, classifier and citation/version updates and explicit publication authorization. |
+| Can users compare methods fairly? | Freeze every reusable rule on training rows. Compare on matched held-out events, including losses and failed fits. | Complete. Higgs, classifier and FlowCyt comparisons are in the [benchmark](website/benchmark/index.mdx). |
+| Can the public API support a new application? | A fresh agent uses only the wheel and public docs, then reproduces a new measurement in a clean environment. | Complete. The [four-counter study](examples/fluorescence.py) reproduces the [paired results](examples/outputs/fluorescence.csv). Human adoption remains untested. |
+| Is the public contract ready? | Review application findings, signatures, defaults, required keys and old archives. | Approved. The [compatibility fixture](tests/fixtures/api_1x.txt) supplements the documentation inventory and historical archive tests. |
+| Is the candidate ready to tag? | Pass the [local gate](docs/development.md#handoff-gate) and wheel rehearsal, then verify the exact candidate commit in full CI, Site and a branch-only Release rehearsal. | Local gate, wheel smoke, benchmark and portal checks passed. Remote verification and publication authorization remain open. |
 
-**Next product action.** Review the stable inventory in `docs/api.md` with the owner.
-Keep JAX as the installed default and NumPy as an explicit runtime. The wheel pulls JAX,
-jaxlib and Optax even for NumPy users. The isolated NumPy-only probe loaded a JAX-trained rule and reproduced
-its labels, but removing those dependencies from the normal wheel would break the
-default install. Reconsider a separate packaging route only with a tested default-install
-story. Do not promise bitwise equality across backends, dtypes or devices.
+**Next action.** Review the local changes and choose a candidate commit for remote
+verification. Run full CI on Linux with Python 3.12 and 3.13 and macOS with 3.13. Check
+the formal audit, paper and JOSS builds, site assembly and distributions on that same
+revision. A pull request alone exercises only one platform. A push to main deploys
+the site. A version tag can publish to PyPI.
 
-**Portal onboarding.** The home page follows photons from detector positions
-to counters. Get started converts Gaussian hits to scores and counts an independent
-exposure at the reference centre. Both site builds, reference links and desktop
-and mobile browser checks passed locally.
+**Publication.** Set the actual release date in the citation and changelog when known.
+Repeat the affected checks on the final revision. Do not tag or publish without authorization.
 
-**Portal guides.** Ideas now starts with detector questions. The benchmark
-pairs each Higgs evaluation with its own bound and uses readable comparison
-tables on phones. Research distinguishes the exact finite theorem from
-numerical compilation and independent evaluation.
+## What the evidence supports
 
-**Next portal action.** Check the path from the retention essay to the API
-guide when users encounter missing uncertainty estimates. Keep finite-sample
-research separate from the public plug-in interval.
+- **Higgs.** With floating calibration, all four rules using the three scores beat
+  equal-width log-odds cuts in both held-out directions. With a matched soft optimizer,
+  ordinary D and profiled D each win once. Keep the two-template likelihood comparison
+  separate from the seven-point slope study.
+- **Classifier ratios.** The median paired retention difference between D and k-means
+  is zero at all three training sizes. Both use a single estimated score. Increasing
+  classifier training data improves retention more than changing the binning rule here.
+- **FlowCyt.** At eight bins, score clustering keeps slightly more estimated information,
+  yet the fitted rule has lower patient error. Keep the five-bin control and thirty-bin
+  uncertainty exercise separate.
+- **Fluorescence.** The four counters improve lifetime RMSE over equal-width gates in
+  all nine simulated settings. Equal-count gates win at 1 ns with 35% background.
+  Full timing data win throughout. These conclusions assume a calibrated detector
+  and a single decay component.
+- **Michelson.** The positive gap persists at three resolutions. The bound applies
+  to each finite grid.
 
-**Performance follow-up.** Quality matched all twelve benchmark baselines. On this host
-the 20,000-row k-means case took about 3.3 times the stored time, within the loose CI
-limit. Separate compilation and repeated fits on a pinned machine before attributing
-this to a code change. Keep the existing baselines until then.
+## Engineering follow-up
+
+Retain the installed JAX default and explicit NumPy runtime. A separate lightweight
+installation needs a tested default-install story. The isolated NumPy probe verifies
+portable prediction, without promising bitwise equality across backends or devices.
+
+Keep the existing performance baselines. All twelve quality checks matched. Under
+concurrent load, prediction exceeded the timing limit. The benchmark passed without
+changing thresholds on a quieter host. For 20,000 rows, three fresh processes took
+3.50–3.67 seconds for the first k-means fit and 0.23–0.27 seconds for the median
+of three subsequent fits. Compare like-for-like runs on a pinned machine before
+drawing conclusions about performance.
 
 ## Research program
 
-**Next research action.** Seek a variance-sensitive bound for rare cells.
+**Next research action.** Seek a variance-sensitive bound for rare cells (R5).
+Then prioritize estimating learned-score error without oracle access (R4).
 The R2 through R5 proofs await independent review. The practical question is when
 a finite optimum can be deployed as a simple score-space rule and what information
 that restriction costs. Each project should end in a precise theorem or a reproducible

@@ -237,12 +237,16 @@ fit_quantizer(
 ) -> QuantizerResult
 ```
 
-Supported pairs are D exchange, guarded Mahalanobis-Lloyd, soft D, normalized-trace k-means, and
-exact scalar interval dynamic programming. The two finite D solvers take the same route: optimize
-the labels, then compile the verified rule. `ScoreSample` forbids a provider; observation and
-integration sources require one. Validation must use the same score dimension — and, when both
-sides declare a `ScoreSchema`, the same parameter names, since a reordering is invisible to a
-column count — and remains diagnostic.
+Use the [criterion and solver table](#which-task-which-criterion-which-solver) to choose a pair.
+For a reusable rule that targets selected parameters with nuisance parameters present,
+pair `ProfiledDOptimality` with `SoftVoronoiConfig`. To preserve joint information about
+all parameters, use `DOptimality`. With exchange or guarded Mahalanobis-Lloyd, the library
+first optimizes ordinary D labels and then compiles the verified rule.
+
+A `ScoreSample` already contains scores, so supplying a provider raises an error.
+Observation and integration sources require a provider. The validation sample must
+match the training score dimension. When both samples declare a `ScoreSchema`, their
+parameter names must also match in order. Validation serves only as a diagnostic.
 
 `diagnostics` controls how many recorded center snapshots are re-scored into
 `trace.train_hard_retention` and `trace.validation_hard_retention`: `"final"` scores only the

@@ -1,0 +1,583 @@
+DExchangeConfig.batch_moves
+DExchangeConfig.collapse_duplicates
+DExchangeConfig.first_improvement
+DExchangeConfig.gain_tolerance
+DExchangeConfig.init
+DExchangeConfig.initializer_restarts
+DExchangeConfig.max_iter
+DExchangeConfig.method
+DExchangeConfig.rank_rtol
+DExchangeConfig.seed
+DExchangeConfig.solver_restarts
+DExchangeConfig.to_dict(self)
+DOptimality.name
+DOptimality.to_dict(self)
+Diagnostic ratios.RatioClosureReport
+Diagnostic results.EfficientScoreBound
+Diagnostic results.GeometryReport
+Diagnostic results.InformationReport
+Diagnostic results.OptimizationTrace
+Diagnostic results.PartitionCertificate
+Diagnostic results.PartitionResult
+Diagnostic results.ProfiledGeometryReport
+Diagnostic results.ProfiledInformationReport
+Diagnostic results.QuantizerResult
+Diagnostic results.RetentionUncertainty
+Diagnostic results.StabilityReport
+ExecutionConfig.backend
+ExecutionConfig.device
+ExecutionConfig.precision
+ExecutionConfig.to_dict(self)
+GaussLegendreConfig.max_points
+GaussLegendreConfig.order
+IntegrationSource.bounds
+IntegrationSource.density
+IntegrationSource.materialize(self)
+IntegrationSource.quadrature
+KMeansConfig.max_iter
+KMeansConfig.method
+KMeansConfig.rank_rtol
+KMeansConfig.record_every
+KMeansConfig.seed
+KMeansConfig.solver_restarts
+KMeansConfig.to_dict(self)
+KMeansConfig.tolerance
+KMeansConfig.whiten
+LinearComponentScore.coefficients
+LinearComponentScore.component_names
+LinearComponentScore.components
+LinearComponentScore.evaluate_components(self, X, *, execution=None)
+LinearComponentScore.provenance
+LinearComponentScore.schema property
+LinearComponentScore.score(self, observations, *, execution=None)
+LinearComponentScore.variables
+MahalanobisLloydConfig.collapse_duplicates
+MahalanobisLloydConfig.gain_tolerance
+MahalanobisLloydConfig.guard
+MahalanobisLloydConfig.initializer_restarts
+MahalanobisLloydConfig.max_iter
+MahalanobisLloydConfig.method
+MahalanobisLloydConfig.rank_rtol
+MahalanobisLloydConfig.seed
+MahalanobisLloydConfig.to_dict(self)
+NormalizedTrace.name
+NormalizedTrace.to_dict(self)
+ObservationSample.observations
+ObservationSample.weights
+ProfiledDOptimality.interest
+ProfiledDOptimality.interest_indices property
+ProfiledDOptimality.name
+ProfiledDOptimality.named property
+ProfiledDOptimality.resolve(self, schema)
+ProfiledDOptimality.to_dict(self)
+Quantizer.centers
+Quantizer.criterion
+Quantizer.evaluate_scores(self, scores, weights=None, *, rank_rtol=None, execution=None)
+Quantizer.execution
+Quantizer.information_kind property
+Quantizer.input_dim property
+Quantizer.load(path)
+Quantizer.metric
+Quantizer.n_bins property
+Quantizer.predict_scores(self, scores, *, execution=None)
+Quantizer.provenance
+Quantizer.rank property
+Quantizer.save(self, path)
+Quantizer.schema
+Quantizer.to_dict(self)
+Quantizer.transform
+ScalarDPConfig.max_rows
+ScalarDPConfig.method
+ScalarDPConfig.rank_rtol
+ScalarDPConfig.to_dict(self)
+ScalarDPConfig.whiten
+ScoreFunction.function
+ScoreFunction.provenance
+ScoreFunction.schema
+ScoreFunction.score(self, observations, *, execution=None)
+ScoreProvenance.description
+ScoreProvenance.exact_fisher property
+ScoreProvenance.kind
+ScoreProvenance.metadata
+ScoreProvenance.ratio
+ScoreProvenance.reference_point
+ScoreProvenance.to_dict(self)
+ScoreProvider.provenance property
+ScoreProvider.score(self, observations)
+ScoreSample.provenance
+ScoreSample.schema
+ScoreSample.scores
+ScoreSample.weights
+ScoreSchema.dimension property
+ScoreSchema.index(self, name)
+ScoreSchema.parameters
+ScoreSchema.select(self, *names)
+ScoreSchema.to_dict(self)
+SoftVoronoiConfig.gradient_clip
+SoftVoronoiConfig.initializer_restarts
+SoftVoronoiConfig.kmeans_max_iter
+SoftVoronoiConfig.kmeans_tolerance
+SoftVoronoiConfig.learning_rate
+SoftVoronoiConfig.max_iter
+SoftVoronoiConfig.method
+SoftVoronoiConfig.rank_rtol
+SoftVoronoiConfig.record_every
+SoftVoronoiConfig.seed
+SoftVoronoiConfig.temperature_end_ratio
+SoftVoronoiConfig.to_dict(self)
+SoftVoronoiConfig.whiten
+Stable ContractError
+Stable DExchangeConfig(rank_rtol=None, seed=0, initializer_restarts=8, max_iter=None, batch_moves=True, solver_restarts=1, init='kmeans++', gain_tolerance=None, first_improvement=False, collapse_duplicates=None)
+Stable DOptimality()
+Stable ExecutionConfig(backend='jax', precision='preserve', device='default')
+Stable GaussLegendreConfig(order=16, max_points=1000000)
+Stable IntegrationSource(bounds, *, density, quadrature=None)
+Stable KMeansConfig(whiten=True, rank_rtol=None, seed=0, solver_restarts=8, max_iter=100, tolerance=1e-06, record_every=1)
+Stable LinearComponentScore(components, coefficients, *, variables=None, provenance=None)
+Stable MahalanobisLloydConfig(rank_rtol=None, seed=0, initializer_restarts=8, max_iter=100, guard='exchange', gain_tolerance=None, collapse_duplicates=None)
+Stable NormalizedTrace()
+Stable ObservationSample(observations, weights=None)
+Stable ProfiledDOptimality(interest)
+Stable Quantizer(transform, centers, metric, schema, provenance, criterion, execution)
+Stable RefusalError(message, counterexample)
+Stable ScalarDPConfig(whiten=True, rank_rtol=None, max_rows=20000)
+Stable ScoreFunction(function, provenance=ScoreProvenance(kind='unknown', description=None, reference_point=None, metadata={}, ratio=None), schema=None)
+Stable ScoreProvenance(kind='unknown', description=None, reference_point=None, metadata=<factory>, ratio=None)
+Stable ScoreProvider
+Stable ScoreQuantError
+Stable ScoreSample(scores, weights=None, *, schema=None, provenance=None)
+Stable ScoreSchema(parameters)
+Stable SoftVoronoiConfig(whiten=True, rank_rtol=None, seed=0, initializer_restarts=8, kmeans_max_iter=100, kmeans_tolerance=1e-06, max_iter=1000, learning_rate=0.01, gradient_clip=10.0, temperature_end_ratio=0.05, record_every=10)
+Stable certify.CertificationConfig(max_nodes=2000000, max_rows=64, gain_tolerance=1e-10)
+Stable certify.certify_partition(scores, *, weights=None, n_bins, incumbent=None, criterion=None, rank_rtol=None, config=None, execution=None)
+Stable certify.exchange_stability_report(scores, labels, *, weights=None, criterion=None, rank_rtol=None, gain_tolerance=None, execution=None)
+Stable efficient_score_bound(scores, *, interest, weights=None, n_bins, config=None, execution=None)
+Stable fit_quantizer(source, *, provider=None, validation=None, n_bins, criterion=None, config=None, diagnostics='endpoints', execution=None)
+Stable information.binned_fisher_information(scores, assignments, weights=None, *, n_bins=None, execution=None)
+Stable information.efficient_scores(scores, *, interest, weights=None, execution=None)
+Stable information.fisher_information(scores, weights=None, *, execution=None)
+Stable information.fractional_fisher_information(scores, responsibilities, weights=None, *, execution=None)
+Stable information.profiled_information_report(scores, assignments, *, interest, weights=None, n_bins=None, schema=None, execution=None)
+Stable information_report(scores, assignments, weights=None, *, n_bins=None, rank_rtol=None, execution=None)
+Stable optimize_partition(scores, *, weights=None, n_bins, criterion=None, config=None, provenance=None, initial_labels=None, execution=None)
+Stable ratios.CentralLogRatioScore(predict, deltas, class_priors, *, description=None, metadata=None, schema=None)
+Stable ratios.DensityRatioScore(ratio, parameterization, *, provenance=None, schema=None)
+Stable ratios.IntensityParameterization(coefficients)
+Stable ratios.MixtureParameterization(reference_fractions, *, reference_component=-1)
+Stable ratios.RatioProvenance(estimator=None, parameterization=None, coefficients=None, reference_fractions=None, reference_component=None, training_priors=None, calibration=None, deltas=None, gauges=None)
+Stable ratios.ratio_closure_report(ratios, weights, *, execution=None)
+Stable ratios.ratios_from_posteriors(posteriors, class_priors, *, execution=None)
+Stable results.FisherTransform(matrix, eigenvectors, eigenvalues, retained_eigenvalues, rank_rtol, threshold, whiten)
+Stable retention_uncertainty(scores, assignments, *, n_bins=None, confidence_level=0.95, rank_rtol=None, execution=None)
+certify.CertificationConfig.gain_tolerance
+certify.CertificationConfig.max_nodes
+certify.CertificationConfig.max_rows
+certify.CertificationConfig.method
+certify.CertificationConfig.to_dict(self)
+ratios.CentralLogRatioScore.class_priors
+ratios.CentralLogRatioScore.deltas
+ratios.CentralLogRatioScore.description
+ratios.CentralLogRatioScore.metadata
+ratios.CentralLogRatioScore.predict
+ratios.CentralLogRatioScore.provenance property
+ratios.CentralLogRatioScore.schema
+ratios.CentralLogRatioScore.score(self, observations, *, execution=None)
+ratios.DensityRatioScore.from_classifier(predict, class_priors, parameterization, *, calibration=None, description=None, metadata=None)
+ratios.DensityRatioScore.parameterization
+ratios.DensityRatioScore.provenance
+ratios.DensityRatioScore.ratio
+ratios.DensityRatioScore.schema
+ratios.DensityRatioScore.score(self, observations, *, execution=None)
+ratios.IntensityParameterization.coefficients
+ratios.IntensityParameterization.n_components property
+ratios.IntensityParameterization.scores(self, ratios, *, execution=None)
+ratios.MixtureParameterization.n_components property
+ratios.MixtureParameterization.reference_component
+ratios.MixtureParameterization.reference_fractions
+ratios.MixtureParameterization.scores(self, ratios, *, execution=None)
+ratios.RatioClosureReport.max_residual
+ratios.RatioClosureReport.normalizers
+ratios.RatioClosureReport.to_dict(self)
+ratios.RatioProvenance.calibration
+ratios.RatioProvenance.coefficients
+ratios.RatioProvenance.deltas
+ratios.RatioProvenance.estimator
+ratios.RatioProvenance.gauges
+ratios.RatioProvenance.parameterization
+ratios.RatioProvenance.reference_component
+ratios.RatioProvenance.reference_fractions
+ratios.RatioProvenance.to_dict(self)
+ratios.RatioProvenance.training_priors
+results.EfficientScoreBound.efficient_scores
+results.EfficientScoreBound.gap_to(self, partition_result)
+results.EfficientScoreBound.interest
+results.EfficientScoreBound.labels
+results.EfficientScoreBound.n_bins
+results.EfficientScoreBound.to_dict(self)
+results.EfficientScoreBound.upper_bound
+results.FisherTransform.apply(self, scores, *, execution=None)
+results.FisherTransform.dropped_directions property
+results.FisherTransform.eigenvalues
+results.FisherTransform.eigenvectors
+results.FisherTransform.input_dim property
+results.FisherTransform.matrix
+results.FisherTransform.rank property
+results.FisherTransform.rank_rtol
+results.FisherTransform.retained_eigenvalues
+results.FisherTransform.threshold
+results.FisherTransform.to_dict(self)
+results.FisherTransform.whiten
+results.GeometryReport.evaluated_moves
+results.GeometryReport.gain_tolerance
+results.GeometryReport.guaranteed_violation_gain
+results.GeometryReport.maximum_separation_residual
+results.GeometryReport.maximum_violation_gain
+results.GeometryReport.maximum_voronoi_violation
+results.GeometryReport.separation_certified
+results.GeometryReport.to_dict(self)
+results.GeometryReport.violating_moves
+results.GeometryReport.voronoi_consistent
+results.InformationReport.arithmetic_mean_retention
+results.InformationReport.bin_counts
+results.InformationReport.bin_effective_sample_sizes
+results.InformationReport.bin_weights
+results.InformationReport.effective_rank
+results.InformationReport.fisher_binned
+results.InformationReport.fisher_unbinned
+results.InformationReport.geometric_mean_retention
+results.InformationReport.logdet_retention
+results.InformationReport.psd_residual_min_eigenvalue
+results.InformationReport.rank_threshold
+results.InformationReport.retained_eigenvalues
+results.InformationReport.retained_matrix
+results.InformationReport.to_dict(self)
+results.OptimizationTrace.bin_weights
+results.OptimizationTrace.centers
+results.OptimizationTrace.gradient_norms
+results.OptimizationTrace.objective
+results.OptimizationTrace.objective_label
+results.OptimizationTrace.soft_retention
+results.OptimizationTrace.steps
+results.OptimizationTrace.temperatures
+results.OptimizationTrace.to_dict(self)
+results.OptimizationTrace.train_hard_retention
+results.OptimizationTrace.validation_hard_retention
+results.PartitionCertificate.gap
+results.PartitionCertificate.incumbent_was_optimal
+results.PartitionCertificate.labels
+results.PartitionCertificate.nodes_explored
+results.PartitionCertificate.objective
+results.PartitionCertificate.status
+results.PartitionCertificate.to_dict(self)
+results.PartitionCertificate.upper_bound
+results.PartitionResult.accepted_lloyd_steps
+results.PartitionResult.accepted_moves
+results.PartitionResult.best_remaining_gain
+results.PartitionResult.cell_score_means
+results.PartitionResult.cell_score_sums
+results.PartitionResult.cell_weights
+results.PartitionResult.compile_quantizer(self, *, execution=None)
+results.PartitionResult.config
+results.PartitionResult.criterion
+results.PartitionResult.exchange_stable
+results.PartitionResult.execution
+results.PartitionResult.geometry
+results.PartitionResult.information_full
+results.PartitionResult.information_kind property
+results.PartitionResult.information_partitioned
+results.PartitionResult.labels
+results.PartitionResult.lloyd_iterations
+results.PartitionResult.metric
+results.PartitionResult.n_bins property
+results.PartitionResult.objective
+results.PartitionResult.objective_history
+results.PartitionResult.positive_weight_mask
+results.PartitionResult.profiled_geometry
+results.PartitionResult.profiled_report
+results.PartitionResult.provenance
+results.PartitionResult.rank property
+results.PartitionResult.report(self)
+results.PartitionResult.scans
+results.PartitionResult.schema
+results.PartitionResult.to_dict(self)
+results.PartitionResult.train_report
+results.PartitionResult.training_scores
+results.PartitionResult.transform
+results.PartitionResult.transformed_centers
+results.ProfiledGeometryReport.bound_certified
+results.ProfiledGeometryReport.evaluated_moves
+results.ProfiledGeometryReport.maximum_bound_residual
+results.ProfiledGeometryReport.maximum_positive_violation
+results.ProfiledGeometryReport.maximum_theoretical_bound
+results.ProfiledGeometryReport.metric
+results.ProfiledGeometryReport.to_dict(self)
+results.ProfiledGeometryReport.violating_moves
+results.ProfiledInformationReport.describe(self)
+results.ProfiledInformationReport.geometric_mean_retention
+results.ProfiledInformationReport.interest
+results.ProfiledInformationReport.interest_names property
+results.ProfiledInformationReport.interest_rank
+results.ProfiledInformationReport.logdet_retention
+results.ProfiledInformationReport.nuisance
+results.ProfiledInformationReport.nuisance_binned
+results.ProfiledInformationReport.nuisance_names property
+results.ProfiledInformationReport.nuisance_rank
+results.ProfiledInformationReport.nuisance_unbinned
+results.ProfiledInformationReport.objective
+results.ProfiledInformationReport.schema
+results.ProfiledInformationReport.schur_binned
+results.ProfiledInformationReport.schur_unbinned
+results.ProfiledInformationReport.to_dict(self)
+results.QuantizerResult.centers property
+results.QuantizerResult.config
+results.QuantizerResult.criterion
+results.QuantizerResult.evaluate_scores(self, scores, weights=None, *, execution=None)
+results.QuantizerResult.execution
+results.QuantizerResult.hardening_gap
+results.QuantizerResult.information_kind property
+results.QuantizerResult.labels
+results.QuantizerResult.metric property
+results.QuantizerResult.n_bins property
+results.QuantizerResult.predict_scores(self, scores, *, execution=None)
+results.QuantizerResult.provenance
+results.QuantizerResult.quantizer
+results.QuantizerResult.rank property
+results.QuantizerResult.report(self)
+results.QuantizerResult.schema property
+results.QuantizerResult.source_kind
+results.QuantizerResult.to_dict(self)
+results.QuantizerResult.trace
+results.QuantizerResult.train_profiled_report
+results.QuantizerResult.train_report
+results.QuantizerResult.transform property
+results.QuantizerResult.validation_profiled_report
+results.QuantizerResult.validation_report
+results.RetentionUncertainty.confidence_interval
+results.RetentionUncertainty.confidence_level
+results.RetentionUncertainty.estimate
+results.RetentionUncertainty.n_observations
+results.RetentionUncertainty.standard_error
+results.RetentionUncertainty.status
+results.RetentionUncertainty.to_dict(self)
+results.StabilityReport.best_gain
+results.StabilityReport.best_move
+results.StabilityReport.criterion
+results.StabilityReport.gain_tolerance
+results.StabilityReport.n_bins
+results.StabilityReport.objective
+results.StabilityReport.stable
+results.StabilityReport.to_dict(self)
+CertificationConfig.to_dict gain_tolerance
+CertificationConfig.to_dict max_nodes
+CertificationConfig.to_dict max_rows
+CertificationConfig.to_dict method
+DExchangeConfig.to_dict batch_moves
+DExchangeConfig.to_dict collapse_duplicates
+DExchangeConfig.to_dict first_improvement
+DExchangeConfig.to_dict gain_tolerance
+DExchangeConfig.to_dict init
+DExchangeConfig.to_dict initializer_restarts
+DExchangeConfig.to_dict max_iter
+DExchangeConfig.to_dict method
+DExchangeConfig.to_dict rank_rtol
+DExchangeConfig.to_dict seed
+DExchangeConfig.to_dict solver_restarts
+DOptimality.to_dict name
+EfficientScoreBound.to_dict efficient_scores
+EfficientScoreBound.to_dict interest
+EfficientScoreBound.to_dict labels
+EfficientScoreBound.to_dict n_bins
+EfficientScoreBound.to_dict upper_bound
+ExecutionConfig.to_dict backend
+ExecutionConfig.to_dict device
+ExecutionConfig.to_dict precision
+FisherTransform.to_dict dropped_directions
+FisherTransform.to_dict eigenvalues
+FisherTransform.to_dict eigenvectors
+FisherTransform.to_dict matrix
+FisherTransform.to_dict rank
+FisherTransform.to_dict rank_rtol
+FisherTransform.to_dict retained_eigenvalues
+FisherTransform.to_dict threshold
+FisherTransform.to_dict whiten
+GeometryReport.to_dict evaluated_moves
+GeometryReport.to_dict gain_tolerance
+GeometryReport.to_dict guaranteed_violation_gain
+GeometryReport.to_dict maximum_separation_residual
+GeometryReport.to_dict maximum_violation_gain
+GeometryReport.to_dict maximum_voronoi_violation
+GeometryReport.to_dict separation_certified
+GeometryReport.to_dict violating_moves
+GeometryReport.to_dict voronoi_consistent
+InformationReport.to_dict arithmetic_mean_retention
+InformationReport.to_dict bin_counts
+InformationReport.to_dict bin_effective_sample_sizes
+InformationReport.to_dict bin_weights
+InformationReport.to_dict effective_rank
+InformationReport.to_dict fisher_binned
+InformationReport.to_dict fisher_unbinned
+InformationReport.to_dict geometric_mean_retention
+InformationReport.to_dict logdet_retention
+InformationReport.to_dict psd_residual_min_eigenvalue
+InformationReport.to_dict rank_threshold
+InformationReport.to_dict retained_eigenvalues
+InformationReport.to_dict retained_matrix
+KMeansConfig.to_dict max_iter
+KMeansConfig.to_dict method
+KMeansConfig.to_dict rank_rtol
+KMeansConfig.to_dict record_every
+KMeansConfig.to_dict seed
+KMeansConfig.to_dict solver_restarts
+KMeansConfig.to_dict tolerance
+KMeansConfig.to_dict whiten
+MahalanobisLloydConfig.to_dict collapse_duplicates
+MahalanobisLloydConfig.to_dict gain_tolerance
+MahalanobisLloydConfig.to_dict guard
+MahalanobisLloydConfig.to_dict initializer_restarts
+MahalanobisLloydConfig.to_dict max_iter
+MahalanobisLloydConfig.to_dict method
+MahalanobisLloydConfig.to_dict rank_rtol
+MahalanobisLloydConfig.to_dict seed
+NormalizedTrace.to_dict name
+OptimizationTrace.to_dict bin_weights
+OptimizationTrace.to_dict centers
+OptimizationTrace.to_dict gradient_norms
+OptimizationTrace.to_dict objective
+OptimizationTrace.to_dict objective_label
+OptimizationTrace.to_dict soft_retention
+OptimizationTrace.to_dict steps
+OptimizationTrace.to_dict temperatures
+OptimizationTrace.to_dict train_hard_retention
+OptimizationTrace.to_dict validation_hard_retention
+PartitionCertificate.to_dict gap
+PartitionCertificate.to_dict incumbent_was_optimal
+PartitionCertificate.to_dict labels
+PartitionCertificate.to_dict nodes_explored
+PartitionCertificate.to_dict objective
+PartitionCertificate.to_dict status
+PartitionCertificate.to_dict upper_bound
+PartitionResult.to_dict accepted_lloyd_steps
+PartitionResult.to_dict accepted_moves
+PartitionResult.to_dict best_remaining_gain
+PartitionResult.to_dict cell_score_means
+PartitionResult.to_dict cell_score_sums
+PartitionResult.to_dict cell_weights
+PartitionResult.to_dict config
+PartitionResult.to_dict criterion
+PartitionResult.to_dict exchange_stable
+PartitionResult.to_dict execution
+PartitionResult.to_dict geometry
+PartitionResult.to_dict information_full
+PartitionResult.to_dict information_kind
+PartitionResult.to_dict information_partitioned
+PartitionResult.to_dict labels
+PartitionResult.to_dict lloyd_iterations
+PartitionResult.to_dict metric
+PartitionResult.to_dict objective
+PartitionResult.to_dict objective_history
+PartitionResult.to_dict profiled_geometry
+PartitionResult.to_dict profiled_report
+PartitionResult.to_dict provenance
+PartitionResult.to_dict scans
+PartitionResult.to_dict schema
+PartitionResult.to_dict train_report
+PartitionResult.to_dict transform
+PartitionResult.to_dict transformed_centers
+ProfiledDOptimality.to_dict interest
+ProfiledDOptimality.to_dict name
+ProfiledGeometryReport.to_dict bound_certified
+ProfiledGeometryReport.to_dict evaluated_moves
+ProfiledGeometryReport.to_dict maximum_bound_residual
+ProfiledGeometryReport.to_dict maximum_positive_violation
+ProfiledGeometryReport.to_dict maximum_theoretical_bound
+ProfiledGeometryReport.to_dict metric
+ProfiledGeometryReport.to_dict violating_moves
+ProfiledInformationReport.to_dict geometric_mean_retention
+ProfiledInformationReport.to_dict interest
+ProfiledInformationReport.to_dict interest_names
+ProfiledInformationReport.to_dict interest_rank
+ProfiledInformationReport.to_dict logdet_retention
+ProfiledInformationReport.to_dict nuisance
+ProfiledInformationReport.to_dict nuisance_binned
+ProfiledInformationReport.to_dict nuisance_names
+ProfiledInformationReport.to_dict nuisance_rank
+ProfiledInformationReport.to_dict nuisance_unbinned
+ProfiledInformationReport.to_dict objective
+ProfiledInformationReport.to_dict schema
+ProfiledInformationReport.to_dict schur_binned
+ProfiledInformationReport.to_dict schur_unbinned
+Quantizer.to_dict centers
+Quantizer.to_dict criterion
+Quantizer.to_dict execution
+Quantizer.to_dict format_version
+Quantizer.to_dict input_dim
+Quantizer.to_dict metric
+Quantizer.to_dict n_bins
+Quantizer.to_dict provenance
+Quantizer.to_dict rank
+Quantizer.to_dict schema
+Quantizer.to_dict transform
+QuantizerResult.to_dict centers
+QuantizerResult.to_dict config
+QuantizerResult.to_dict criterion
+QuantizerResult.to_dict execution
+QuantizerResult.to_dict hardening_gap
+QuantizerResult.to_dict information_kind
+QuantizerResult.to_dict labels
+QuantizerResult.to_dict metric
+QuantizerResult.to_dict provenance
+QuantizerResult.to_dict schema
+QuantizerResult.to_dict source_kind
+QuantizerResult.to_dict trace
+QuantizerResult.to_dict train_profiled_report
+QuantizerResult.to_dict train_report
+QuantizerResult.to_dict transform
+QuantizerResult.to_dict validation_profiled_report
+QuantizerResult.to_dict validation_report
+RatioClosureReport.to_dict max_residual
+RatioClosureReport.to_dict normalizers
+RatioProvenance.to_dict calibration
+RatioProvenance.to_dict coefficients
+RatioProvenance.to_dict deltas
+RatioProvenance.to_dict estimator
+RatioProvenance.to_dict gauges
+RatioProvenance.to_dict parameterization
+RatioProvenance.to_dict reference_component
+RatioProvenance.to_dict reference_fractions
+RatioProvenance.to_dict training_priors
+RetentionUncertainty.to_dict confidence_interval
+RetentionUncertainty.to_dict confidence_level
+RetentionUncertainty.to_dict estimate
+RetentionUncertainty.to_dict n_observations
+RetentionUncertainty.to_dict standard_error
+RetentionUncertainty.to_dict status
+ScalarDPConfig.to_dict max_rows
+ScalarDPConfig.to_dict method
+ScalarDPConfig.to_dict rank_rtol
+ScalarDPConfig.to_dict whiten
+ScoreProvenance.to_dict description
+ScoreProvenance.to_dict exact_fisher
+ScoreProvenance.to_dict kind
+ScoreProvenance.to_dict metadata
+ScoreProvenance.to_dict ratio
+ScoreProvenance.to_dict reference_point
+ScoreSchema.to_dict parameters
+SoftVoronoiConfig.to_dict gradient_clip
+SoftVoronoiConfig.to_dict initializer_restarts
+SoftVoronoiConfig.to_dict kmeans_max_iter
+SoftVoronoiConfig.to_dict kmeans_tolerance
+SoftVoronoiConfig.to_dict learning_rate
+SoftVoronoiConfig.to_dict max_iter
+SoftVoronoiConfig.to_dict method
+SoftVoronoiConfig.to_dict rank_rtol
+SoftVoronoiConfig.to_dict record_every
+SoftVoronoiConfig.to_dict seed
+SoftVoronoiConfig.to_dict temperature_end_ratio
+SoftVoronoiConfig.to_dict whiten
+StabilityReport.to_dict best_gain
+StabilityReport.to_dict best_move
+StabilityReport.to_dict criterion
+StabilityReport.to_dict gain_tolerance
+StabilityReport.to_dict n_bins
+StabilityReport.to_dict objective
+StabilityReport.to_dict stable

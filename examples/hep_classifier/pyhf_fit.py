@@ -2,8 +2,7 @@
 
 The study (`experiment.py`) records each rule's signal and background yield
 templates at the seven energy-scale points. This script builds the model a
-physicist would write from them, for the profiled-D_s rule and the
-equal-width-logit baseline:
+physicist would write from them, for five matched six-bin rules:
 
 * signal with a free normalisation ``mu``, the parameter of interest;
 * background with a free normalisation ``nu``;
@@ -32,6 +31,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Callable
+from itertools import combinations
 from pathlib import Path
 
 import numpy as np
@@ -41,8 +41,9 @@ OUTPUTS = Path(__file__).resolve().parents[1] / "outputs"
 STUDY_PATH = OUTPUTS / "hep-classifier.json"
 OUTPUT_PATH = OUTPUTS / "hep-pyhf.json"
 
-#: The two rules the walkthrough's headline compares.
-RULES = ("ds_rule", "classifier_logit_equal_width")
+#: Matched rules. The two soft fits share the same optimizer settings.
+RULES = ("ds_rule", "soft_d_rule", "d_rule", "whitened_kmeans", "classifier_logit_equal_width")
+SETTINGS = ("pyhf_sigma_mu_tes_fixed", "pyhf_sigma_mu")
 #: Energy-scale points used as the histosys ±1σ templates.
 TES_DOWN, TES_NOMINAL, TES_UP = 0.95, 1.00, 1.05
 #: Finite-difference step of the Hessian, in each parameter's own units. Large
@@ -116,13 +117,16 @@ def sigma_mu(model: pyhf.pdf.Model, *, tes_floating: bool) -> float:
         return float(np.squeeze(pyhf.infer.mle.twice_nll(pars, asimov, model)))
 
     free = [index for index, is_fixed in enumerate(fixed) if not is_fixed]
-    covariance = 2.0 * np.linalg.inv(_hessian(twice_nll, best, free))
+    curvature = _hessian(twice_nll, best, free)
+    # A saddle or a flat direction cannot give a regular local uncertainty.
+    np.linalg.cholesky(curvature)
+    covariance = 2.0 * np.linalg.inv(curvature)
     mu = free.index(model.config.poi_index)
     return float(np.sqrt(covariance[mu, mu]))
 
 
-def _fit_rules(downstream: dict[str, object]) -> dict[str, object]:
-    rules: dict[str, object] = {}
+def _fit_rules(downstream: dict[str, object]) -> dict[str, dict[str, object]]:
+    rules: dict[str, dict[str, object]] = {}
     for key in RULES:
         row = downstream["rules"][key]
         model = build_model(
@@ -130,11 +134,28 @@ def _fit_rules(downstream: dict[str, object]) -> dict[str, object]:
             np.asarray(row["background_templates"]),
             downstream["tes_points"],
         )
+        values: dict[str, float | None] = {}
+        failures: dict[str, str] = {}
+        for field in SETTINGS:
+            try:
+                value = sigma_mu(model, tes_floating=field == "pyhf_sigma_mu")
+                if not np.isfinite(value) or value <= 0:
+                    raise FloatingPointError("invalid uncertainty")
+                values[field] = value
+            except (
+                pyhf.exceptions.FailedMinimization,
+                np.linalg.LinAlgError,
+                FloatingPointError,
+            ) as exc:
+                values[field] = None
+                failures[field] = str(exc)
         rules[key] = {
+            **values,
+            "failures": failures,
+            "n_bins": row["n_bins"],
+            "occupied_bins": row["occupied_bins"],
             "label": row["label"],
             "study_sigma_mu_mc_inflated": row["sigma_mu_mc_inflated"],
-            "pyhf_sigma_mu_tes_fixed": sigma_mu(model, tes_floating=False),
-            "pyhf_sigma_mu": sigma_mu(model, tes_floating=True),
             "study_sigma_mu_tes_fixed": row["sigma_mu_tes_fixed"],
             "study_sigma_mu": row["sigma_mu"],
             "study_sigma_mu_central_difference": row["sigma_mu_central_difference"],
@@ -142,22 +163,36 @@ def _fit_rules(downstream: dict[str, object]) -> dict[str, object]:
     return rules
 
 
+def _paired_differences(rows: dict[str, dict[str, object]]) -> list[dict[str, object]]:
+    """Compare uncertainties within a direction, keeping failed pairs visible."""
+    pairs = []
+    for left, right in combinations(RULES, 2):
+        pair: dict[str, object] = {"left": left, "right": right}
+        for field in SETTINGS:
+            a, b = rows[left][field], rows[right][field]
+            pair[field] = None if a is None or b is None else a - b
+        pairs.append(pair)
+    return pairs
+
+
 def run_demo(study_path: Path = STUDY_PATH) -> dict[str, object]:
     """Fit every rule in `RULES` and return the pyhf and study uncertainties side by side."""
     pyhf.set_backend("numpy", "scipy")
     study = json.loads(study_path.read_text(encoding="utf-8"))
     downstream = study["downstream"]["all_events"]
+    held_out = {
+        name: _fit_rules(split)
+        for name, split in zip(("a_to_b", "b_to_a"), study["downstream"]["held_out"], strict=True)
+    }
     return {
         "pyhf_version": pyhf.__version__,
         "backend": "numpy",
         "optimizer": "scipy",
         "tes_histosys_points": [TES_DOWN, TES_UP],
         "rules": _fit_rules(downstream),
-        "held_out": {
-            name: _fit_rules(split)
-            for name, split in zip(
-                ("a_to_b", "b_to_a"), study["downstream"]["held_out"], strict=True
-            )
+        "held_out": held_out,
+        "held_out_left_minus_right": {
+            name: _paired_differences(rows) for name, rows in held_out.items()
         },
     }
 
@@ -165,15 +200,18 @@ def run_demo(study_path: Path = STUDY_PATH) -> dict[str, object]:
 def main() -> None:
     """Run the fits, print the table and write the JSON."""
     result = run_demo()
+    OUTPUT_PATH.write_text(json.dumps(result, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     print(f"{'rule':34} {'tes fixed':>20} {'tes floating':>20}")
     print(f"{'':34} {'pyhf':>9} {'study':>10} {'pyhf':>9} {'study':>10}")
     for row in result["rules"].values():  # type: ignore[union-attr]
+        if row["failures"]:
+            print(row["label"], row["failures"])
+            continue
         print(
             f"{row['label']:34} {row['pyhf_sigma_mu_tes_fixed']:9.3f} "
             f"{row['study_sigma_mu_tes_fixed']:10.3f} "
             f"{row['pyhf_sigma_mu']:9.3f} {row['study_sigma_mu']:10.3f}"
         )
-    OUTPUT_PATH.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

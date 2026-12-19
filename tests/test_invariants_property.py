@@ -47,6 +47,10 @@ def problem(draw: st.DrawFn) -> tuple[np.ndarray, np.ndarray, np.ndarray, int]:
     scores = draw(hnp.arrays(np.float64, (n, d), elements=st.floats(-3, 3, allow_nan=False)))
     weights = draw(hnp.arrays(np.float64, (n,), elements=st.floats(0.1, 2.0)))
     labels = draw(hnp.arrays(np.int64, (n,), elements=st.integers(0, k - 1)))
+    # Full rank of the raw scores alone does not ensure representable information.
+    # Squaring tiny entries can underflow, even in a one-dimensional sample.
+    fisher = scores.T @ (weights[:, None] * scores)
+    assume(np.max(np.diag(fisher)) >= np.finfo(np.float64).tiny)
     assume(np.linalg.matrix_rank(scores) == d)
     assume(len(set(labels.tolist())) == k)
     # Reject a binned-information rank decision sitting on the float64 rounding
@@ -139,6 +143,17 @@ def test_bin_relabeling_preserves_retention(
     np.testing.assert_allclose(
         relabeled.bin_weights[permutation], base.bin_weights, **_RETENTION_TOLERANCE
     )
+
+
+@pytest.mark.parametrize("backend", BACKENDS)
+def test_unrepresentable_fisher_is_rejected_for_either_row_order(backend: str) -> None:
+    _require_x64(backend)
+    scores = np.arange(1, 9, dtype=float)[:, None] * 1e-200
+    labels = np.arange(8) % 2
+    assert np.linalg.matrix_rank(scores) == 1
+    for order in (slice(None), slice(None, None, -1)):
+        with pytest.raises(sq.ContractError, match="no positive informative direction"):
+            sq.information_report(scores[order], labels[order], execution=_execution(backend))
 
 
 @pytest.mark.parametrize("backend", BACKENDS)

@@ -27,6 +27,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.figure import Figure
+from sklearn.cluster import KMeans
 from sklearn.linear_model import LogisticRegression
 
 import scorequant as sq
@@ -62,6 +63,7 @@ TRAIN_SEED = 2026
 TEST_SEED = 999
 CLOSURE_SEED = 4242
 SOLVER_SEED = 7
+KMEANS_RESTARTS = 10
 CLASSIFIER_SEED_BASE = 101
 
 
@@ -221,129 +223,81 @@ def classifier_provider(
     )
 
 
-def _equal_frequency_labels(score: np.ndarray, n_bins: int) -> np.ndarray:
-    """Return equal-frequency (quantile) cell labels for a one-dimensional score.
-
-    The standard default binning a reader reaches for first: `n_bins`
-    quantile cells of `score`, with no notion of Fisher information at all.
-
-    Parameters
-    ----------
-    score
-        Score column, any shape that flattens to `[N]` (e.g. `[N, 1]`).
-    n_bins
-        Requested number of cells; repeated quantile values can yield fewer
-        distinct labels.
-
-    Returns
-    -------
-    numpy.ndarray
-        Integer cell index per row.
-    """
-    values = np.asarray(score).reshape(-1)
-    edges = np.quantile(values, np.linspace(0.0, 1.0, n_bins + 1)[1:-1])
-    return np.digitize(values, edges)
-
-
-def _equal_width_labels(score: np.ndarray, n_bins: int) -> np.ndarray:
-    """Return equal-width cell labels for a one-dimensional score over its observed range.
-
-    Parameters
-    ----------
-    score
-        Score column, any shape that flattens to `[N]` (e.g. `[N, 1]`).
-    n_bins
-        Requested number of cells, spanning `[score.min(), score.max()]`.
-
-    Returns
-    -------
-    numpy.ndarray
-        Integer cell index per row.
-    """
-    values = np.asarray(score).reshape(-1)
-    lo, hi = float(values.min()), float(values.max())
-    edges = np.linspace(lo, hi, n_bins + 1)[1:-1]
-    return np.digitize(values, edges)
+_BASELINES = ("equal_frequency", "equal_width", "kmeans")
 
 
 @dataclass(frozen=True, slots=True)
 class NaiveBinningRow:
-    """What a reader's default one-dimensional binning of a score retains.
-
-    Every field is scored the same way `LadderStep.true_retention` is --
-    against the *exact* score at the labels the naive rule assigns -- so
-    `true_retention` here is directly comparable to `equal_frequency_retention`
-    and `equal_width_retention`, and to the corresponding `LadderStep`.
-
-    Attributes
-    ----------
-    n_per_class
-        Labeled training events per component for this rung, or `None` for
-        the exact-provider ceiling row (which has no classifier).
-    equal_frequency_retention
-        D-efficiency of equal-frequency (quantile) cells of the score.
-    equal_width_retention
-        D-efficiency of equal-width cells of the score over its observed
-        range.
-    true_retention
-        The fitted D-optimal partition's own true retention, carried
-        alongside for direct comparison.
-    """
+    """Held-out exact-score retention of four rules fitted on the same reference rows."""
 
     n_per_class: int | None
     equal_frequency_retention: float
     equal_width_retention: float
+    kmeans_retention: float
     true_retention: float
+    empty_bins: dict[str, int]
+
+    def comparison(self) -> dict[str, object]:
+        """Include signed differences before aggregating over paired draws."""
+        return {
+            **asdict(self),
+            **{
+                f"scorequant_minus_{name}": self.true_retention - getattr(self, f"{name}_retention")
+                for name in _BASELINES
+            },
+        }
+
+
+def _baseline_labels(
+    fit_scores: np.ndarray, test_scores: np.ndarray, n_bins: int
+) -> dict[str, np.ndarray]:
+    """Freeze scalar thresholds and centers on the fitting rows before assignment."""
+    fit = fit_scores.reshape(-1)
+    levels = np.linspace(0.0, 1.0, n_bins + 1)[1:-1]
+    quantiles = np.quantile(fit, levels)
+    widths = np.linspace(fit.min(), fit.max(), n_bins + 1)[1:-1]
+    model = KMeans(n_clusters=n_bins, n_init=KMEANS_RESTARTS, random_state=SOLVER_SEED)
+    model.fit(fit[:, None])
+    # Internal thresholds keep out-of-range events in the outer bins.
+    test = test_scores.reshape(-1)
+    return {
+        "equal_frequency": np.digitize(test, quantiles),
+        "equal_width": np.digitize(test, widths),
+        "kmeans": model.predict(test[:, None]),
+    }
 
 
 def naive_binning_row(
     *,
-    scores: np.ndarray,
+    fit_scores: np.ndarray,
+    test_scores: np.ndarray,
     oracle_test_scores: np.ndarray,
     n_bins: int,
     true_retention: float,
     n_per_class: int | None,
+    rule_labels: np.ndarray | None = None,
 ) -> NaiveBinningRow:
-    """Score the two naive one-dimensional binnings of `scores` against the exact score.
+    """Grade frozen baseline assignments against the exact held-out score."""
+    labels = _baseline_labels(fit_scores, test_scores, n_bins)
 
-    Parameters
-    ----------
-    scores
-        The one-dimensional estimated (or exact) score to bin naively --
-        the same vectors the fitted partition in this rung was built from.
-    oracle_test_scores
-        The exact mixture-fraction score at the same held-out observations,
-        the denominator every retention number here is stated against.
-    n_bins
-        The shared bin budget.
-    true_retention
-        The fitted partition's own true retention, carried through unchanged.
-    n_per_class
-        Labeled training size of this rung, or `None` for the exact-provider
-        ceiling row.
+    if rule_labels is not None:
+        labels["scorequant"] = rule_labels
 
-    Returns
-    -------
-    NaiveBinningRow
-        The naive rules' retention, alongside the fitted rule's for contrast.
-    """
-    equal_frequency_labels = _equal_frequency_labels(scores, n_bins)
-    equal_width_labels = _equal_width_labels(scores, n_bins)
-    equal_frequency_retention = float(
-        sq.information_report(
-            oracle_test_scores, equal_frequency_labels, n_bins=n_bins
-        ).geometric_mean_retention
-    )
-    equal_width_retention = float(
-        sq.information_report(
-            oracle_test_scores, equal_width_labels, n_bins=n_bins
-        ).geometric_mean_retention
-    )
+    def retention(name: str) -> float:
+        report = sq.information_report(oracle_test_scores, labels[name], n_bins=n_bins)
+        return float(report.geometric_mean_retention)
+
     return NaiveBinningRow(
         n_per_class=n_per_class,
-        equal_frequency_retention=equal_frequency_retention,
-        equal_width_retention=equal_width_retention,
+        equal_frequency_retention=retention("equal_frequency"),
+        equal_width_retention=retention("equal_width"),
+        kmeans_retention=retention("kmeans"),
         true_retention=true_retention,
+        empty_bins={
+            name: missing
+            for name, ids in labels.items()
+            if (missing := n_bins - len(np.unique(ids))) > 0
+        },
     )
 
 
@@ -382,14 +336,11 @@ class LadderStep:
 
 @dataclass(frozen=True, slots=True)
 class _RungContext:
-    """One ladder rung's fitted step plus what naive binning needs to reuse it.
-
-    Kept private: `scores` and `oracle_test_scores` let `run_study` build the
-    rung's `NaiveBinningRow` without re-fitting the classifier or refitting
-    the quantizer -- both already done once, here.
-    """
+    """Classifier fit and its comparisons on the same observations."""
 
     step: LadderStep
+    baselines: NaiveBinningRow
+    # The independent score-stability check needs both score tables at fixed labels.
     scores: np.ndarray
     oracle_test_scores: np.ndarray
     labels: np.ndarray
@@ -448,7 +399,18 @@ def _run_rungs(
             provider.ratio(closure_observations), np.ones(closure_observations.shape[0])
         )
         step = LadderStep(n_per_class, surrogate, true_retention, closure.max_residual)
-        contexts.append(_RungContext(step, provider_test_scores, oracle_test_scores, labels))
+        baselines = naive_binning_row(
+            fit_scores=np.asarray(provider.score(train_observations)),
+            test_scores=provider_test_scores,
+            oracle_test_scores=oracle_test_scores,
+            n_bins=n_bins,
+            true_retention=true_retention,
+            rule_labels=labels,
+            n_per_class=n_per_class,
+        )
+        contexts.append(
+            _RungContext(step, baselines, provider_test_scores, oracle_test_scores, labels)
+        )
     return contexts
 
 
@@ -538,7 +500,7 @@ class ExactCeiling:
         `provenance_kind="exact"`, `exact_fisher=True`,
         `information_kind="exact_fisher"`.
     naive_binning
-        `NaiveBinningRow` of the two naive one-dimensional binnings of the
+        `NaiveBinningRow` of the three baseline binnings of the
         exact score itself (`n_per_class=None`), for the same comparison the
         ladder rungs get.
     """
@@ -598,10 +560,12 @@ def run_exact_ceiling(
     )
     closure = sq.ratios.ratio_closure_report(exact_ratios, np.ones(closure_observations.shape[0]))
     naive = naive_binning_row(
-        scores=oracle_test_scores,
+        fit_scores=np.asarray(oracle.score(train_observations)),
+        test_scores=oracle_test_scores,
         oracle_test_scores=oracle_test_scores,
         n_bins=n_bins,
         true_retention=retention,
+        rule_labels=result.predict_scores(oracle_test_scores),
         n_per_class=None,
     )
     return ExactCeiling(
@@ -799,16 +763,7 @@ def run_study(
         n_closure=n_closure,
     )
     steps = [context.step for context in rung_contexts]
-    naive_rows = [
-        naive_binning_row(
-            scores=context.scores,
-            oracle_test_scores=context.oracle_test_scores,
-            n_bins=n_bins,
-            true_retention=context.step.true_retention,
-            n_per_class=context.step.n_per_class,
-        )
-        for context in rung_contexts
-    ]
+    naive_rows = [context.baselines for context in rung_contexts]
 
     train_observations = draw_reference_mixture(TRAIN_SEED, n_train)
     test_observations = draw_reference_mixture(TEST_SEED, n_test)
@@ -831,11 +786,12 @@ def run_study(
     largest_index = int(np.argmax(gaps))
 
     # The largest gap the fitted D-optimal partition opens up over the
-    # better of the two naive rules, at any rung. In one dimension this can
+    # best of the three baselines, at any rung. In one dimension this can
     # be small or even negative (a naive rule matching or beating the fit) --
     # reported as measured, not assumed.
     naive_gaps = [
-        row.true_retention - max(row.equal_frequency_retention, row.equal_width_retention)
+        row.true_retention
+        - max(row.equal_frequency_retention, row.equal_width_retention, row.kmeans_retention)
         for row in naive_rows
     ]
     largest_naive_gap_index = int(np.argmax(naive_gaps))
@@ -876,15 +832,14 @@ def run_study(
         "closure_measure_mismatch": asdict(mismatch),
         "naive_binning": {
             "description": (
-                "What a reader's default one-dimensional binning of the same "
-                "estimated (or, for the ceiling row, exact) score retains, "
-                "scored the same way true_retention is: equal-frequency "
-                "(quantile) and equal-width cells, no Fisher information "
-                "involved. Measured, not assumed -- in one dimension the "
-                "quantile rule can be close to, or beat, the fitted partition."
+                "All four rules fit the same reference rows and assign independent test "
+                "rows using frozen rules. Retention uses the exact test score. Differences "
+                "subtract each baseline from ScoreQuant within a draw. Only nonzero counts "
+                "of empty evaluation bins are listed."
             ),
-            "rows": [asdict(row) for row in naive_rows],
-            "exact_ceiling": asdict(ceiling.naive_binning),
+            "kmeans_restarts": KMEANS_RESTARTS,
+            "rows": [row.comparison() for row in naive_rows],
+            "exact_ceiling": ceiling.naive_binning.comparison(),
             "largest_gap": naive_gaps[largest_naive_gap_index],
             "largest_gap_n_per_class": naive_rows[largest_naive_gap_index].n_per_class,
         },
@@ -934,7 +889,7 @@ def paired_study() -> dict[str, object]:
     repeats = example_scale(30, 2)
     draws = [
         [
-            asdict(row.step)
+            {**asdict(row.step), **row.baselines.comparison()}
             for row in _run_rungs(
                 n_per_class_values=N_PER_CLASS_VALUES,
                 n_train=N_TRAIN,
@@ -958,7 +913,13 @@ def paired_study() -> dict[str, object]:
             key: np.quantile(
                 [[step[key] for step in draw] for draw in draws], [0.1, 0.5, 0.9], axis=0
             ).tolist()
-            for key in ("true_retention", "surrogate_retention", "closure_residual")
+            for key in (
+                "true_retention",
+                "surrogate_retention",
+                "closure_residual",
+                *(f"{name}_retention" for name in _BASELINES),
+                *(f"scorequant_minus_{name}" for name in _BASELINES),
+            )
         },
         "flat_ratio": {
             "closure_residual": sq.ratios.ratio_closure_report(flat, np.ones(len(x))).max_residual,

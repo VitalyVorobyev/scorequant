@@ -7,6 +7,7 @@ description: Each walkthrough's ScoreQuant result beside equal-width, quantile a
 import {BinningComparison} from "@site/src/components/BinningComparison";
 import {factValue, factsFor} from "@site/src/lib/facts";
 
+export const cells = factsFor("flowcyt");
 export const hep = factsFor("hep");
 export const f = factsFor("benchmark");
 export const row = (label, key, kind) => ({
@@ -58,7 +59,7 @@ How much can you learn about a mixture from {f("ratiosBins")} counts when the sc
   ]}
 />
 
-K-means and equal-width cuts finish slightly ahead. The simple baselines use the estimated scores of the evaluation events to choose their bins. The fitted rule has to predict labels for those events. This comparison therefore gives the baselines extra information.
+All methods learn their cuts or centres on the same reference events. We freeze the rules before assigning new events. Equal-width cuts finish slightly ahead on this draw. Across paired repetitions at this training size, the median difference between the D-optimal rule and k-means is zero.
 
 The [density-ratio walkthrough](/walkthroughs/ratios/) varies the classifier training size to isolate the effect of score quality.
 
@@ -72,18 +73,21 @@ Could a change in the energy scale look like more signal? The chart shows the fr
   rows={[
     row("Classifier logit, equal width", "hepEqualWidth"),
     row("Classifier quantile bins", "hepQuantile"),
-    row("K-means on the scores", "hepKmeans"),
-    row("Profiled rule", "hepScoreQuant", "scorequant"),
+    row("Raw score k-means", "hepKmeans"),
+    row("Whitened k-means", "hepWhitened"),
+    row("Ordinary D, exchange", "hepExchange"),
+    row("Ordinary D, soft fit", "hepSoft"),
+    row("Profiled D, soft fit", "hepScoreQuant", "scorequant"),
   ]}
 />
 
 The bars average two evaluations. Each half has its own ceiling. On half B the profiled rule keeps {hep("dsRetentionAB")} against a bound of {hep("evaluationCeilingAB")}. On half A it keeps {hep("dsRetentionBA")} against {hep("evaluationCeilingBA")}.
 
-Cuts on the classifier group events by how signal-like they look. The profiled rule also uses how each event responds to the nuisance parameters. The [Higgs walkthrough](/walkthroughs/hep/) translates those differences into uncertainty on the signal strength.
+Whitening the three scores brings k-means close to ordinary D with exchange. The profiled rule has the highest average retention here, but the two soft fits trade places across halves in the likelihood comparison. The [Higgs walkthrough](/walkthroughs/hep/) translates those differences into uncertainty on the signal strength.
 
 ## Cell populations
 
-Can {f("flowcytBins")} counts recover several cell fractions in a new patient? The bars show the geometric mean of the retained fractions of information across parameter directions. The grid uses quantiles of the leading pair of marker components. The score cut uses a single direction. K-means groups cells by their markers.
+Can {f("flowcytBins")} counts recover several cell fractions in a new patient? The bars show the geometric mean of the retained fractions of information across parameter directions. The grid uses quantiles of the leading pair of marker components. The score cut uses a single direction. K-means groups cells either by their marker readings or by their estimated scores.
 
 <BinningComparison
   axisLabel="Information about the fractions, held-out patients"
@@ -92,14 +96,23 @@ Can {f("flowcytBins")} counts recover several cell fractions in a new patient? T
     row("Marker grid", "flowcytGrid"),
     row("Quantile cut of the score", "flowcytQuantile"),
     row("K-means on the markers", "flowcytKmeans"),
+    row("Score k-means", "flowcytScores"),
     row("D-optimal rule", "flowcytScoreQuant", "scorequant"),
   ]}
 />
 
-A cell category can contain several populations and still be useful for estimating their fractions. The [patient study](/walkthroughs/flowcyt/) also checks errors in the estimated fractions. Here smaller is better. The fitted rule gives a macro-averaged root mean square error of {f("flowcytScoreQuantRmse")} compared with {f("flowcytQuantileRmse")} for the score cut.
+Which grouping estimates the fractions most accurately? The [patient study](/walkthroughs/flowcyt/) measures the root mean square error averaged across populations. Smaller errors are better.
+
+| Method | Patient error |
+| --- | ---: |
+| K-means on the markers | {cells("markerKmeansRmse")} |
+| K-means on the scores | {cells("scoreBaseline")} |
+| D-optimal rule | {cells("softVoronoiRmse")} |
+
+Most of the error reduction comes from switching to scores. Score clustering retains slightly more information than the fitted rule, yet the fitted rule gives a smaller patient error. The information calculation measures local sensitivity under the estimated model. The error measures how well the fitted fractions match the held-out patients.
 
 ## Choosing a baseline
 
 Start with the cut you would use in the analysis. Keep the bin budget and evaluation events fixed. If a single score captures the measurement, compare simple thresholds. If several directions matter, check how much information each loses.
 
-The k-means comparisons here use raw coordinates and event weights. The [k-means essay](/ideas/kmeans/) explains how whitening changes the comparison. The walkthroughs supply the measurements, with additional baselines computed by [the comparison script](https://github.com/VitalyVorobyev/scorequant/blob/main/examples/benchmark_baselines.py).
+The first two charts use k-means on raw coordinates. The Higgs study compares raw and Fisher-whitened scores. The patient study uses Fisher whitening for score clustering. The [k-means essay](/ideas/kmeans/) explains how whitening changes the comparison. The walkthroughs supply the measurements, with additional baselines computed by [the comparison script](https://github.com/VitalyVorobyev/scorequant/blob/main/examples/benchmark_baselines.py).

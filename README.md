@@ -37,13 +37,15 @@ fit = sq.fit_quantizer(
     sample, n_bins=6, criterion=sq.DOptimality(), config=sq.DExchangeConfig(seed=7)
 )
 rule = fit.quantizer
-future_bins = rule.predict_scores(rng.normal(size=(1_000, 2)))
-print(float(fit.train_report.geometric_mean_retention))
+future_scores = rng.normal(size=(1_000, 2))
+future_bins = rule.predict_scores(future_scores)
+held_out = rule.evaluate_scores(future_scores)
+print(float(held_out.geometric_mean_retention))
 ```
 
-The printed value is empirical D-efficiency on the training sample, not a guarantee for new
-data. It is the geometric mean of retained-information eigenvalues, relative to the unbinned
-sample. Estimated scores instead yield **supplied-score surrogate** information; declaring
+The printed value estimates D-efficiency on the independent sample. It summarizes the
+information retained across parameter directions relative to the same unbinned events.
+Keep this sample out of tuning and rule selection. Estimated scores instead yield **supplied-score surrogate** information; declaring
 provenance does not validate the score estimator.
 
 ## Choose the task
@@ -80,6 +82,7 @@ for solver limits, tolerances and refusals.
 
 - [Get started](https://vitalyvorobyev.github.io/scorequant/get-started/): one complete runnable workflow.
 - [Four walkthroughs](https://vitalyvorobyev.github.io/scorequant/walkthroughs/): interferometry, density ratios, cytometry and HEP.
+- [Fluorescence lifetime example](examples/fluorescence.py) and [paired results](examples/outputs/fluorescence.csv) compare four photon counters with full timing data.
 - [User guide](https://vitalyvorobyev.github.io/scorequant/docs/guide/): how it works and which task, criterion and solver to choose.
 - [Contributing](CONTRIBUTING.md), [contributor guidance](AGENTS.md) and [MIT license](LICENSE).
 

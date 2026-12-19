@@ -276,8 +276,25 @@ test("the Higgs comparison separates template fits from score retention", async 
   await page.goto("./walkthroughs/hep/");
   await expect(page.getByAltText(/same simulated collisions/i)).toBeVisible();
   await expect(page.locator('[id="5-the-uncertainty-on-the-signal-strength"]')).toBeVisible();
-  const paired = page.getByRole("table").filter({hasText: "Templates from"});
-  await expect(paired.getByRole("row")).toHaveCount(3);
+  const paired = page.getByRole("table").filter({hasText: "A → B floating"});
+  await expect(paired.getByRole("columnheader")).toHaveText([
+    "Rule", "A → B fixed", "A → B floating", "B → A fixed", "B → A floating",
+  ]);
+  const hep = factsFor("hep");
+  const methods = [
+    ["Equal-width log-odds", "logit"],
+    ["Whitened k-means", "whitened"],
+    ["Ordinary D, exchange", "exchangeD"],
+    ["Ordinary D, soft fit", "softD"],
+    ["Profiled D, soft fit", "profiled"],
+  ] as const;
+  await expect(paired.getByRole("row")).toHaveCount(methods.length + 1);
+  for (const [label, key] of methods) {
+    const row = paired.getByRole("row").filter({hasText: label});
+    await expect(row.getByRole("cell")).toHaveText([
+      label, hep(`${key}ForwardFixed`), hep(`${key}Forward`), hep(`${key}ReverseFixed`), hep(`${key}Reverse`),
+    ]);
+  }
   const name = /Fraction of profiled information retained/;
   if (await page.evaluate(() => matchMedia("(max-width: 600px)").matches)) {
     const table = page.getByRole("table", {name});

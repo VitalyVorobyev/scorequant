@@ -11,7 +11,7 @@
     "n_bins": 4,
     "n_per_class": 300,
     "metric": "achieved retention against the exact score, held-out events",
-    "kmeans_retention": 0.972624331179771
+    "kmeans_retention": 0.966329969378419
   },
   "hep": {
     "n_bins": 6,

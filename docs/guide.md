@@ -1,9 +1,10 @@
 # User guide
 
-ScoreQuant turns a weighted table of score vectors into a few hard bins that keep as much Fisher
-information as possible. This page explains the pipeline once, then answers the four questions
-that decide a call: which task, which input, which criterion, which solver. Every snippet runs, and
-they share one namespace.
+Will you apply the bins to new events? Use `fit_quantizer` to learn a reusable rule.
+If you only need labels for one fixed table, use `optimize_partition`.
+
+The examples below share one Python session. For a first fit from detector positions,
+start with [Get started](https://vitalyvorobyev.github.io/scorequant/get-started/).
 
 ```python
 import numpy as np
@@ -18,7 +19,7 @@ weights = np.ones(scores.shape[0])
 ## How it works
 
 ```text
-score  ->  informative subspace  ->  criterion  ->  solver  ->  certificate
+scores  ->  informative subspace  ->  criterion  ->  solver  ->  labels or rule
 ```
 
 **Score.** The input is a weighted table of rows \((s_i, w_i)\), one coordinate per parameter,
@@ -29,7 +30,7 @@ s(x)=\nabla_\theta\log\frac{p(x\mid\theta)}{p(x\mid\theta_0)}\bigg|_{\theta=\the
 $$
 
 so absolute densities are never needed. For labels \(b(i)\), with cell masses \(W_b\) and score
-sums \(m_b\), the information kept by the bins and the information lost are
+sums \(m_b\) and means \(\mu_b=m_b/W_b\), the sums below run over positive-mass bins.
 
 $$
 I_B=\sum_b \frac{m_b m_b^\top}{W_b},
@@ -81,23 +82,13 @@ whitened score space: a well-understood baseline.
 - **Weighted k-means** is the trace baseline.
 - **The scalar dynamic program** returns the global optimum when the score space is rank one.
 
-**Certificate.** Nothing is certified implicitly; each check is an explicit call. Stability and
-geometry are certified at the tolerance the solver stopped at (`gain_tolerance`), never at zero.
-
 ## 1. Which task?
 
-> **Will you ever label an event that is not in this table?**
-
-**No — the rows are the final object.** Use `optimize_partition`; the answer is a label vector.
-Typical cases: a frozen Monte Carlo template set, a calibration sample, a study of how much a cell
-budget can retain.
-
-**Yes — future events must be labelled the same way.** Use `fit_quantizer`; the answer is a rule
-that `predict_scores` applies anywhere. Typical cases: a trigger, a gate applied to new runs, a
-categorization shipped with an analysis.
-
-`PartitionResult` has no predict method on purpose: many rules reproduce the same labels on a
-finite sample and disagree everywhere else. The one exception is a theorem, below.
+A calibration study can use the labels of a fixed weighted sample directly.
+A trigger must also classify future events. Many rules agree on the training labels
+and disagree on new scores, so `PartitionResult` has no prediction method.
+For ordinary D, [compilation](#the-one-crossing-compiling-a-partition) can turn a
+suitable partition into a reusable rule.
 
 ## 2. Which input?
 
@@ -128,7 +119,7 @@ determinant geometry buys anything on your data.
 
 | Configuration | Choose it when |
 | --- | --- |
-| `DExchangeConfig` | Default for both D criteria |
+| `DExchangeConfig` | Default for finite D and profiled D partitions. For reusable rules, ordinary D only |
 | `MahalanobisLloydConfig` | You want whole-sample relabelling in the criterion metric |
 | `SoftVoronoiConfig` | You want a reusable rule fitted directly, including for profiled D |
 | `KMeansConfig` | Pairs with `NormalizedTrace` |
@@ -170,10 +161,14 @@ diagnostics = {
 `max_iter` bounds the number of scans, `batch_moves=False` forces one relocation per scan, and
 `solver_restarts` with `init` tries several seeded starts and keeps the best exact objective.
 
-To check labels from anywhere else — another tool, a hand edit — run one exact scan over them:
+A partition reports exchange stability at the solver's `gain_tolerance`. The default
+depends on precision. To check any labeling for a strictly positive gain in the working
+arithmetic, pass `gain_tolerance=0.0` to the separate stability scan:
 
 ```python
-report = sq.certify.exchange_stability_report(scores, partition.labels, weights=weights)
+report = sq.certify.exchange_stability_report(
+    scores, partition.labels, weights=weights, gain_tolerance=0.0
+)
 stability = (bool(report.stable), float(report.best_gain), report.best_move)
 ```
 
@@ -221,7 +216,7 @@ uncertainty = sq.retention_uncertainty(holdout, quantizer.predict_scores(holdout
 error_bar = (uncertainty.status, uncertainty.estimate, uncertainty.confidence_interval)
 ```
 
-The k-means baseline for comparison:
+Evaluate the k-means baseline on the same independent rows as the soft fit:
 
 ```python
 baseline = sq.fit_quantizer(
@@ -230,13 +225,14 @@ baseline = sq.fit_quantizer(
     criterion=sq.NormalizedTrace(),
     config=sq.KMeansConfig(seed=21, solver_restarts=4),
 )
-baseline_efficiency = float(baseline.train_report.geometric_mean_retention)
+baseline_efficiency = float(baseline.evaluate_scores(holdout).geometric_mean_retention)
 ```
 
 ## Parameters of interest with nuisance
 
 For one parameter of interest, compute the certified ceiling first and start from its labels.
-The remaining gap is then a real measure of what the solver left on the table:
+The gap bounds the possible improvement on this table. It can be positive even at
+the optimum because the profiled problem may never attain the ceiling.
 
 ```python
 bound = sq.efficient_score_bound(scores, interest=(0,), weights=weights, n_bins=5)

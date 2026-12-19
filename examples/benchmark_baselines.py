@@ -3,7 +3,7 @@
 The benchmark page sets ScoreQuant against equal-width, quantile and k-means
 bins on each walkthrough problem, at that walkthrough's bin budget and in its
 own metric. Most of those baselines are already in the studies' evidence under
-``examples/outputs``. This script computes only the missing ones, on each
+``examples/outputs``. This script computes and verifies baselines on each
 study's own score table, and writes them to
 ``examples/outputs/benchmark-baselines.json``:
 
@@ -36,7 +36,6 @@ from pathlib import Path
 import numpy as np
 from sklearn.cluster import KMeans
 
-import scorequant as sq
 from examples import door3_classifier as ratios
 from examples import michelson_phase as michelson
 from examples.hep_classifier import cross_fitted_table, load_fixture
@@ -125,29 +124,25 @@ def ratio_baselines() -> dict[str, object]:
     model = ratios.train_classifier(ratios.CLASSIFIER_SEED_BASE + rung, n_per_class)
     provider = ratios.classifier_provider(model, description="benchmark baseline")
     test_observations = ratios.draw_reference_mixture(ratios.TEST_SEED, int(evidence["n_test"]))
-    estimated = np.asarray(provider.score(test_observations))
+    train_observations = ratios.draw_reference_mixture(ratios.TRAIN_SEED, int(evidence["n_train"]))
     exact = np.asarray(ratios.exact_provider().score(test_observations))
 
     naive = ratios.naive_binning_row(
-        scores=estimated,
+        fit_scores=np.asarray(provider.score(train_observations)),
+        test_scores=np.asarray(provider.score(test_observations)),
         oracle_test_scores=exact,
         n_bins=n_bins,
         true_retention=float(committed["true_retention"]),
         n_per_class=n_per_class,
     )
-    _check("ratios equal width", naive.equal_width_retention, committed["equal_width_retention"])
+    for name in ("equal_width_retention", "equal_frequency_retention", "kmeans_retention"):
+        _check(f"ratios {name}", getattr(naive, name), committed[name])
 
-    # Fitted on the held-out estimated scores themselves, as the study's
-    # quantile and equal-width cells are, and every event counts once.
-    labels = weighted_kmeans(
-        estimated, np.ones(len(estimated)), n_bins, seed=ratios.SOLVER_SEED
-    ).labels_
-    achieved = sq.information_report(exact, labels, n_bins=n_bins).geometric_mean_retention
     return {
         "n_bins": n_bins,
         "n_per_class": n_per_class,
         "metric": "achieved retention against the exact score, held-out events",
-        "kmeans_retention": float(achieved),
+        "kmeans_retention": naive.kmeans_retention,
     }
 
 

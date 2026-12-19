@@ -387,6 +387,16 @@ def threshold_cut_rule(reference: EventTable) -> BinRule:
     )
 
 
+def _soft_config(soft_steps: int) -> sq.SoftVoronoiConfig:
+    # Hold the optimizer fixed when comparing ordinary and profiled objectives.
+    return sq.SoftVoronoiConfig(
+        seed=SOLVER_SEED,
+        initializer_restarts=8,
+        max_iter=soft_steps,
+        record_every=max(soft_steps // 8, 1),
+    )
+
+
 def fit_ds_rule(
     reference: EventTable,
     *,
@@ -406,12 +416,7 @@ def fit_ds_rule(
         validation=None if validation is None else validation.sample(),
         n_bins=n_bins,
         criterion=sq.ProfiledDOptimality(("mu_htautau",)),
-        config=sq.SoftVoronoiConfig(
-            seed=SOLVER_SEED,
-            initializer_restarts=8,
-            max_iter=soft_steps,
-            record_every=max(soft_steps // 8, 1),
-        ),
+        config=_soft_config(soft_steps),
     )
     rule = BinRule(
         "ds_rule",
@@ -661,6 +666,29 @@ def build_rules(
         quantile_rule(reference, n_bins),
         threshold_cut_rule(reference),
     ]
+    # Fit whitening on the reference half only. Append to keep the original
+    # per-rule bootstrap seeds unchanged.
+    for key, label, criterion, config in (
+        ("soft_d_rule", "Soft ordinary D", sq.DOptimality(), _soft_config(soft_steps)),
+        (
+            "whitened_kmeans",
+            "Whitened k-means",
+            sq.NormalizedTrace(),
+            sq.KMeansConfig(whiten=True, seed=SOLVER_SEED, solver_restarts=8),
+        ),
+    ):
+        result = sq.fit_quantizer(
+            reference.sample(), n_bins=n_bins, criterion=criterion, config=config
+        )
+        rules.append(
+            BinRule(
+                key,
+                label,
+                "scorequant",
+                n_bins,
+                lambda table, fit=result: np.asarray(fit.predict_scores(table.scores)),
+            )
+        )
     return rules, ds_result
 
 

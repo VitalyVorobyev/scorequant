@@ -123,3 +123,75 @@ def test_anchor_selection_uses_planned_size_and_entire_support() -> None:
     candidates, binary, grid, empty = _select(x, z, mid, train, 128)
     assert empty and binary == grid == 0
     np.testing.assert_array_equal(candidates[-1, 2:], mid[2:])
+
+
+def test_mixture_transport_and_population_truth() -> None:
+    from examples.adaptive_anchors import _means
+    from examples.robust_anchors import _PILOT, _STRESS, _mixtures
+
+    x, p, z, mid, _, _ = _design("mixed")
+    short = np.max(np.abs(x), axis=1) == 0.5
+    rates = _PILOT + _STRESS
+    laws = _mixtures(x, p, rates)
+    np.testing.assert_allclose(laws[:, short].sum(axis=1), rates)
+    np.testing.assert_allclose(laws[0], p)
+    np.testing.assert_allclose(laws[len(_PILOT) - 1], _design("shifted")[1])
+    for q, law in zip(rates, laws, strict=True):
+        axes = np.array([0.98, 0.02])
+        centers = _means(x, z, law, mid)[z]
+        np.testing.assert_allclose(
+            centers.T @ (law[:, None] * centers), np.diag(axes * (1 - q / 2) ** 2), atol=1e-16
+        )
+        np.testing.assert_allclose(
+            x.T @ (law[:, None] * x),
+            np.diag(axes * (1 - 3 * q / 4) + axes[::-1] * 0.05**2),
+            atol=1e-16,
+        )
+
+
+def test_worst_pilot_and_relative_gain_are_separate_choices() -> None:
+    from examples.adaptive_anchors import _limits
+    from examples.robust_anchors import _PILOT, _choices
+
+    x, p, z, mid, _, _ = _design("mixed")
+    train = np.random.default_rng(16).multinomial(1024, p)
+    anchors, selected = _choices(x, z, mid, train, 16384)
+    np.testing.assert_array_equal(selected, [0, 1, 4, 2])
+    short = np.max(np.abs(x), axis=1) == 0.5
+    pilots = []
+    for q in _PILOT:
+        weights = train * np.where(short, q / train[short].sum(), (1 - q) / train[~short].sum())
+        pilots.append(_limits(x, z, anchors, weights, 16384))
+    values = np.array(pilots)
+    assert np.argmin(np.max(1 - values, axis=0)) == selected[2]
+    assert np.all(values[:, selected[3]] >= values[:, 0])
+    assert np.any(values[:, selected[2]] < values[:, 0])
+    # A missing stratum has no empirical conditional distribution.
+    train[short] = 0
+    np.testing.assert_array_equal(_choices(x, z, mid, train, 16384)[1][2:], [0, 0])
+    # The tiny planned sample leaves every candidate tied at zero.
+    np.testing.assert_array_equal(
+        _choices(x, z, mid, np.ones(len(x), dtype=int), 1)[1], [0, 0, 0, 0]
+    )
+
+
+def test_midpoint_is_uniquely_optimal_at_the_equal_mixture_limit() -> None:
+    from examples.adaptive_anchors import _limits
+    from examples.robust_anchors import _mixtures
+
+    x, p, z, mid, _, _ = _design("mixed")
+    # At short-radius probabilities 0.50 and 0.80 the conditional radii
+    # are 0.75 and 0.60 respectively. The same menu reverses its ranking.
+    menu = np.array([mid, 0.9 * mid, 0.8 * mid])
+    for j, law in enumerate(_mixtures(x, p, (0.5, 0.8))):
+        full = x.T @ (law[:, None] * x)
+        expected = []
+        for a in menu:
+            residual = x - a[z]
+            kept = full - residual.T @ (law[:, None] * residual)
+            expected.append(np.sqrt(np.linalg.det(kept) / np.linalg.det(full)))
+        assert np.argmax(expected) == 2 * j
+        assert min(abs(np.diff(expected))) > 0.005
+        np.testing.assert_allclose(_limits(x, z, menu, law, 10**14), expected, atol=5e-6)
+    bad = np.zeros_like(mid)
+    assert _limits(x, z, bad[None], p, 10**14)[0] == 0

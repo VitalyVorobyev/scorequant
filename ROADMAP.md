@@ -7,12 +7,12 @@ the studies and check a release candidate.
 
 ## Priorities
 
-1. Test anchor selection against a prespecified range of shifts. Midpoints
-   beat the training-based choices in both transfer directions studied so far.
-   Keep the confidence limits in the research examples.
-2. Seek external mathematical review of the one-split reduction, its rational
-   certificate and the uncertainty proofs. Fresh subagents reviewed these
-   arguments. Only the exact finite ordinary D theorem has a Lean proof.
+1. Compare score error budgets per simulated photon at physical channel
+   frequencies. Keep the midpoint as the baseline for uncertain deployment laws.
+2. Seek external review of the profiled reduction and singular cases. The
+   support count, quadratic transform and efficient projection have published
+   precedents. The manuscript distinguishes their roles in the certificate.
+   Only the exact finite ordinary D theorem has a Lean proof.
 3. Watch a scientist new to the package fit, save and evaluate a rule on their own
    problem. The [fluorescence study](examples/fluorescence.py) tested a fresh agent
    with a clean wheel and public documentation. Human adoption remains untested.
@@ -52,13 +52,11 @@ drawing conclusions about performance.
 
 ## Research program
 
-The next R5 question is whether training can improve on the midpoint without
-paying a large penalty when the deployment law changes. Compare a choice
-maximizing the worst pilot value across a fixed range of mixture weights with
-the midpoint and the existing grid. Fix the range independently of evaluation.
-Report width, coverage, full-range frequency and worst excess width across
-the range. Include a law outside the range. Follow with the R4 measurement
-study below.
+Next in R4, freeze a timing table drawn with physical channel probabilities.
+Compare the product and squared residual procedures on the same simulated
+stream. Count training and discarded photons separately. Report coverage,
+width, full-range frequency and cost for a common number of generated photons.
+Distinguish a conditional guarantee on that table from population inference.
 
 ### R1. What geometry survives nuisance profiling?
 
@@ -192,9 +190,23 @@ rows on the shifted law the grid reduced mean width from 0.3806 to 0.3489.
 Transferring from shifted to mixed increased it from 0.2402 to 0.2804.
 All support bounds apply to the entire evaluation support.
 
-**Open.** Protect against shifts without selecting on evaluation outcomes.
-The corner proof is specific to two dimensions. Model selection and approximation
-error remain separate questions.
+**Robust anchors.** The [mixture study](examples/robust_anchors.py) froze
+choices on five pilot mixtures and tested two additional laws. At 16384
+rows with shifted training, maximin reduced the largest mean width from
+0.38053 to 0.34882. Its worst excess over the midpoint was 0.03803.
+Maximizing worst gain relative to the midpoint reduced the excess to
+0.00312 but gave up most of the benefit at the hardest mixture.
+See the [paper guide](research/paper/README.md#can-one-anchor-choice-protect-several-mixtures)
+for paired results, including the small-sample failures.
+
+**Limitation.** With fixed finite training support and sample size, the
+midpoint is the unique limiting optimum at the equal mixture. A finite-menu
+selector cannot retain a positive asymptotic improvement elsewhere while
+matching that width under the same training distribution.
+
+**Open.** Characterize how pilot errors affect finite-sample excess width between
+tested mixtures. The five-point comparison gives no continuous guarantee.
+The corner proof remains specific to two dimensions.
 
 ## Release history and owner decisions
 

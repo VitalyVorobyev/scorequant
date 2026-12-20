@@ -116,6 +116,10 @@ Run `OMP_NUM_THREADS=2 uv run python -m examples.rare_retention` for the
 two-coordinate fixed-anchor limit. Run `OMP_NUM_THREADS=2 uv run python -m examples.adaptive_anchors`
 for binary and interpolated choices on independent training and evaluation counts.
 Use the full known support to set both norm bounds, including unseen atoms.
+Run `OMP_NUM_THREADS=2 uv run python -m examples.robust_anchors` without fast mode
+to compare worst pilot limits and worst gains over the midpoint. The last two
+rates are stress cases excluded from selection. The summary takes the largest
+paired mean excess width over the five pilot rates.
 Run `uv run python -m examples.proxy_retention`
 for the conditional score experiment on fixed rows. Compare the printed widths
 and coverage counts with the [paper guide](../research/paper/README.md).

@@ -11,7 +11,7 @@ from examples.frozen_rule import Labels, Matrix, _law, _loss_interval, _loss_rad
 
 
 def _bracket(
-    rows: Matrix, radius: float, t: float, upper: bool, counts: Labels | None = None
+    rows: Matrix, radius: float, t: float, upper: bool, counts: Labels | Matrix | None = None
 ) -> tuple[Matrix, Matrix]:
     """One side of the second-moment sandwich in the fixed-anchor proposition."""
     x, y = rows.T

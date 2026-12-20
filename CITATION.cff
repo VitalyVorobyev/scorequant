@@ -12,6 +12,7 @@ authors:
     email: vit.vorobiev@gmail.com
     # orcid: "https://orcid.org/0000-0000-0000-0000"  # to be added by the author
 version: 1.0.0
+date-released: 2026-12-20
 license: MIT
 repository-code: "https://github.com/VitalyVorobyev/scorequant"
 url: "https://vitalyvorobyev.github.io/scorequant/"

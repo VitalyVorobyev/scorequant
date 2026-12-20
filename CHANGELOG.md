@@ -4,7 +4,7 @@ All notable changes to ScoreQuant are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.0.0] — Unreleased
+## [1.0.0] — 2026-12-20
 
 ### Compatibility
 

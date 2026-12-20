@@ -256,6 +256,26 @@ cost of using imperfect anchors. The unseen-event
 example in the manuscript gives a lower bound on the probability of a vacuous
 result across two laws. It does not explain every failure of this particular method.
 
+### What changes when only the anchors change?
+
+On the shifted law, compare three choices on identical evaluation draws.
+Use the support midpoint, the cell mean from 1024 independent training
+rows (falling back to the midpoint for missing cells), or the true
+conditional mean. For each choice compute the worst residual over the
+entire known support. The same script uses seeds 7667 and 7668 for
+training and evaluation. Entries give mean width and full-range counts.
+Each procedure covered all 2,000 trials at each size.
+
+| Rows | Midpoint | Trained | Exact mean |
+| --- | ---: | ---: | ---: |
+| 4096 | 0.8549 / 934 | 0.9254 / 1391 | 0.8699 / 1012 |
+| 16384 | 0.3814 / 0 | 0.3578 / 0 | 0.3401 / 0 |
+
+The exact mean minimizes expected squared residual, but its maximum
+residual exceeds that of the midpoint. The comparison reverses with
+sample size. Choosing the shortest interval on the evaluation data
+would invalidate the individual coverage argument.
+
 ### Can noisy measurements replace exact scores?
 
 Run `uv run python -m examples.proxy_retention`. Each of four atoms occurs equally

@@ -89,8 +89,41 @@ def _study(case: str, n: int, repeats: int, rng: np.random.Generator) -> None:
     )
 
 
+def _anchor_control(n: int, repeats: int) -> None:
+    """Compare anchor choices at the same shifted law on paired rows."""
+    scores, p, labels, midpoints, radius, _ = _design("shifted")
+    train, evaluate = (np.random.default_rng(s) for s in (7667, 7668))
+    # Symmetry and the 4:1 radius mixture give a conditional mean radius of 0.6.
+    exact = 0.8 * midpoints
+    truth = sqrt(
+        np.linalg.det(exact[labels].T @ (p[:, None] * exact[labels]))
+        / np.linalg.det(scores.T @ (p[:, None] * scores))
+    )
+    limits = np.empty((repeats, 3))
+    for i in range(repeats):
+        ids = train.choice(len(p), 1024, p=p)
+        learned = midpoints.copy()
+        for cell in range(len(learned)):
+            rows = ids[labels[ids] == cell]
+            if len(rows):
+                learned[cell] = scores[rows].mean(axis=0)
+        ids = evaluate.choice(len(p), n, p=p)
+        for j, anchors in enumerate((midpoints, learned, exact)):
+            residual = scores - anchors[labels]
+            # Maximize over the known support, including every unobserved atom.
+            error = float(np.linalg.norm(residual, axis=1).max())
+            limits[i, j] = _lower(scores[ids], residual[ids], radius, error, 0.05)
+    for name, lower in zip(("midpoint", "trained", "exact"), limits.T, strict=True):
+        print(
+            f"{name:10} {n:5} width={1 - lower.mean():.4f} full={sum(lower == 0)} "
+            f"hits={sum(lower <= truth)}/{repeats}"
+        )
+
+
 if __name__ == "__main__":
     rng = np.random.default_rng(20261220)
     for case in ("balanced", "rare", "weak", "rank loss", "mixed", "shifted"):
         for n in example_scale((128, 4096), (128, 512)):
             _study(case, n, example_scale(2000, 5), rng)
+    for size in example_scale((4096, 16384), (128, 512)):
+        _anchor_control(size, example_scale(2000, 5))

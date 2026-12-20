@@ -68,3 +68,14 @@ def test_common_observations_cannot_resolve_rare_loss() -> None:
         assert np.linalg.det(b) / np.linalg.det(v) == pytest.approx(expected)
     sample = np.tile(common, (2048, 1))
     assert _lower(sample, 0.25 * sample, 1.0, 0.25, 0.05) == 0
+
+
+def test_paired_anchor_control(capsys: pytest.CaptureFixture[str]) -> None:
+    from examples.rare_retention import _anchor_control
+
+    _anchor_control(16384, 32)
+    rows = capsys.readouterr().out.splitlines()
+    assert [row.split()[0] for row in rows] == ["midpoint", "trained", "exact"]
+    assert all(row.endswith("full=0 hits=32/32") for row in rows)
+    widths = [float(row.split("width=")[1].split()[0]) for row in rows]
+    assert 0.3 < widths[2] < widths[0] < 0.42

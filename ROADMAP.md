@@ -1,31 +1,19 @@
-# ScoreQuant toward 1.0
+# ScoreQuant roadmap
 
-This is the only backlog. Keep each row current at handoff. Record shipped changes in
-[the changelog](CHANGELOG.md) and commands in [development](docs/development.md).
-Release requires technical readiness and explicit owner approval of the API.
-JOSS and mathematical publication proceed independently.
+The [1.x contract](docs/api.md#stability-contract-for-1x) covers 43 stable entries,
+additive diagnostic records and format-1 archives. The [changelog](CHANGELOG.md)
+records shipped changes. Follow [development](docs/development.md) to reproduce
+the studies and check a release candidate.
 
-## What remains before publication
+## Priorities
 
-The owner approved the 43 stable entries in [the API inventory](docs/api.md), additive
-diagnostic records and format-1 archive support. The local package and browser wheel are
-1.0.0. Publication requires separate owner authorization.
-
-| Decision | Required evidence | Status |
-| --- | --- | --- |
-| Can users compare methods fairly? | Freeze every reusable rule on training rows. Compare on matched held-out events, including losses and failed fits. | Complete. Higgs, classifier and FlowCyt comparisons are in the [benchmark](website/benchmark/index.mdx). |
-| Can the public API support a new application? | A fresh agent uses only the wheel and public docs, then reproduces a new measurement in a clean environment. | Complete. The [four-counter study](examples/fluorescence.py) reproduces the [paired results](examples/outputs/fluorescence.csv). Human adoption remains untested. |
-| Is the public contract ready? | Review application findings, signatures, defaults, required keys and old archives. | Approved. The [compatibility fixture](tests/fixtures/api_1x.txt) supplements the documentation inventory and historical archive tests. |
-| Is the candidate ready to tag? | Pass the [local gate](docs/development.md#handoff-gate) and wheel rehearsal, then verify the exact candidate commit in full CI, Site and a branch-only Release rehearsal. | Local gate, wheel smoke, benchmark and portal checks passed. Remote verification and publication authorization remain open. |
-
-**Next action.** Review the local changes and choose a candidate commit for remote
-verification. Run full CI on Linux with Python 3.12 and 3.13 and macOS with 3.13. Check
-the formal audit, paper and JOSS builds, site assembly and distributions on that same
-revision. A pull request alone exercises only one platform. A push to main deploys
-the site. A version tag can publish to PyPI.
-
-**Publication.** Set the actual release date in the citation and changelog when known.
-Repeat the affected checks on the final revision. Do not tag or publish without authorization.
+1. Test a training-only choice of anchors for rare directions under distribution shift.
+   Keep confidence limits in the research examples pending independent review.
+2. Seek independent review of the profiled geometry and uncertainty proofs before
+   mathematical publication. Only the exact finite ordinary D theorem has a Lean proof.
+3. Watch a scientist new to the package fit, save and evaluate a rule on their own
+   problem. The [fluorescence study](examples/fluorescence.py) tested a fresh agent
+   with a clean wheel and public documentation. Human adoption remains untested.
 
 ## What the evidence supports
 
@@ -42,7 +30,8 @@ Repeat the affected checks on the final revision. Do not tag or publish without 
 - **Fluorescence.** The four counters improve lifetime RMSE over equal-width gates in
   all nine simulated settings. Equal-count gates win at 1 ns with 35% background.
   Full timing data win throughout. These conclusions assume a calibrated detector
-  and a single decay component.
+  and a single decay component. The separate [drift calculation](examples/fluorescence_drift.py)
+  shows why a high information fraction can coexist with a biased nominal fit.
 - **Michelson.** The positive gap persists at three resolutions. The bound applies
   to each finite grid.
 
@@ -61,12 +50,11 @@ drawing conclusions about performance.
 
 ## Research program
 
-**Next research action.** Seek a variance-sensitive bound for rare cells (R5).
-Then prioritize estimating learned-score error without oracle access (R4).
-The R2 through R5 proofs await independent review. The practical question is when
-a finite optimum can be deployed as a simple score-space rule and what information
-that restriction costs. Each project should end in a precise theorem or a reproducible
-counterexample. A negative result that rules out a proposed guarantee is useful.
+For the next R5 experiment, choose between midpoints and estimated means using
+only training data, known support and planned evaluation size. Compare against
+both fixed strategies across multiple laws on fresh evaluation draws. Report
+coverage, width and frequency of vacuous limits. Follow with the R4 measurement
+study below. Each result needs a proof or a reproducible counterexample.
 
 ### R1. What geometry survives nuisance profiling?
 
@@ -153,8 +141,15 @@ Five intervals spanned the entire range. The ten FlowCyt patients illustrate
 changes of measure. The twelve Higgs shifts separate fixed labels from
 reassignment. See the [paper guide](research/paper/README.md) for reproduction.
 
-**Open.** Obtain a score error budget without an oracle. A bound for changing
-labels or a refitted rule needs additional assumptions.
+**Conditional measurements.** For a fixed scalar table, independent pairs of
+bounded conditionally unbiased measurements give a score error budget without
+observing true scores. The [experiment](examples/proxy_retention.py) gives mean
+interval width 0.4538 at 4096 rows. A single measurement left the full range.
+
+**Open.** Compare procedures at equal measurement cost. Bound the effect of
+a known conditional bias and identify a real source of paired measurements.
+Two ordinary learned scores need not qualify. Changing labels or refitting
+still needs additional assumptions.
 
 ### R5. When does a training result generalize?
 
@@ -168,9 +163,18 @@ For weak scores at 4096 rows, mean width fell from 1 to 0.1047. For rare
 scores it remained 0.9614. Conditioning on disjoint axes improves the latter
 to 0.0603 under extra support assumptions. See the [paper guide](research/paper/README.md).
 
-**Open.** Control rare directions without assuming disjoint axes. Check
-all support assumptions independently of evaluation. Model selection and
-approximation error remain separate questions.
+**Fixed anchors.** A two-dimensional lower limit uses known bounds on the score
+norm and distance from a fixed cell anchor. At 4096 rows the [paired study](examples/rare_retention.py)
+gives mean width 0.1953 for rare scores and 0.3874 when both coordinates vary
+inside every cell. After a shift the latter rises to 0.8558. Two laws that agree
+on all common events show why unseen events can force a vacuous limit.
+
+A separate paired control on the shifted law found the midpoint gave the
+shortest mean width at 4096 rows and the true conditional mean at 16384.
+
+**Open.** Choose anchors before evaluation and certify support independently.
+The corner proof is specific to two dimensions. Model selection and approximation
+error remain separate questions.
 
 ## Release history and owner decisions
 

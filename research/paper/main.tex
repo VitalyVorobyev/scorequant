@@ -1398,6 +1398,38 @@ narrower intervals, and the pilot values are not confidence limits.
 Evaluate the chosen anchors afresh. Maximizing over the evaluation
 limits would require simultaneous control.
 
+\paragraph{A limit to uniform improvement under shift.}
+Fix the rule and a finite menu of anchor tables with fixed valid caps.
+The menu can include all outcomes of fixed-size training on a finite
+support. Write $C(a)$ for the residual second moment. At any deployment
+law with $V\succ0$, the lower limit for table $a$ tends almost surely to
+\[
+ \ell(a)=
+ \begin{cases}
+ \sqrt{\det(V-C(a))/\det V},& V-C(a)\succ0,\\
+ 0,&\text{otherwise}.
+ \end{cases}
+\]
+Indeed, all four corners converge to the same pair by the strong law.
+At a singular positive semidefinite difference, even a passing corner
+has determinant ratio tending to zero. A negative eigenvalue eventually
+fails the check. Convergence holds simultaneously over the finite menu.
+
+Suppose one possible law has $B\succ0$, all cells occupied and cell means
+equal to the midpoint table $a_0$. Every other table has strictly smaller
+$\ell$: its anchor error adds a nonzero positive semidefinite matrix to
+$W$, so $V-C(a)$ either fails positive definiteness or has determinant
+strictly below $\det B$. For a choice made before evaluation, possibly
+depending on $n$, the expected width therefore exceeds the midpoint's
+by at least $g\Pr(a\ne a_0)+o(1)$, where $g>0$ is the smallest limiting
+gap among the distinct alternatives. This follows by bounded convergence
+of the maximum approximation error over the menu. Hence if this excess
+vanishes, the probability of departing from the midpoint vanishes too.
+When the training distribution and selector are the same across deployment
+laws, the absolute mean width difference at any other law is then at most
+that vanishing probability. This obstruction concerns the anchor procedure
+above and allows improvements at finite sample sizes.
+
 \paragraph{A limit from unseen events.}
 Take equal signs on the first unit axis with total probability $1-p$.
 With probability $p\in(0,1)$ take equal signs on the second axis at
@@ -1458,10 +1490,37 @@ $(m_1,m_2)=(e_1,0)$ and at $(0,e_2)$ but not at their midpoint. Theorem~\ref{thm
 therefore not a corollary, and it concerns every stable partition rather than the existence of a
 good one.
 
+\emph{Randomization under constraints.}
+The support count in Proposition~\ref{prop:one-split} is classical.
+On the finite space of atom--cell pairs, use the $m$ row indicators
+and the function $(i,c)\mapsto a_c y_i$ as moment constraints.
+Corollary~11 of the preprint of Pinelis~\cite{pinelis2016} gives the
+$m+1$ bound directly. Altman~\cite[Theorem~3.8]{altman1999}
+uses a related count of extra positive actions in finite discounted
+control with cost constraints.
+
+The cell scores are conditional means~\cite{barnes2018}.
+Projecting them off the output nuisance score gives the same
+linear combination as nuisance hardening~\cite[Eq.~(11)]{alsing2019}.
+For fixed slope $b$ and positive cell mass, completing the square is
+the real scalar case of the quadratic transform of Shen and
+Yu~\cite[Theorem~2]{shen2018}. The step connecting these facts here
+is to freeze the projected means and impose their nuisance normal
+equation on the variable channel. This keeps the affine lower bound
+independent of $b$, so it survives minimization over $b$ and is
+tight at the starting channel. The six-score certificate separately
+bounds singular vertices. Akyol and Rose~\cite{akyol2013} impose
+orthogonality of reconstruction error to the source. Our constraint
+pairs the reconstruction with a separate nuisance score.
+
 \emph{Design of experiments.} The exchange algorithms of exact D-optimal
 design~\cite{fedorov1972,mitchell1974,cook1980} use the same determinant updates to exchange design
 points; there is no partition and hence no geometry. The $D_s$ criterion is
-classical~\cite{karlin1966}.
+classical~\cite{karlin1966}. For nonsingular information with one
+target, $1/S$ is the variance criterion of $c$-optimal design with
+$c=e_1$. In constrained multiresponse design~\cite{sagnol2011}
+the observation matrices are fixed. Here the cell means themselves
+vary with the allocations.
 
 \emph{Particle physics.} The score is the optimal observable for a local
 measurement~\cite{atwood1992,davier1993,diehl1994}, and machine-learned score estimates are

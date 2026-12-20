@@ -94,6 +94,15 @@ inequalities and checks all 50 singular two-cell splits. This reduction
 preserves an upper bound. Preserving all moments requires a different
 argument.
 
+The support count follows from the [extreme points of moment sets](https://arxiv.org/pdf/1204.0249#page=8).
+For a fixed nuisance slope the cellwise square is an instance of the
+[quadratic transform](https://arxiv.org/pdf/1802.10192#page=4). The
+[output score projection](https://arxiv.org/pdf/1903.01473#page=4)
+provides the coefficients. Freezing them and imposing one linear
+orthogonality equation keeps the lower bound valid at every slope.
+The exact certificate concerns the stated six scores. We make no priority
+claim for the general reduction.
+
 A separate example on a three-by-two grid has supremum 2/3 but no
 regular maximizing kernel. Achieving the supremum would lose the entire
 nuisance direction.
@@ -334,6 +343,72 @@ on the midpoint by 0.0317 on average (paired standard error 0.00023).
 Transferring from shifted training to mixed evaluation reversed the comparison.
 The grid widened the interval by 0.0402 (paired standard error 0.00030).
 Keep the midpoint as a baseline whenever the deployment law is uncertain.
+
+### Can one anchor choice protect several mixtures?
+
+Run `OMP_NUM_THREADS=2 uv run python -m examples.robust_anchors`. The two
+training laws put probability 0.50 (mixed) or 0.80 (shifted) on the short
+radius. Keep the same five blends as above. Reweight the training counts
+to short-radius probabilities 0.50, 0.575, 0.65, 0.725 and 0.80, preserving
+the empirical proportions within each radius. These five scenarios form
+a discrete set. No claim is made about the worst case between them.
+
+Let L(a,q) be the pilot lower limit for blend a and probability q.
+The **maximin** choice maximizes the smallest L(a,q). The **gain** choice
+maximizes the smallest difference L(a,q) − L(midpoint,q). Since the
+midpoint is a candidate, the selected gain is nonnegative on every pilot
+scenario. This inequality need not hold on fresh data. Both choices fall
+back to the midpoint if a radius is absent. Ties favor the smallest blend.
+
+Freeze each choice using 1024 training observations. In each trial reuse
+it across seven independent evaluation samples, including two stress cases
+outside the pilot set. Methods share the same sample within each scenario.
+For each training law and planned size, use 2,000 pilots. The script prints
+pointwise widths, full-range counts, hits and paired standard errors.
+All four nominal 95% methods covered in all 56,000 evaluations per method.
+These draws share pilots. Coverage is for one procedure at one law.
+
+**Worst excess width over the midpoint.** For each law, average the paired
+width differences first. Then take the largest of the five averages.
+Positive values mean the method lost to the midpoint somewhere in the set.
+
+| Training | Rows | Original grid | Maximin | Gain |
+| --- | ---: | ---: | ---: | ---: |
+| Mixed | 4096 | 0.00256 | 0.00625 | 0.00050 |
+| Mixed | 16384 | 0.00716 | 0.00727 | 0.00234 |
+| Shifted | 4096 | 0.01987 | 0.01980 | 0.00012 |
+| Shifted | 16384 | 0.04074 | 0.03803 | 0.00312 |
+
+**Largest mean width in the set.** All methods reached their largest
+mean width at 0.80. Entries show that width and the number of full-range
+intervals there out of 2,000.
+
+| Training | Rows | Midpoint | Original grid | Maximin | Gain |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Mixed | 4096 | 0.85297 / 919 | 0.85513 / 928 | 0.85694 / 942 | 0.85346 / 921 |
+| Mixed | 16384 | 0.38023 / 0 | 0.38739 / 0 | 0.38120 / 0 | 0.38096 / 0 |
+| Shifted | 4096 | 0.84576 / 890 | 0.84654 / 894 | 0.84639 / 894 | 0.84576 / 890 |
+| Shifted | 16384 | 0.38053 / 0 | 0.34878 / 0 | 0.34882 / 0 | 0.37554 / 0 |
+
+With shifted training and 16384 evaluation rows, maximin reduced mean width
+at 0.80 by 0.03171 (paired standard error 0.00024). At 0.50 it increased
+width by 0.03803 (0.00027). The gain rule limited that increase to 0.00312
+(0.00019), choosing the midpoint on 1594 of 2,000 pilots.
+
+**Outside the pilot set.** With the same shifted training and 16384 rows,
+maximin widened the interval at 0.35 from 0.20270 to 0.25957 and narrowed it
+at 0.95 from 0.54318 to 0.43036. With 4096 rows at 0.95, every method
+gave the full range in at least 1999 trials. These results favor keeping
+the midpoint when the cost of a loss relative to it matters. The maximin
+choice targets absolute width in the hardest scenario instead.
+
+The midpoint has a special role at 0.50. It equals the conditional
+mean in every cell. The manuscript shows that any different fixed
+anchor table has a strictly worse limiting width at that law. For a
+finite menu and a common training distribution, a selector with vanishing
+excess there must choose the midpoint with probability tending to one.
+It cannot keep a nonvanishing improvement elsewhere. This conclusion
+concerns this confidence procedure as evaluation size grows.
 
 ### Can noisy measurements replace exact scores?
 

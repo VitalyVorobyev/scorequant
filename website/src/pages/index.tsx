@@ -82,16 +82,21 @@ export default function Home(): React.JSX.Element {
             ))}
           </ul>
           <p>
-            The <Link to="/benchmark">benchmark</Link> sets each result beside equal-width, quantile
-            and k-means bins.
+            Working with photon arrival times? The{" "}
+            <Link to="/benchmark#fluorescence-lifetime">fluorescence example</Link> shows how
+            background light can change which time gates work best.
           </p>
         </section>
 
         <section aria-labelledby="start">
           <h2 id="start">Get started</h2>
           <p>
-            <Link to="/get-started">Get started</Link> fits a reusable rule on a small example,
-            applies it to new data and saves it. The{" "}
+            For a single score, try simple thresholds first. With several scores, compare
+            against clustering after whitening. Use the same bin budget and fresh events
+            for both methods. The <Link to="/benchmark">benchmark</Link> shows when this matters.
+          </p>
+          <p>
+            <Link to="/get-started">Fit and save a rule</Link> for new events. The{" "}
             <ReferenceLink to="guide/">user guide</ReferenceLink> covers inputs, criteria, solvers
             and nuisance parameters. The <Link to="/research">research page</Link> states the
             theorem behind the rule and its limits.

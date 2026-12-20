@@ -1,163 +1,16 @@
 # API guide
 
-ScoreQuant has a small top level and five public submodules. The top level is what a first fit
-needs. Each submodule answers a question you will know you have; none is needed to fit anything.
-
-**Top level.** The two tasks, `optimize_partition` and `fit_quantizer`; the sources `ScoreSample`,
-`ObservationSample` and `IntegrationSource` (with its `GaussLegendreConfig`), plus `ScoreSchema` and
-`ScoreProvenance` to say what the score columns are; the providers `ScoreProvider`, `ScoreFunction`
-and `LinearComponentScore`; the criteria `DOptimality`, `ProfiledDOptimality` and
-`NormalizedTrace`; the solver configurations and `ExecutionConfig`; `Quantizer`, the rule you
-deploy, save and load; the reports `information_report`, `efficient_score_bound` and
-`retention_uncertainty`; and the errors.
-
-**Submodules.**
-
-- `scorequant.ratios`: density-ratio providers (`DensityRatioScore`, `CentralLogRatioScore`), their
-  parameterizations, `RatioProvenance`, the prior correction and the closure diagnostic.
-- `scorequant.information`: the information algebra behind the reports.
-- `scorequant.certify`: the exchange-stability and global-optimality certificates.
-- `scorequant.results`: every result and report type, for annotations and `isinstance` checks.
-- `scorequant.plotting`: optional Matplotlib figures, outside the stable API.
-
-`import scorequant as sq` also makes the first four available as `sq.ratios`, `sq.information`,
-`sq.certify` and `sq.results`; `scorequant.plotting` is imported on its own. Every supported object
-has one public route: it is exported either by the top level or by one submodule, never both.
-
-The sections below follow that order. The generated [reference](symbols/index.md) covers every
-public object.
-
-## Stability contract for 1.x
-
-The tables inventory the supported surface and its public members, the top level first and then
-each submodule, whose names are written relative to `scorequant`.
-**Stable** preserves names, call semantics, configuration fields and member meaning across 1.x.
-**Diagnostic** preserves existing report fields and their meaning; minor releases may add fields.
-**Unstable** promises nothing: names, signatures and output may change in any release.
-Removal or renaming of a stable or diagnostic name requires a warning for at least one minor
-release before removal. Such removals require a major version change.
-The tested Python versions are 3.12 and 3.13. Installation permits later versions.
-Keep the score schema, preprocessing and reference point alongside a saved rule. Within 1.x,
-readers will accept format-1 archives. Unsupported versions raise `ContractError`.
-Catch `ContractError` to correct inputs and `RefusalError` to inspect a failed mathematical
-condition via its `counterexample` attribute. Both inherit from `ScoreQuantError`.
-All `to_dict()` payloads are additive diagnostic state, including those on stable inputs and
-`Quantizer`; they are not persistence formats. Consumers must tolerate additional keys.
-`Quantizer.save` / `load` use the separate format-1 compatibility promise.
-Function arguments, field shapes and numerical semantics remain specified by their reference
-docstrings and the contracts below. Result prediction/evaluation and compilation methods remain
-stable operations even though their returned reports are diagnostic. No report implies a
-global or population guarantee beyond its stated criterion, sample and tolerance.
-
-### Top level
-
-| Public name | Stability | Fields | Methods and properties |
-| --- | --- | --- | --- |
-| `ContractError` | Stable | — | — |
-| `DExchangeConfig` | Stable | `method`, `rank_rtol`, `seed`, `initializer_restarts`, `max_iter`, `batch_moves`, `solver_restarts`, `init`, `gain_tolerance`, `first_improvement`, `collapse_duplicates` | `to_dict` |
-| `DOptimality` | Stable | `name` | `to_dict` |
-| `ExecutionConfig` | Stable | `backend`, `precision`, `device` | `to_dict` |
-| `GaussLegendreConfig` | Stable | `order`, `max_points` | — |
-| `IntegrationSource` | Stable | `bounds`, `density`, `quadrature` | `materialize` |
-| `KMeansConfig` | Stable | `method`, `whiten`, `rank_rtol`, `seed`, `solver_restarts`, `max_iter`, `tolerance`, `record_every` | `to_dict` |
-| `LinearComponentScore` | Stable | `components`, `coefficients`, `component_names`, `variables`, `provenance` | `schema`, `evaluate_components`, `score` |
-| `MahalanobisLloydConfig` | Stable | `method`, `rank_rtol`, `seed`, `initializer_restarts`, `max_iter`, `guard`, `gain_tolerance`, `collapse_duplicates` | `to_dict` |
-| `NormalizedTrace` | Stable | `name` | `to_dict` |
-| `ObservationSample` | Stable | `observations`, `weights` | — |
-| `ProfiledDOptimality` | Stable | `interest`, `name` | `named`, `interest_indices`, `resolve`, `to_dict` |
-| `Quantizer` | Stable | `transform`, `centers`, `metric`, `schema`, `provenance`, `criterion`, `execution` | `n_bins`, `rank`, `input_dim`, `information_kind`, `predict_scores`, `evaluate_scores`, `to_dict`, `save`, `load` |
-| `RefusalError` | Stable | `counterexample` | — |
-| `ScalarDPConfig` | Stable | `method`, `whiten`, `rank_rtol`, `max_rows` | `to_dict` |
-| `ScoreFunction` | Stable | `function`, `provenance`, `schema` | `score` |
-| `ScoreProvenance` | Stable | `kind`, `description`, `reference_point`, `metadata`, `ratio` | `exact_fisher`, `to_dict` |
-| `ScoreProvider` | Stable | — | `provenance`, `score` |
-| `ScoreQuantError` | Stable | — | — |
-| `ScoreSample` | Stable | `scores`, `weights`, `provenance`, `schema` | — |
-| `ScoreSchema` | Stable | `parameters` | `dimension`, `index`, `select`, `to_dict` |
-| `SoftVoronoiConfig` | Stable | `method`, `whiten`, `rank_rtol`, `seed`, `initializer_restarts`, `kmeans_max_iter`, `kmeans_tolerance`, `max_iter`, `learning_rate`, `gradient_clip`, `temperature_end_ratio`, `record_every` | `to_dict` |
-| `efficient_score_bound` | Stable | — | — |
-| `fit_quantizer` | Stable | — | — |
-| `information_report` | Stable | — | — |
-| `optimize_partition` | Stable | — | — |
-| `retention_uncertainty` | Stable | — | — |
-
-### `scorequant.ratios`
-
-| Public name | Stability | Fields | Methods and properties |
-| --- | --- | --- | --- |
-| `ratios.CentralLogRatioScore` | Stable | `predict`, `deltas`, `class_priors`, `description`, `metadata`, `schema` | `provenance`, `score` |
-| `ratios.DensityRatioScore` | Stable | `ratio`, `parameterization`, `provenance`, `schema` | `from_classifier`, `score` |
-| `ratios.IntensityParameterization` | Stable | `coefficients` | `n_components`, `scores` |
-| `ratios.MixtureParameterization` | Stable | `reference_fractions`, `reference_component` | `n_components`, `scores` |
-| `ratios.RatioClosureReport` | Diagnostic | `normalizers`, `max_residual` | `to_dict` |
-| `ratios.RatioProvenance` | Stable | `estimator`, `parameterization`, `coefficients`, `reference_fractions`, `reference_component`, `training_priors`, `calibration`, `deltas`, `gauges` | `to_dict` |
-| `ratios.ratio_closure_report` | Stable | — | — |
-| `ratios.ratios_from_posteriors` | Stable | — | — |
-
-### `scorequant.information`
-
-| Public name | Stability | Fields | Methods and properties |
-| --- | --- | --- | --- |
-| `information.binned_fisher_information` | Stable | — | — |
-| `information.efficient_scores` | Stable | — | — |
-| `information.fisher_information` | Stable | — | — |
-| `information.fractional_fisher_information` | Stable | — | — |
-| `information.profiled_information_report` | Stable | — | — |
-
-### `scorequant.certify`
-
-| Public name | Stability | Fields | Methods and properties |
-| --- | --- | --- | --- |
-| `certify.CertificationConfig` | Stable | `method`, `max_nodes`, `max_rows`, `gain_tolerance` | `to_dict` |
-| `certify.certify_partition` | Stable | — | — |
-| `certify.exchange_stability_report` | Stable | — | — |
-
-### `scorequant.results`
-
-| Public name | Stability | Fields | Methods and properties |
-| --- | --- | --- | --- |
-| `results.EfficientScoreBound` | Diagnostic | `upper_bound`, `labels`, `efficient_scores`, `n_bins`, `interest` | `gap_to`, `to_dict` |
-| `results.FisherTransform` | Stable | `matrix`, `eigenvectors`, `eigenvalues`, `retained_eigenvalues`, `rank_rtol`, `threshold`, `whiten` | `input_dim`, `rank`, `dropped_directions`, `apply`, `to_dict` |
-| `results.GeometryReport` | Diagnostic | `maximum_voronoi_violation`, `guaranteed_violation_gain`, `maximum_violation_gain`, `maximum_separation_residual`, `violating_moves`, `evaluated_moves`, `voronoi_consistent`, `separation_certified`, `gain_tolerance` | `to_dict` |
-| `results.InformationReport` | Diagnostic | `fisher_unbinned`, `fisher_binned`, `retained_matrix`, `retained_eigenvalues`, `arithmetic_mean_retention`, `geometric_mean_retention`, `logdet_retention`, `bin_weights`, `bin_counts`, `bin_effective_sample_sizes`, `effective_rank`, `rank_threshold`, `psd_residual_min_eigenvalue` | `to_dict` |
-| `results.OptimizationTrace` | Diagnostic | `steps`, `centers`, `objective`, `bin_weights`, `train_hard_retention`, `objective_label`, `validation_hard_retention`, `soft_retention`, `temperatures`, `gradient_norms` | `to_dict` |
-| `results.PartitionCertificate` | Diagnostic | `status`, `objective`, `labels`, `upper_bound`, `gap`, `nodes_explored`, `incumbent_was_optimal` | `to_dict` |
-| `results.PartitionResult` | Diagnostic | `labels`, `training_scores`, `cell_weights`, `cell_score_sums`, `cell_score_means`, `information_full`, `information_partitioned`, `objective`, `transform`, `transformed_centers`, `metric`, `criterion`, `config`, `execution`, `train_report`, `provenance`, `accepted_moves`, `scans`, `exchange_stable`, `best_remaining_gain`, `objective_history`, `positive_weight_mask`, `lloyd_iterations`, `accepted_lloyd_steps`, `geometry`, `profiled_report`, `profiled_geometry`, `schema` | `n_bins`, `rank`, `information_kind`, `report`, `compile_quantizer`, `to_dict` |
-| `results.ProfiledGeometryReport` | Diagnostic | `metric`, `maximum_positive_violation`, `maximum_theoretical_bound`, `maximum_bound_residual`, `violating_moves`, `evaluated_moves`, `bound_certified` | `to_dict` |
-| `results.ProfiledInformationReport` | Diagnostic | `interest`, `nuisance`, `schur_unbinned`, `schur_binned`, `nuisance_unbinned`, `nuisance_binned`, `objective`, `logdet_retention`, `geometric_mean_retention`, `interest_rank`, `nuisance_rank`, `schema` | `interest_names`, `nuisance_names`, `describe`, `to_dict` |
-| `results.QuantizerResult` | Diagnostic | `quantizer`, `criterion`, `config`, `execution`, `trace`, `labels`, `train_report`, `validation_report`, `provenance`, `hardening_gap`, `source_kind`, `train_profiled_report`, `validation_profiled_report` | `centers`, `metric`, `transform`, `schema`, `n_bins`, `rank`, `information_kind`, `predict_scores`, `evaluate_scores`, `report`, `to_dict` |
-| `results.RetentionUncertainty` | Diagnostic | `estimate`, `standard_error`, `confidence_interval`, `confidence_level`, `n_observations`, `status` | `to_dict` |
-| `results.StabilityReport` | Diagnostic | `stable`, `best_gain`, `best_move`, `objective`, `n_bins`, `criterion`, `gain_tolerance` | `to_dict` |
-
-### `scorequant.plotting`
-
-| Public name | Stability | Fields | Methods and properties |
-| --- | --- | --- | --- |
-| `plotting.plot_information` | Unstable | — | — |
-| `plotting.plot_optimization` | Unstable | — | — |
-| `plotting.plot_partition` | Unstable | — | — |
-| `plotting.plot_summary` | Unstable | — | — |
-
-`ScoreProvider` requires `provenance` and `score(observations)`; optional schema discovery
-is unchanged. Python standard exception members are inherited normally. `__version__` is
-package metadata, outside the callable surface above. Non-underscored helper names in implementation
-modules do not become supported APIs merely by being importable: the tables are the supported
-entry-point inventory. Only the five submodules above are public; every other module, `_` modules
-and `solvers/` included, is private.
-
-### Diagnostic serialization keys
-
-Dataclass serializers use the fields listed above unless overridden below. Nested objects follow
-their own diagnostic serializer; arrays become JSON-ready lists. Additional keys may appear in a
-minor release, so consumers should select the keys they need rather than require exact equality.
-
-| Serializer | Keys differing from the field inventory |
+| What do you need? | Start here |
 | --- | --- |
-| `FisherTransform.to_dict()` | Adds `rank`, `dropped_directions`. |
-| `ScoreProvenance.to_dict()` | Adds derived `exact_fisher`. |
-| `PartitionResult.to_dict()` | Omits `training_scores`, `positive_weight_mask`; adds `information_kind`. |
-| `QuantizerResult.to_dict()` | Omits the `quantizer` object; adds `centers`, `metric`, `transform`, `schema`, `information_kind`. |
-| `Quantizer.to_dict()` | Adds `format_version`, `input_dim`, `n_bins`, `rank`; this diagnostic includes `execution`, while the saved artifact is backend-free. |
+| Label one table | [Optimize a partition](#optimize_partition) |
+| Apply the same rule to future events | [Fit a quantizer](#fit_quantizer) and [save it](#the-deployable-rule) |
+| Turn observations into scores | [Sources and providers](#sources-providers-and-density-ratios) |
+| Measure one parameter with nuisance parameters | [Efficient-score bound](#the-efficient-score-upper-bound) |
+| Evaluate a rule on independent events | [Retention uncertainty](#held-out-retention-uncertainty) |
+| Check a solver result | [Certificates](#certificates-scorequantcertify) and [reports](#result-semantics) |
+
+See the [user guide](guide.md) for a runnable example, the [symbol reference](symbols/index.md)
+for individual calls and the [1.x contract](#stability-contract-for-1x) for compatibility.
 
 ## Which task, which criterion, which solver
 
@@ -175,10 +28,6 @@ A pair that is absent from this table is refused before any optimization starts.
 this order: the information kind it reports (exact model or supplied-score surrogate), the sample
 it was evaluated on, the retained rank, the hard D-efficiency, the worst-direction diagnostics,
 then the convergence or certificate status.
-
----
-
-# Core
 
 ## Top-level tasks
 
@@ -498,10 +347,6 @@ may accept: `solver_restarts` (8 on `KMeansConfig`, 1 on `DExchangeConfig`) and
 solver tries, while `ScalarDPConfig.max_rows` (20 000) and `CertificationConfig.max_rows` (64,
 ceiling 512) cap how many rows a solver will accept before refusing outright.
 
----
-
-# Advanced
-
 ## The efficient-score upper bound
 
 <!-- snippet: skip -->
@@ -681,3 +526,135 @@ provenance and `supplied_score_surrogate` otherwise.
 
 Numerical null directions are projected out. Scores are never centered. `to_dict()` returns
 JSON-ready diagnostic state but is not a durable artifact format.
+
+## Stability contract for 1.x
+
+The tables inventory the supported surface and its public members, the top level first and then
+each submodule, whose names are written relative to `scorequant`.
+**Stable** preserves names, call semantics, configuration fields and member meaning across 1.x.
+**Diagnostic** preserves existing report fields and their meaning; minor releases may add fields.
+**Unstable** promises nothing: names, signatures and output may change in any release.
+Removal or renaming of a stable or diagnostic name requires a warning for at least one minor
+release before removal. Such removals require a major version change.
+The tested Python versions are 3.12 and 3.13. Installation permits later versions.
+Keep the score schema, preprocessing and reference point alongside a saved rule. Within 1.x,
+readers will accept format-1 archives. Unsupported versions raise `ContractError`.
+Catch `ContractError` to correct inputs and `RefusalError` to inspect a failed mathematical
+condition via its `counterexample` attribute. Both inherit from `ScoreQuantError`.
+All `to_dict()` payloads are additive diagnostic state, including those on stable inputs and
+`Quantizer`; they are not persistence formats. Consumers must tolerate additional keys.
+`Quantizer.save` / `load` use the separate format-1 compatibility promise.
+Function arguments, field shapes and numerical semantics remain specified by their reference
+docstrings and the contracts below. Result prediction/evaluation and compilation methods remain
+stable operations even though their returned reports are diagnostic. No report implies a
+global or population guarantee beyond its stated criterion, sample and tolerance.
+
+### Top level
+
+| Public name | Stability | Fields | Methods and properties |
+| --- | --- | --- | --- |
+| `ContractError` | Stable | — | — |
+| `DExchangeConfig` | Stable | `method`, `rank_rtol`, `seed`, `initializer_restarts`, `max_iter`, `batch_moves`, `solver_restarts`, `init`, `gain_tolerance`, `first_improvement`, `collapse_duplicates` | `to_dict` |
+| `DOptimality` | Stable | `name` | `to_dict` |
+| `ExecutionConfig` | Stable | `backend`, `precision`, `device` | `to_dict` |
+| `GaussLegendreConfig` | Stable | `order`, `max_points` | — |
+| `IntegrationSource` | Stable | `bounds`, `density`, `quadrature` | `materialize` |
+| `KMeansConfig` | Stable | `method`, `whiten`, `rank_rtol`, `seed`, `solver_restarts`, `max_iter`, `tolerance`, `record_every` | `to_dict` |
+| `LinearComponentScore` | Stable | `components`, `coefficients`, `component_names`, `variables`, `provenance` | `schema`, `evaluate_components`, `score` |
+| `MahalanobisLloydConfig` | Stable | `method`, `rank_rtol`, `seed`, `initializer_restarts`, `max_iter`, `guard`, `gain_tolerance`, `collapse_duplicates` | `to_dict` |
+| `NormalizedTrace` | Stable | `name` | `to_dict` |
+| `ObservationSample` | Stable | `observations`, `weights` | — |
+| `ProfiledDOptimality` | Stable | `interest`, `name` | `named`, `interest_indices`, `resolve`, `to_dict` |
+| `Quantizer` | Stable | `transform`, `centers`, `metric`, `schema`, `provenance`, `criterion`, `execution` | `n_bins`, `rank`, `input_dim`, `information_kind`, `predict_scores`, `evaluate_scores`, `to_dict`, `save`, `load` |
+| `RefusalError` | Stable | `counterexample` | — |
+| `ScalarDPConfig` | Stable | `method`, `whiten`, `rank_rtol`, `max_rows` | `to_dict` |
+| `ScoreFunction` | Stable | `function`, `provenance`, `schema` | `score` |
+| `ScoreProvenance` | Stable | `kind`, `description`, `reference_point`, `metadata`, `ratio` | `exact_fisher`, `to_dict` |
+| `ScoreProvider` | Stable | — | `provenance`, `score` |
+| `ScoreQuantError` | Stable | — | — |
+| `ScoreSample` | Stable | `scores`, `weights`, `provenance`, `schema` | — |
+| `ScoreSchema` | Stable | `parameters` | `dimension`, `index`, `select`, `to_dict` |
+| `SoftVoronoiConfig` | Stable | `method`, `whiten`, `rank_rtol`, `seed`, `initializer_restarts`, `kmeans_max_iter`, `kmeans_tolerance`, `max_iter`, `learning_rate`, `gradient_clip`, `temperature_end_ratio`, `record_every` | `to_dict` |
+| `efficient_score_bound` | Stable | — | — |
+| `fit_quantizer` | Stable | — | — |
+| `information_report` | Stable | — | — |
+| `optimize_partition` | Stable | — | — |
+| `retention_uncertainty` | Stable | — | — |
+
+### `scorequant.ratios`
+
+| Public name | Stability | Fields | Methods and properties |
+| --- | --- | --- | --- |
+| `ratios.CentralLogRatioScore` | Stable | `predict`, `deltas`, `class_priors`, `description`, `metadata`, `schema` | `provenance`, `score` |
+| `ratios.DensityRatioScore` | Stable | `ratio`, `parameterization`, `provenance`, `schema` | `from_classifier`, `score` |
+| `ratios.IntensityParameterization` | Stable | `coefficients` | `n_components`, `scores` |
+| `ratios.MixtureParameterization` | Stable | `reference_fractions`, `reference_component` | `n_components`, `scores` |
+| `ratios.RatioClosureReport` | Diagnostic | `normalizers`, `max_residual` | `to_dict` |
+| `ratios.RatioProvenance` | Stable | `estimator`, `parameterization`, `coefficients`, `reference_fractions`, `reference_component`, `training_priors`, `calibration`, `deltas`, `gauges` | `to_dict` |
+| `ratios.ratio_closure_report` | Stable | — | — |
+| `ratios.ratios_from_posteriors` | Stable | — | — |
+
+### `scorequant.information`
+
+| Public name | Stability | Fields | Methods and properties |
+| --- | --- | --- | --- |
+| `information.binned_fisher_information` | Stable | — | — |
+| `information.efficient_scores` | Stable | — | — |
+| `information.fisher_information` | Stable | — | — |
+| `information.fractional_fisher_information` | Stable | — | — |
+| `information.profiled_information_report` | Stable | — | — |
+
+### `scorequant.certify`
+
+| Public name | Stability | Fields | Methods and properties |
+| --- | --- | --- | --- |
+| `certify.CertificationConfig` | Stable | `method`, `max_nodes`, `max_rows`, `gain_tolerance` | `to_dict` |
+| `certify.certify_partition` | Stable | — | — |
+| `certify.exchange_stability_report` | Stable | — | — |
+
+### `scorequant.results`
+
+| Public name | Stability | Fields | Methods and properties |
+| --- | --- | --- | --- |
+| `results.EfficientScoreBound` | Diagnostic | `upper_bound`, `labels`, `efficient_scores`, `n_bins`, `interest` | `gap_to`, `to_dict` |
+| `results.FisherTransform` | Stable | `matrix`, `eigenvectors`, `eigenvalues`, `retained_eigenvalues`, `rank_rtol`, `threshold`, `whiten` | `input_dim`, `rank`, `dropped_directions`, `apply`, `to_dict` |
+| `results.GeometryReport` | Diagnostic | `maximum_voronoi_violation`, `guaranteed_violation_gain`, `maximum_violation_gain`, `maximum_separation_residual`, `violating_moves`, `evaluated_moves`, `voronoi_consistent`, `separation_certified`, `gain_tolerance` | `to_dict` |
+| `results.InformationReport` | Diagnostic | `fisher_unbinned`, `fisher_binned`, `retained_matrix`, `retained_eigenvalues`, `arithmetic_mean_retention`, `geometric_mean_retention`, `logdet_retention`, `bin_weights`, `bin_counts`, `bin_effective_sample_sizes`, `effective_rank`, `rank_threshold`, `psd_residual_min_eigenvalue` | `to_dict` |
+| `results.OptimizationTrace` | Diagnostic | `steps`, `centers`, `objective`, `bin_weights`, `train_hard_retention`, `objective_label`, `validation_hard_retention`, `soft_retention`, `temperatures`, `gradient_norms` | `to_dict` |
+| `results.PartitionCertificate` | Diagnostic | `status`, `objective`, `labels`, `upper_bound`, `gap`, `nodes_explored`, `incumbent_was_optimal` | `to_dict` |
+| `results.PartitionResult` | Diagnostic | `labels`, `training_scores`, `cell_weights`, `cell_score_sums`, `cell_score_means`, `information_full`, `information_partitioned`, `objective`, `transform`, `transformed_centers`, `metric`, `criterion`, `config`, `execution`, `train_report`, `provenance`, `accepted_moves`, `scans`, `exchange_stable`, `best_remaining_gain`, `objective_history`, `positive_weight_mask`, `lloyd_iterations`, `accepted_lloyd_steps`, `geometry`, `profiled_report`, `profiled_geometry`, `schema` | `n_bins`, `rank`, `information_kind`, `report`, `compile_quantizer`, `to_dict` |
+| `results.ProfiledGeometryReport` | Diagnostic | `metric`, `maximum_positive_violation`, `maximum_theoretical_bound`, `maximum_bound_residual`, `violating_moves`, `evaluated_moves`, `bound_certified` | `to_dict` |
+| `results.ProfiledInformationReport` | Diagnostic | `interest`, `nuisance`, `schur_unbinned`, `schur_binned`, `nuisance_unbinned`, `nuisance_binned`, `objective`, `logdet_retention`, `geometric_mean_retention`, `interest_rank`, `nuisance_rank`, `schema` | `interest_names`, `nuisance_names`, `describe`, `to_dict` |
+| `results.QuantizerResult` | Diagnostic | `quantizer`, `criterion`, `config`, `execution`, `trace`, `labels`, `train_report`, `validation_report`, `provenance`, `hardening_gap`, `source_kind`, `train_profiled_report`, `validation_profiled_report` | `centers`, `metric`, `transform`, `schema`, `n_bins`, `rank`, `information_kind`, `predict_scores`, `evaluate_scores`, `report`, `to_dict` |
+| `results.RetentionUncertainty` | Diagnostic | `estimate`, `standard_error`, `confidence_interval`, `confidence_level`, `n_observations`, `status` | `to_dict` |
+| `results.StabilityReport` | Diagnostic | `stable`, `best_gain`, `best_move`, `objective`, `n_bins`, `criterion`, `gain_tolerance` | `to_dict` |
+
+### `scorequant.plotting`
+
+| Public name | Stability | Fields | Methods and properties |
+| --- | --- | --- | --- |
+| `plotting.plot_information` | Unstable | — | — |
+| `plotting.plot_optimization` | Unstable | — | — |
+| `plotting.plot_partition` | Unstable | — | — |
+| `plotting.plot_summary` | Unstable | — | — |
+
+`ScoreProvider` requires `provenance` and `score(observations)`; optional schema discovery
+is unchanged. Python standard exception members are inherited normally. `__version__` is
+package metadata, outside the callable surface above. Non-underscored helper names in implementation
+modules do not become supported APIs merely by being importable: the tables are the supported
+entry-point inventory. Only the five submodules above are public; every other module, `_` modules
+and `solvers/` included, is private.
+
+### Diagnostic serialization keys
+
+Dataclass serializers use the fields listed above unless overridden below. Nested objects follow
+their own diagnostic serializer; arrays become JSON-ready lists. Additional keys may appear in a
+minor release, so consumers should select the keys they need rather than require exact equality.
+
+| Serializer | Keys differing from the field inventory |
+| --- | --- |
+| `FisherTransform.to_dict()` | Adds `rank`, `dropped_directions`. |
+| `ScoreProvenance.to_dict()` | Adds derived `exact_fisher`. |
+| `PartitionResult.to_dict()` | Omits `training_scores`, `positive_weight_mask`; adds `information_kind`. |
+| `QuantizerResult.to_dict()` | Omits the `quantizer` object; adds `centers`, `metric`, `transform`, `schema`, `information_kind`. |
+| `Quantizer.to_dict()` | Adds `format_version`, `input_dim`, `n_bins`, `rank`; this diagnostic includes `execution`, while the saved artifact is backend-free. |

@@ -16,6 +16,33 @@ scores = rng.normal(size=(1_200, 2))  # N(mu, I2) at mu0 = 0 has s(x) = x
 weights = np.ones(scores.shape[0])
 ```
 
+## Reusable rule from ready scores
+
+Fit five bins on simulated positions from a two-dimensional Gaussian.
+At the origin, with unit covariance, each position is its own location score.
+Keep a second sample for evaluation. Only the training rows determine the rule.
+
+```python
+holdout = rng.normal(size=(400, 2))
+quantizer = sq.fit_quantizer(
+    sq.ScoreSample(scores, weights),
+    validation=sq.ScoreSample(holdout),
+    n_bins=5,
+    criterion=sq.DOptimality(),
+    config=sq.SoftVoronoiConfig(seed=21, initializer_restarts=4, max_iter=120, record_every=20),
+)
+future_labels = quantizer.predict_scores(holdout)
+soft_fit = {
+    "train": float(quantizer.train_report.geometric_mean_retention),
+    "validation": float(quantizer.validation_report.geometric_mean_retention),
+    "hardening_gap": float(quantizer.hardening_gap),
+    "objective_label": quantizer.trace.objective_label,
+}
+```
+
+Each entry of `future_labels` names a counter. Compare the training and validation
+retentions in `soft_fit` to see how well those counters transfer to new positions.
+
 ## How it works
 
 ```text
@@ -188,31 +215,14 @@ a training label can change if the individual move is admissible and its gain ag
 original partition is within tolerance. This gives no joint bound on all label changes. It exists only for `DOptimality`: a globally optimal
 profiled partition can violate its own nearest-cell geometry.
 
-## Reusable rule from ready scores
+## Evaluate the frozen rule
 
-```python
-holdout = rng.normal(size=(400, 2))
-quantizer = sq.fit_quantizer(
-    sq.ScoreSample(scores, weights),
-    validation=sq.ScoreSample(holdout),
-    n_bins=5,
-    criterion=sq.DOptimality(),
-    config=sq.SoftVoronoiConfig(seed=21, initializer_restarts=4, max_iter=120, record_every=20),
-)
-soft_fit = {
-    "train": float(quantizer.train_report.geometric_mean_retention),
-    "validation": float(quantizer.validation_report.geometric_mean_retention),
-    "hardening_gap": float(quantizer.hardening_gap),
-    "objective_label": quantizer.trace.objective_label,
-}
-```
-
-Validation is diagnostic: it never steers the fit. On a held-out sample of true scores, the frozen
+On a held-out sample of true scores, the frozen
 rule's retention has a sampling standard error and a Wald interval (conditions in the
 [API guide](api.md#held-out-retention-uncertainty)):
 
 ```python
-uncertainty = sq.retention_uncertainty(holdout, quantizer.predict_scores(holdout), n_bins=5)
+uncertainty = sq.retention_uncertainty(holdout, future_labels, n_bins=5)
 error_bar = (uncertainty.status, uncertainty.estimate, uncertainty.confidence_interval)
 ```
 

@@ -111,6 +111,12 @@ Which grouping estimates the fractions most accurately? The [patient study](/wal
 
 Most of the error reduction comes from switching to scores. Score clustering retains slightly more information than the fitted rule, yet the fitted rule gives a smaller patient error. The information calculation measures local sensitivity under the estimated model. The error measures how well the fitted fractions match the held-out patients.
 
+## Fluorescence lifetime
+
+A fluorescent pixel emits photons over time. How accurately can you estimate the decay time if you keep only four counts? The [simulation](https://github.com/VitalyVorobyev/scorequant/blob/main/examples/fluorescence.py) assigns each recorded arrival time to a counter. It freezes the assignment before changing the lifetime and background light. Each method fits both quantities from the same photons.
+
+The fitted counters gave smaller lifetime errors than equal-width gates in every simulated setting. For the shortest lifetime with the most background, gates with equal expected counts at the reference point did better. Keeping the full timing histogram always gave the smallest error. The [paired results](https://github.com/VitalyVorobyev/scorequant/blob/main/examples/outputs/fluorescence.csv) include failed fits and compare errors on pixels where every fit succeeded.
+
 ## Choosing a baseline
 
 Start with the cut you would use in the analysis. Keep the bin budget and evaluation events fixed. If a single score captures the measurement, compare simple thresholds. If several directions matter, check how much information each loses.

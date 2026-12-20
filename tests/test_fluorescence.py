@@ -83,3 +83,30 @@ def test_paired_evidence() -> None:
             assert float(group["count"]["hi_rmse"]) < 0
         if (tau, b) == (1, 0.35):
             assert float(group["count"]["lo_rmse"]) > 0
+
+
+def test_response_derivatives_and_population_shifts() -> None:
+    from examples.fluorescence_drift import CASES, _response, _study
+
+    for case in CASES:
+        p, dp = _response(fl.REF, case)
+        assert np.min(p) > 0
+        np.testing.assert_allclose(p.sum(), 1)
+        for i, step in enumerate(np.eye(2) * 1e-6):
+            numeric = (_response(fl.REF + step, case)[0] - _response(fl.REF - step, case)[0]) / 2e-6
+            np.testing.assert_allclose(dp[:, i], numeric, atol=1e-10)
+    rows = list(csv.DictReader(_study().splitlines()))
+    assert len(rows) == 16
+    for row in rows:
+        assert row["boundary"] == "0"
+        assert 0 < float(row["profiled_fraction"]) <= 1
+        shift = float(row["nominal_fit_shift_ns"])
+        assert np.isfinite(shift)
+        if row["case"] == "clock":
+            assert shift == pytest.approx(2 / 1.02 - 2, abs=2e-6)
+        elif row["case"] == "reference":
+            assert abs(shift) < 2e-6
+        elif row["method"] == "scorequant":
+            expected = -0.118386 if row["case"] == "background" else 0.036297
+            assert shift == pytest.approx(expected, abs=2e-6)
+            assert float(row["profiled_fraction"]) > 0.83

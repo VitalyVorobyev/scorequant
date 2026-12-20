@@ -75,3 +75,23 @@ def test_classifier_stability_uses_same_frozen_assignments(monkeypatch: pytest.M
     # table and the original labels. Exercise that interface after any ladder change.
     monkeypatch.setenv("SCOREQUANT_EXAMPLE_FAST", "1")
     _paired()
+
+
+def test_conditional_proxy_budget() -> None:
+    from examples.proxy_retention import _budget
+
+    x = np.tile([-0.7, -0.5, 0.5, 0.7], 1024)
+    y = np.tile([-0.8, -0.4, 0.4, 0.8], 1024)
+    # Exact expectation over both signs separately for every row.
+    expected = sum(
+        (1 + a * y) * (1 + b * y) * (a - x) * (b - x) / 4 for a in (-1, 1) for b in (-1, 1)
+    )
+    np.testing.assert_allclose(expected, (y - x) ** 2)
+    truth = np.linalg.norm(y - x) / np.linalg.norm(x)
+    rng = np.random.default_rng(814)
+    for _ in range(32):
+        a, b = np.where(rng.random((2, len(x))) < (1 + y) / 2, 1.0, -1.0)
+        bound = _budget(x, a, b, 0.05)
+        assert truth <= bound < 1 <= _budget(x, a, None, 0.05)
+        assert _budget(x, b, a, 0.05) == bound
+        assert _budget(x, a, b, 0.01) >= bound

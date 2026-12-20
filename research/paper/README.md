@@ -216,3 +216,59 @@ structure. Neither improvement guarantees a shorter interval on every draw.
 The plug-in covered only 40.0% of available rare-cell trials at the
 smaller size (95% Wilson interval 37.8% to 42.3%). Population rank loss
 violates its assumptions even if a particular sample passes the rank check.
+
+### What if the rare direction crosses cell boundaries?
+
+Run `OMP_NUM_THREADS=2 uv run python -m examples.rare_retention`. The two-dimensional
+bound in the manuscript returns a lower limit. Its interval ends at one. Fix an
+anchor in each bin and an upper bound on the distance to it **before evaluation**.
+Here the anchors are the signed axis points at radius three quarters, with zero
+for a merged bin. They coincide with the population cell means except under the shifted law.
+Off-centre anchors can widen the interval even with unlimited data.
+
+The mixed law adds an independent fair sign times 0.05 in the transverse coordinate
+of each rare-law atom. Each cell now varies in both coordinates. Its residual norm
+is bounded by the square root of 0.065 and its full norm by the square root of 1.0025.
+Population retention is 0.8229. The shifted law keeps this support and the same
+anchors, but chooses the short radius with probability 0.8. The conditional
+means move to radius 0.6 and population retention falls to 0.7874.
+These are synthetic checks with known support.
+Neither limit uses axis cancellation.
+
+Mean widths for 2,000 paired trials per setting at nominal 95% confidence
+use seed 20261220. Each method uses its own error budget. The scatter method
+uses twice the anchor radius as a diameter bound.
+
+| Law | Scatter, 128 | Anchor, 128 | Scatter, 4096 | Anchor, 4096 |
+| --- | ---: | ---: | ---: | ---: |
+| Balanced | 0.9894 | 0.3756 | 0.1047 | 0.1186 |
+| Rare | 1 | 1 | 0.9614 | 0.1953 |
+| Weak | 0.9877 | 0.3763 | 0.1047 | 0.1186 |
+| Rank loss | 1 | 1 | 0.7987 | 1 |
+| Mixed | 1 | 1 | 0.9617 | 0.3874 |
+| Shifted | 1 | 1 | 0.9682 | 0.8558 |
+
+The anchor limit covered in all 24,000 simulated trials. It was vacuous throughout
+the rank-loss study and at 128 rows for rare, mixed and shifted scores. Even at
+4096 rows, 937 of 2,000 shifted trials gave the full interval. Both the moment
+matrix and the anchor errors changed, so this comparison cannot isolate the
+cost of using imperfect anchors. The unseen-event
+example in the manuscript gives a lower bound on the probability of a vacuous
+result across two laws. It does not explain every failure of this particular method.
+
+### Can noisy measurements replace exact scores?
+
+Run `uv run python -m examples.proxy_retention`. Each of four atoms occurs equally
+often. A binary latent class has values ±1 with conditional means −0.8, −0.4,
+0.4 and 0.8. Tilting the joint distribution by the class value realizes these
+means as marginal scores. The estimated scores are −0.7, −0.5, 0.5 and 0.7.
+Freeze the two sign bins. True retention on this table is 0.9.
+
+The simulation uses the known means to draw latent classes and check coverage.
+The error bound sees only the estimates and noisy class measurements. With one
+draw per row the nominal 95% interval always spanned the full range. With two
+independent conditional draws per row, mean width was 1 at 128 rows, 0.4538 at
+4096 and 0.2102 at 65536. Each procedure covered the true radius and retention
+in all 1,000 trials per size. These are separate procedures, with different
+measurement costs. Access to an unbiased conditional sampler is a substantive
+assumption. Ordinary classifier retraining provides no such guarantee.

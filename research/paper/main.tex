@@ -1048,6 +1048,34 @@ distortions $\hat s=(-\tfrac{11}{10},-\tfrac9{10},\tfrac9{10},\tfrac{11}{10})$ a
 $\hat s=(-2,-1,1,100)$ keep every label and the ordering of the scores, yet report
 $\tfrac{100}{101}$ and $\tfrac{5105}{10006}\approx0.51$.
 
+\paragraph{Conditional measurements of score error.}
+There is a scalar case where one can replace access to true scores by
+a sampling assumption. Fix the rows, equal weights, estimated scores
+$x_i$ with $\sum_i x_i^2>0$, and labels. Suppose independent pairs
+$(A_i,B_i)$ across rows have conditionally independent components in
+$[-1,1]$ with conditional mean the true score $y_i$, given these inputs.
+Define $U_i=(A_i-x_i)(B_i-x_i)$ and $M_i=(1+|x_i|)^2$.
+Then $E U_i=(y_i-x_i)^2$ and $|U_i|\le M_i$. With probability at least
+$1-\alpha$, the squared radius in Theorem~\ref{thm:angular} satisfies
+\[
+ r^2\le
+ \frac{\max\{0,\sum_i U_i+
+ \sqrt{\tfrac12\log(1/\alpha)\sum_i (2M_i)^2}\}}{\sum_i x_i^2}.
+\]
+Indeed, the log moment generating function of each centred term
+has second derivative equal to its variance under exponential tilting,
+at most $(2M_i)^2/4$ by the midpoint bound. Integrating twice, multiplying
+the bounds and optimizing the exponential lower tail gives the claim.
+With one measurement use $U_i=(A_i-x_i)^2$ and replace $2M_i$ by $M_i$:
+the expectation now includes the conditional variance, still an upper
+bound. Neither calculation removes a shared bias. Independent training
+runs alone do not ensure conditional unbiasedness. Without information
+linking the estimate to the true score, equal reference probabilities
+on four atoms allow exponential tilts with scores $(-1,-1,1,1)$ or
+$(-1,1,-1,1)$. Grouping the first two atoms together and the last two
+together gives retention one or zero respectively with identical
+reference observations and the same supplied estimate.
+
 \section{Independent evaluation of a frozen rule}\label{sec:frozen}
 
 Condition on training, including the choice of score map and rule. Let
@@ -1206,6 +1234,82 @@ separate signs and $D=2$ for merged signs. The support restrictions
 must be known before sampling. The three procedures here and above have
 individual coverage guarantees. Selecting the shortest after evaluation
 would require simultaneous control.
+
+\subsection{Rare directions in two dimensions}\label{sec:anchors}
+
+A single operator error can overwhelm a small diagonal entry. Instead
+bound the entries separately and retain the uncertainty in each cross
+term. Before evaluation choose a vector $a_c$ per cell and a bound
+$\|S-a_Z\|_2\le R$ almost surely. The vectors may come from training.
+Write $C=E[(S-a_Z)(S-a_Z)\T]$. Conditional expansion gives
+\[
+ C=W+\sum_c p_c(\mu_c-a_c)(\mu_c-a_c)\T\succeq W.
+\]
+Thus poor anchors cost precision even with unlimited evaluation data.
+
+\begin{proposition}\label{prop:anchors}
+Under Theorem~\ref{thm:frozen} with $d=2$ and $V\succ0$, the following
+procedure gives a lower confidence bound for $\sqrt{\det B/\det V}$
+with coverage at least $1-\delta$.
+
+For each of $S$ and $S-a_Z$, denote its coordinates by $x,y$.
+For $x^2,y^2,(xy)_+,(-xy)_+$ use respective caps $M$ equal to
+$A^2,A^2,A^2/2,A^2/2$, where $A=L$ or $R$ respectively.
+For each empirical mean $m$, put $h=M\log(12/\delta)/n$ and use limits
+\[
+ l=\max(0,m-\sqrt{2mh}),\qquad
+ u=\min(M,m+h+\sqrt{h^2+2mh}).
+\]
+Use the two lower diagonal limits for $V$ and the two upper ones for
+$C$. For each cross term use $[l_3-u_4,u_3-l_4]$. Call the resulting
+matrices $F(s),G(t)$ with cross terms $s,t$ in those intervals.
+At the four corners check $F\succ0$ and $F-G\succ0$. If any check
+fails return zero. Otherwise return the square root of
+\[
+ q=\min\left(1,\min_{\rm corners}\frac{\det(F-G)}{\det F}\right).
+\]
+\end{proposition}
+
+\begin{proof}
+Let $X$ lie in $[0,M]$ with mean $b$. By convexity its exponential
+moment satisfies
+\[ E e^{\lambda X} \le 1 + (b/M)(e^{\lambda M}-1) \le \exp((b/M)(e^{\lambda M}-1)). \]
+Optimizing the exponential
+Markov bound for either tail at $m$ gives exponent
+$n(m\log(m/b)-m+b)/M$. The expression in parentheses is at least
+$(m-b)^2/(2\max(m,b))$ by Taylor's formula with second derivative
+$1/x$ and continuity at zero. Zero caps or means are deterministic.
+Inverting this weaker exponent gives the stated limits. The four
+one-sided diagonal and eight cross-term tails cost at most $\delta$
+in total.
+
+On this event, at the true cross terms $F\preceq V$ and $G\succeq C$.
+Positive definiteness extends from the corners by convexity.
+The expression $\det(F-G)-q\det F$ is separately concave in $s,t$:
+the quadratic coefficients are $q-1$ and $-1$. Its nonnegative corner
+values therefore suffice throughout the rectangle. At the true cross
+terms, $0\preceq W\preceq G$, so the directional loss quotients for
+$(G,F)$ dominate those for $(W,V)$. The min--max argument above proves
+the claim. No separation of coordinate supports is required.
+\end{proof}
+
+\paragraph{A limit from unseen events.}
+Take equal signs on the first unit axis with total probability $1-p$.
+With probability $p\in(0,1)$ take equal signs on the second axis at
+radius $1$ in one law and $1/4$ in another. Use one fixed rule with
+separate cells for each signed unit vector and one shared cell for the
+two short vectors. Anchors at three quarters of each signed unit vector
+and zero in the shared cell work for both laws with $L=1,R=1/4$.
+Both have nonsingular full information but their retentions are one
+and zero. Both are scores at zero under exponential tilting.
+On the event that no second-axis draw occurs the sample laws coincide.
+Hence an interval in $[0,1]$ based only on the sample and common inputs,
+valid at level $1-\delta$ for both laws, must equal $[0,1]$ with
+probability at least $\max(0,(1-p)^n-2\delta)$ under each law:
+on that event discard at most $\delta$ mass for each missed endpoint.
+For a lower limit alone the corresponding bound for returning zero is
+$\max(0,(1-p)^n-\delta)$. This does not imply that small samples must
+always give vacuous intervals for a particular law.
 
 \section{Related work}\label{sec:related}
 

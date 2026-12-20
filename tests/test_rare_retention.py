@@ -79,3 +79,47 @@ def test_paired_anchor_control(capsys: pytest.CaptureFixture[str]) -> None:
     assert all(row.endswith("full=0 hits=32/32") for row in rows)
     widths = [float(row.split("width=")[1].split()[0]) for row in rows]
     assert 0.3 < widths[2] < widths[0] < 0.42
+
+
+def test_scale_before_determinants() -> None:
+    x, _, z, a, radius, r = _design("balanced")
+    rows = np.tile(x, (1024, 1))
+    errors = np.tile(x - a[z], (1024, 1))
+    expected = _lower(rows, errors, radius, r, 0.05)
+    assert 0.88 < expected < 0.9
+    for scale in (3e77, 1e-105, 1e180):
+        assert _lower(
+            rows * scale, errors * scale, radius * scale, r * scale, 0.05
+        ) == pytest.approx(expected)
+    assert _corners(np.array([1.0, 1.0]), np.array([np.nan, 0.0]), np.zeros(2), np.zeros(2)) == 0
+
+
+def test_anchor_selection_uses_planned_size_and_entire_support() -> None:
+    from examples.adaptive_anchors import _limits, _select
+
+    x, p, z, mid, radius, _ = _design("shifted")
+    train = np.rint(10000 * p).astype(int)
+    a, short, _, _ = _select(x, z, mid, train, 4096)
+    b, long, grid, _ = _select(x, z, mid, train, 16384)
+    np.testing.assert_array_equal(a, b)
+    assert short == 0 and long == 4 and 0 < grid < 4
+    # A missing long-radius atom must still constrain the residual cap.
+    counts = train.copy()
+    counts[0] = 0
+    a, *_ = _select(x, z, mid, counts, 4096)
+    distances = np.linalg.norm(x - a[-1, z], axis=1)
+    assert distances[0] > distances[1:].max()
+    values = _limits(x, z, a, counts, int(counts.sum()))
+    assert values[-1] > 0
+    rows = np.repeat(x, counts, axis=0)
+    for anchor, value in zip(a, values, strict=True):
+        residual = x - anchor[z]
+        cap = float(np.linalg.norm(residual, axis=1).max())
+        assert value == pytest.approx(
+            _lower(rows, np.repeat(residual, counts, axis=0), radius, cap, 0.05)
+        )
+    # With no second direction the proxy ties. Empty cells keep the midpoint.
+    train[z >= 2] = 0
+    candidates, binary, grid, empty = _select(x, z, mid, train, 128)
+    assert empty and binary == grid == 0
+    np.testing.assert_array_equal(candidates[-1, 2:], mid[2:])

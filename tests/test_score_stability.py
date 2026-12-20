@@ -95,3 +95,35 @@ def test_conditional_proxy_budget() -> None:
         assert truth <= bound < 1 <= _budget(x, a, None, 0.05)
         assert _budget(x, b, a, 0.05) == bound
         assert _budget(x, a, b, 0.01) >= bound
+
+
+def test_equal_cost_and_shared_bias() -> None:
+    from examples.proxy_retention import _budget
+
+    x = np.tile([1.0, 1.0, -1.0, -1.0], 1024)
+    y = np.tile([1.0, -1.0, 1.0, -1.0], 1024)
+    # Both measurements equal x deterministically. Conditional independence
+    # holds, but ignoring their common bias misses the true relative error.
+    naive = _budget(x, x, x, 0.05)
+    actual = np.linalg.norm(x - y) / np.linalg.norm(x)
+    protected = _budget(x, x, x, 0.05, bias_rms=float(np.sqrt(2)))
+    assert naive < 1 < actual < protected
+    assert protected - naive == pytest.approx(actual)
+    assert _budget(x, x, x, 0.05, pooled=True) == pytest.approx(_budget(x, x, None, 0.05) / 2**0.25)
+    with pytest.raises(ValueError):
+        _budget(x, x, x, 0.05, bias_rms=-0.1)
+
+
+def test_conditional_synthetic_photon_pairs() -> None:
+    from examples.fluorescence import law
+    from examples.proxy_retention import _photon_tags
+
+    signal, _ = law(np.array([2.0, 0.0]))
+    tags, draws = _photon_tags(signal, 1024, np.random.default_rng(42))
+    assert tags.shape == (256, 1024) and draws >= tags.size
+    p, dp = law(np.array([2.0, 0.5]))
+    expected = dp[:, 1] / (2 * p)
+    np.testing.assert_allclose(tags.mean(axis=1), expected, atol=0.13)
+    # Pair covariance should vanish after conditioning on arrival channel.
+    residual = tags - expected[:, None]
+    assert abs(np.mean(residual[:, ::2] * residual[:, 1::2])) < 0.01

@@ -66,7 +66,8 @@ possible result with convex cells.
 | Three convex cells | 5547/22 ≈ 252.14 | Exact maximum, achieved by the two cuts |
 | Any deterministic assignment to three occupied cells | 256 | Unique maximum up to bin names |
 | Keep the other labels fixed and send point 5 to blue with probability 4/19 | 4944/19 ≈ 260.21 | Maximum along this particular split |
-| Also send point 1 to orange with probability 1/19 | 124609/475 ≈ 262.33 | Lower bound on the randomized supremum |
+| Also send point 1 to orange with probability 1/19 | 124609/475 ≈ 262.33 | Improvement using two splits |
+| Any regular randomized assignment | 125856/431 ≈ 292.01 | Exact maximum, splitting point 1 alone |
 
 This comparison holds for a single finite law. The convexity loss is 85/22,
 about 1.5% of the deterministic optimum. The fact that it is positive rules out
@@ -81,8 +82,21 @@ That distinction is why the six-point triangle matters.
 ## When can an observation be split?
 
 At the best split of point 5, two of the fourteen possible transfers still
-improve information to first order. Moving some of point 1 gives the last
-row above. The global randomized value is open.
+improve information to first order. The best randomized rule starts
+from labels `112311` and sends point 1 to cell 2 with probability 355/731.
+
+To bound every rule, freeze its projected cell means. A linear program
+with one extra equality puts an upper bound on the original information
+at a vertex with at most one split row. A vertex can have empty cells or
+singular nuisance information, so the proof treats these cases separately.
+The [rational check](check_numbers.py) bounds 1266 paths by quadratic
+inequalities and checks all 50 singular two-cell splits. This reduction
+preserves an upper bound. Preserving all moments requires a different
+argument.
+
+A separate example on a three-by-two grid has supremum 2/3 but no
+regular maximizing kernel. Achieving the supremum would lose the entire
+nuisance direction.
 
 At a regular local maximum, a score can only split between cells tied for
 nearest projected center. The projection uses the information retained by
@@ -276,6 +290,51 @@ residual exceeds that of the midpoint. The comparison reverses with
 sample size. Choosing the shortest interval on the evaluation data
 would invalidate the individual coverage argument.
 
+### Can training choose the anchor?
+
+Run `OMP_NUM_THREADS=2 uv run python -m examples.adaptive_anchors`.
+The binary rule chooses between the midpoint of each cell's support and the
+mean of its training rows. The grid also tries one quarter, one half and
+three quarters of the way from midpoint to mean. Each candidate uses one
+common interpolation weight across cells. An empty cell keeps its midpoint.
+
+Each trial uses 1024 training rows to estimate the moments in the lower
+limit formula. The tail factor uses the planned evaluation size. Both norm
+bounds come from the full known support, including unobserved atoms. Choose
+the largest pilot value, taking the smallest weight on ties. Freeze that
+choice before drawing fresh evaluation counts. This preserves conditional
+coverage even when the probabilities change. The pilot itself has no such
+guarantee.
+
+Each entry gives mean width and the number of full-range intervals in
+2,000 paired trials at nominal 95% confidence. Each procedure covered the
+population target in all 24,000 trials. The four methods share evaluation
+counts. Results apply to each method separately. The script prints paired
+standard errors of width differences and selection counts. It draws
+multinomial counts from separate training and evaluation streams.
+
+| Training → evaluation | Rows | Midpoint | Training mean | Binary | Grid |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Balanced → balanced | 4096 | 0.1186 / 0 | 0.1198 / 0 | 0.1186 / 0 | 0.1187 / 0 |
+| Balanced → balanced | 16384 | 0.1088 / 0 | 0.1096 / 0 | 0.1093 / 0 | 0.1091 / 0 |
+| Rare → rare | 4096 | 0.1961 / 0 | 0.2365 / 0 | 0.1987 / 0 | 0.2005 / 0 |
+| Rare → rare | 16384 | 0.1314 / 0 | 0.1464 / 0 | 0.1419 / 0 | 0.1380 / 0 |
+| Mixed → mixed | 4096 | 0.3839 / 0 | 0.4410 / 4 | 0.3839 / 0 | 0.3847 / 0 |
+| Mixed → mixed | 16384 | 0.2404 / 0 | 0.2580 / 0 | 0.2447 / 0 | 0.2445 / 0 |
+| Shifted → shifted | 4096 | 0.8532 / 953 | 0.9274 / 1396 | 0.8605 / 989 | 0.8540 / 967 |
+| Shifted → shifted | 16384 | 0.3806 / 0 | 0.3571 / 0 | 0.3572 / 0 | 0.3489 / 0 |
+| Mixed → shifted | 4096 | 0.8568 / 938 | 0.9298 / 1424 | 0.8569 / 939 | 0.8587 / 950 |
+| Mixed → shifted | 16384 | 0.3809 / 0 | 0.4130 / 0 | 0.3884 / 0 | 0.3879 / 0 |
+| Shifted → mixed | 4096 | 0.3846 / 0 | 0.5576 / 31 | 0.4083 / 5 | 0.4061 / 1 |
+| Shifted → mixed | 16384 | 0.2402 / 0 | 0.3067 / 0 | 0.3060 / 0 | 0.2804 / 0 |
+
+On the shifted law at 4096 rows, all five pilot values were zero in 994 trials.
+At 16384 rows the grid chose the three-quarter blend in 1897 trials. It improved
+on the midpoint by 0.0317 on average (paired standard error 0.00023).
+Transferring from shifted training to mixed evaluation reversed the comparison.
+The grid widened the interval by 0.0402 (paired standard error 0.00030).
+Keep the midpoint as a baseline whenever the deployment law is uncertain.
+
 ### Can noisy measurements replace exact scores?
 
 Run `uv run python -m examples.proxy_retention`. Each of four atoms occurs equally
@@ -284,11 +343,48 @@ often. A binary latent class has values ±1 with conditional means −0.8, −0.
 means as marginal scores. The estimated scores are −0.7, −0.5, 0.5 and 0.7.
 Freeze the two sign bins. True retention on this table is 0.9.
 
-The simulation uses the known means to draw latent classes and check coverage.
-The error bound sees only the estimates and noisy class measurements. With one
-draw per row the nominal 95% interval always spanned the full range. With two
-independent conditional draws per row, mean width was 1 at 128 rows, 0.4538 at
-4096 and 0.2102 at 65536. Each procedure covered the true radius and retention
-in all 1,000 trials per size. These are separate procedures, with different
-measurement costs. Access to an unbiased conditional sampler is a substantive
-assumption. Ordinary classifier retraining provides no such guarantee.
+The simulation uses known means to generate latent classes and check
+coverage. The error calculation sees only estimated scores and class
+measurements. Compare three ways to use **the same two draws per row**.
+The product multiplies their residuals. Pooled squares averages the two
+squared residuals. The row average first averages the measurements and
+then squares the residual.
+
+| Rows | Product width | Pooled squares width | Row average width |
+| --- | ---: | ---: | ---: |
+| 128 | 1 | 1 | 1 |
+| 4096 | 0.4538 | 1 | 0.9987 |
+| 65536 | 0.2102 | 1 | 0.9598 |
+
+Each nominal 95% procedure covered both the true radius and retention in
+all 1,000 trials per size. The single-draw control always gave the full range.
+The two draws must be independent conditional on the frozen table and have
+the correct conditional mean. Ordinary classifier retraining cannot establish
+either property.
+
+For a shared-bias stress test, the true scores become −1, 0, 0 and 1 while
+the sampler's conditional means equal the estimates. At 65536 rows the
+uncorrected interval missed true retention 0.5 in all 1,000 trials.
+Adding a known root mean square bias allowance of √0.17 to the absolute
+root mean square error bound restored coverage in all trials, but mean
+width rose from 0.1707 to 0.9614. This allowance comes from the constructed
+law and would need independent justification in an application.
+
+### Where could the paired measurements come from?
+
+The same script simulates arrival channels and retains the latent tag
+of each photon, +1 for background and −1 for signal. At background fraction
+(1 + θ)/2 with θ = 0 and lifetime fixed at 2 ns, the tag is the joint
+score. Its conditional mean given the recorded channel is the marginal
+score. Collecting independent simulated photons by channel gives conditional
+draws without evaluating that mean. Stop on channel counts alone.
+
+Train on 64 tags per channel. Freeze two bins by the sign of the estimated
+score. Audit a fixed table with 16 equally weighted rows per channel and
+two new tags per row. This table weights channels uniformly, so its retention
+differs in meaning from the physical detector's information fraction.
+The analytic model checks the answer. Estimated retention was 0.8374 and
+true retention was 0.8329. All 500 trials covered with mean width 0.6556.
+Obtaining 8192 audit tags took 26067 simulated photons on average, including
+discarded surplus. The tags are simulation data unavailable in an ordinary
+timing histogram.

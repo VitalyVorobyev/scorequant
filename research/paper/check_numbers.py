@@ -259,6 +259,78 @@ def split_audit() -> dict[str, object]:
     }
 
 
+def regular_limit(t: F) -> Matrix:
+    """Information on the nonattainment path of the three-by-two grid."""
+    points = [[F(x), F(y)] for x, y in product((-1, 0, 1), (-1, 1))]
+    q = [[F(x == c) for c in (-1, 0, 1)] for x, _ in points]
+    for i, outer in ((1, 0), (5, 2)):
+        q[i][outer], q[i][1] = 1 - t, t
+    return channel(points, [F(1, 6)] * 6, q)[1]
+
+
+def _slack(t: F, n: Vector, sx: Vector, sy: Vector, x: F, y: F, target: F) -> F:
+    cross = (sx[0] - t * x) * sy[2] - sx[2] * (sy[0] - t * y)
+    den = (
+        (sy[0] - t * y) ** 2 * (n[1] + t) * n[2]
+        + (sy[1] + t * y) ** 2 * (n[0] - t) * n[2]
+        + sy[2] ** 2 * (n[0] - t) * (n[1] + t)
+    )
+    return target * den - cross**2
+
+
+def vertex_certificate() -> dict[str, object]:
+    """Bound the entire one-split family by a quadratic on every edge."""
+    scores, weights, _ = load("CE-DS-CONVEX-CELLS-001")
+    assert weights == [F(1, 6)] * 6 and all(sum(col) == 0 for col in zip(*scores, strict=True))
+    target = F(125856, 431)
+    regular = singular = 0
+    largest = F(0)
+    for i, (x, y) in enumerate(scores):
+        rest = scores[:i] + scores[i + 1 :]
+        for labels in product(range(3), repeat=5):
+            n = [F(labels.count(c)) for c in range(3)]
+            sx = [
+                sum((s[0] for s, j in zip(rest, labels, strict=True) if j == c), F(0))
+                for c in range(3)
+            ]
+            sy = [
+                sum((s[1] for s, j in zip(rest, labels, strict=True) if j == c), F(0))
+                for c in range(3)
+            ]
+            n[0] += 1
+            sx[0] += x
+            sy[0] += y
+            if not n[2]:
+                # At C=0 the minimum projected information is A. Otherwise
+                # at most two occupied cells with zero total moment give zero.
+                t = sy[0] / y
+                if 0 < t < 1:
+                    singular += 1
+                    largest = max(largest, (sx[0] - t * x) ** 2 / ((n[0] - t) * (n[1] + t)))
+                continue
+            assert sy[2] != 0
+            regular += 1
+
+            left, mid, right = (_slack(t, n, sx, sy, x, y, target) for t in (F(0), F(1, 2), F(1)))
+            assert min(left, right) >= 0
+            quadratic = 2 * (left + right - 2 * mid)
+            linear = right - left - quadratic
+            if quadratic > 0 and -2 * quadratic < linear < 0:
+                assert 4 * quadratic * left >= linear**2
+    assert largest < target
+    t = F(355, 731)
+    q = [[F(j == c) for j in range(3)] for c in (0, 0, 1, 2, 0, 0)]
+    q[0] = [1 - t, t, F(0)]
+    assert profile(channel(scores, weights, q)[1]) == target
+    return {
+        "regular_edges": regular,
+        "singular_splits": singular,
+        "max_singular": largest,
+        "fraction": t,
+        "optimum": target,
+    }
+
+
 def _dependence(columns: Matrix) -> Vector | None:
     """Find the first dependence among six-dimensional transfer columns."""
     rows = [list(row) for row in zip(*columns, strict=True)]
@@ -434,6 +506,7 @@ if __name__ == "__main__":
         ("D_s", profiled_optimum()),
         ("convex cells", convex_obstruction()),
         ("split audit", split_audit()),
+        ("one-split certificate", vertex_certificate()),
         (
             "rounding losses (fixed, shrinking nuisance)",
             [(n, rounding_loss(n, F(1, 8)), rounding_loss(n, F(1, 6 * n))) for n in (16, 64, 256)],

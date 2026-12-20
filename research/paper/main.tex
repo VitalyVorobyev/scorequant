@@ -48,7 +48,9 @@ the residuals of the changed rows. With bounded scores in the original informati
 metric the loss is at most quadratic in their mass. We also give exact examples showing that the iteration ``assign to the nearest centroid
 in the current metric'' can decrease the objective, that a strict nearest-centroid labelling need
 not be stable, and that a global optimum of the profiled $D_s$ criterion can be impossible to realize
-by any partition into convex cells.
+by any partition into convex cells. For the latter example we compute the
+randomized maximum exactly by reducing the upper bound to channels that
+split at most one atom.
 \end{abstract}
 
 \maketitle
@@ -693,7 +695,7 @@ F_s(z)=\log\det S_\psi(z)=\log\det\Ib-\log\det C(z)
 over labellings whose nuisance block $C(z)$ is nonsingular; we set $F_s(z)=-\infty$ when $C(z)$
 is singular, so that $F_s$ is defined on every labelling. Exact moves still work: by
 Proposition~\ref{prop:rank2} the nuisance block changes by the $\lambda$-components of the same
-rank-two update, so between labellings with nonsingular blocks the gain of a move is
+rank-two update, so between labellings with finite $F_s$ the gain of a move is
 $\log\rho_I-\log\rho_C$, with both ratios given by~\eqref{eq:ratio}. A run started at a
 labelling with $F_s>-\infty$ never accepts a move to $-\infty$, and the argument of
 Proposition~\ref{prop:term}, strict increase on a finite set, applies verbatim to this
@@ -880,7 +882,75 @@ Exactly two derivatives are positive, per unit mass:
 \]
 Indeed, evaluating $d_a-d_b$ gives these values. Sending an additional
 fraction $1/19$ of atom one to cell two gives by substitution
-$124609/475>4944/19$. The unrestricted optimum remains undetermined.
+$124609/475>4944/19$.
+
+\subsection{The randomized maximum for the six scores}
+
+\begin{proposition}\label{prop:one-split}
+For the law of Proposition~\ref{prop:convex}, the maximum of $S$ over
+regular three-output kernels is $M=125856/431$. Starting at the
+labelling $112311$, send a fraction $355/731$ of the first atom to
+cell two to attain it.
+\end{proposition}
+
+\begin{proof}
+For the upper bound only, omit empty cells and use
+$T=\min_b\sum_c W_c(\mu_{xc}-b\mu_{yc})^2$.
+This agrees with $S$ when regular and gives $A$ when $C=0$.
+Start at any regular kernel and freeze $a_c=\mu_{xc}-\beta\mu_{yc}$.
+For variable joint masses $r_{ic}$ with the original row sums impose
+the single additional equality $\sum_{ic}r_{ic}a_c y_i=0$.
+The starting point satisfies it since $B-\beta C=0$. There
+$H(r)=\sum_{ic} r_{ic}(2a_c x_i-a_c^2)$ equals $S$. At every feasible
+point, for every $b$, we can replace $x_i$ by $x_i-b y_i$ in $H$.
+Completing the square cell by cell then gives $H\le T$.
+Maximize $H$ at a vertex of this compact polytope. With $m$ atoms
+there are at most $m+1$ positive entries, since otherwise the
+constraint columns are dependent. Hence at most one row splits,
+and then only between two cells. The resulting $T$ bounds the original
+$S$ from above. This reduction need not preserve regularity or moments.
+
+Up to cell names there are $6\cdot3^5$ paths to check. Split atom $i$
+between cells one and two in fractions $1-t,t$ and assign each other
+atom deterministically. Denote the cell counts and coordinate sums
+in units of one atom by $n_j,X_j,Y_j$. Both coordinates sum to zero.
+No proper nonempty subset of the six nuisance scores sums to zero,
+as direct enumeration shows. With three occupied cells and $0<t<1$
+the untouched third cell therefore gives $C>0$. Expanding $\det I/C$
+using the zero totals gives
+\[
+ T=\frac{(X_1Y_3-X_3Y_1)^2}{D},\qquad
+ D=Y_1^2 n_2 n_3+Y_2^2 n_1 n_3+Y_3^2 n_1 n_2.
+\]
+The cross product is affine and the cubic terms in $D$ cancel.
+For each of the 1266 paths with $n_3>0$, the rational check in
+\texttt{check\_numbers.py} evaluates $MD-(X_1Y_3-X_3Y_1)^2$ at
+$0,1/2,1$. For the interpolated quadratic $at^2+bt+c$ both endpoint
+values are nonnegative, and if $a>0$ and $-2a<b<0$, then
+$4ac\ge b^2$. Thus the bound holds throughout each path.
+
+One occupied cell gives zero. With two occupied cells the moment
+vectors are opposite, giving zero when $C>0$. Singular two-cell
+cases require $n_3=0$ up to permutation and $Y_1=0$.
+For each choice of $i$ and subset of the other five atoms assigned to
+cell one, solve $t=Y_1(0)/y_i$. Exactly 50 choices give $0<t<1$.
+Their maximum $A=X_1^2/(n_1 n_2)$ is 196. No deterministic two-cell
+endpoint is singular. Finally the claimed path has
+\[
+ 125856(264-774t+582t^2)-431(258-354t)^2=36(731t-355)^2,
+\]
+giving equality at the stated regular kernel.
+\end{proof}
+
+\paragraph{A regular supremum need not be attained.}
+For a different law take the six equiprobable scores
+$\{-1,0,1\}\times\{-1,1\}$. Group by $x$, then send a fraction
+$t\in(0,1)$ of each outer atom with $y=1$ to the central cell.
+Directly $B=0$, $C=t^2/((2-t)(1+t))$ and $S=A=(2-t)/3$.
+The upper bound $S\le A\le E x^2=2/3$ is therefore sharp.
+Equality requires zero conditional variance of $x$ in every cell.
+With three cells this forces one cell per value of $x$, giving $C=0$.
+Thus optimizing over regular kernels alone can lose attainment.
 
 \subsection{Rounding small atoms}
 Consider a finite law on distinct positive-mass atoms with largest mass
@@ -924,7 +994,7 @@ $t^2\le A/C$ using that endpoint's entries, hence $t^2\le2R^2/\gamma$.
 Testing each quadratic at the other one's minimizer gives the absolute
 bound.
 
-Under the support condition all transfers at the vertex are between
+Under the support condition all supported rounding transfers are between
 ties since the moments are unchanged. For fixed $v$ the function
 $v\T I v$ is convex in masses and moments by the quadratic perspective.
 Its initial directional derivative is zero, so $v\T I'v\ge S$.
@@ -1051,9 +1121,11 @@ $\tfrac{100}{101}$ and $\tfrac{5105}{10006}\approx0.51$.
 \paragraph{Conditional measurements of score error.}
 There is a scalar case where one can replace access to true scores by
 a sampling assumption. Fix the rows, equal weights, estimated scores
-$x_i$ with $\sum_i x_i^2>0$, and labels. Suppose independent pairs
+$x_i$ with $\sum_i x_i^2>0$, and labels. Assume the true scalar
+score vector is nonzero for retention to be defined. Conditional on the
+entire fixed table, suppose independent pairs
 $(A_i,B_i)$ across rows have conditionally independent components in
-$[-1,1]$ with conditional mean the true score $y_i$, given these inputs.
+$[-1,1]$ with conditional mean the true score $y_i$, for each row.
 Define $U_i=(A_i-x_i)(B_i-x_i)$ and $M_i=(1+|x_i|)^2$.
 Then $E U_i=(y_i-x_i)^2$ and $|U_i|\le M_i$. With probability at least
 $1-\alpha$, the squared radius in Theorem~\ref{thm:angular} satisfies
@@ -1068,8 +1140,23 @@ at most $(2M_i)^2/4$ by the midpoint bound. Integrating twice, multiplying
 the bounds and optimizing the exponential lower tail gives the claim.
 With one measurement use $U_i=(A_i-x_i)^2$ and replace $2M_i$ by $M_i$:
 the expectation now includes the conditional variance, still an upper
-bound. Neither calculation removes a shared bias. Independent training
-runs alone do not ensure conditional unbiasedness. Without information
+bound. At equal cost one can use the square of the residual of
+$(A_i+B_i)/2$ with the same span $M_i$. Alternatively average the
+two squared residuals. The latter uses two independent terms of span
+$M_i/2$ per row, so the sum of squared spans becomes $\sum_i M_i^2/2$.
+
+Now suppose the two conditional means both equal $y_i+b_i$. The
+calculation bounds $\|y+b-x\|_2$ by the square root of the numerator
+above. If $\|b\|_2\le B_0$ is certified, add $B_0$ to that square
+root before dividing by $\|x\|_2$, by the triangle inequality.
+A common unknown bias can defeat the uncorrected procedure: repeat
+$x=(1,1,-1,-1)$, $y=(1,-1,1,-1)$ in blocks with cells given by
+the sign of $x$. Deterministic measurements equal to $x$ are still
+conditionally independent. The uncorrected radius tends to zero
+although estimated retention is one and true retention is zero.
+
+Independent training runs alone do not ensure conditional unbiasedness.
+Without information
 linking the estimate to the true score, equal reference probabilities
 on four atoms allow exponential tilts with scores $(-1,-1,1,1)$ or
 $(-1,1,-1,1)$. Grouping the first two atoms together and the last two
@@ -1293,6 +1380,24 @@ $(G,F)$ dominate those for $(W,V)$. The min--max argument above proves
 the claim. No separation of coordinate supports is required.
 \end{proof}
 
+\paragraph{Choosing the anchors.}
+Condition on all training data and pilot randomness. Choose the rule,
+units, anchors and planned evaluation size $n$ using only these inputs.
+Suppose the evaluation rows are conditionally IID and the bounds
+$L,R$ hold almost surely under the evaluation law, even on cells
+missing from training. Proposition~\ref{prop:anchors} applies conditionally
+and hence marginally by integration. This permits a different training
+law. Only the chosen limit is guaranteed at the stated level.
+
+For example, interpolate between each cell's support midpoint and its
+training mean, using the midpoint in empty cells. For each interpolation
+weight, compute the formula with training moments but with the planned
+$n$ in the tail factor. Maximize this pilot value, breaking ties toward
+the midpoint. This is a ranking heuristic. It gives no guarantee of
+narrower intervals, and the pilot values are not confidence limits.
+Evaluate the chosen anchors afresh. Maximizing over the evaluation
+limits would require simultaneous control.
+
 \paragraph{A limit from unseen events.}
 Take equal signs on the first unit axis with total probability $1-p$.
 With probability $p\in(0,1)$ take equal signs on the second axis at
@@ -1309,7 +1414,10 @@ probability at least $\max(0,(1-p)^n-2\delta)$ under each law:
 on that event discard at most $\delta$ mass for each missed endpoint.
 For a lower limit alone the corresponding bound for returning zero is
 $\max(0,(1-p)^n-\delta)$. This does not imply that small samples must
-always give vacuous intervals for a particular law.
+always give vacuous intervals for a particular law. If the procedure
+also observes $m$ IID training draws from the same law, the common
+event for a marginal guarantee uses $(1-p)^{m+n}$ instead.
+Law-specific support or oracle inputs need not coincide on that event.
 
 \section{Related work}\label{sec:related}
 
@@ -1369,20 +1477,21 @@ expect the D characterization to survive profiling.
 \section{Software and reproducibility}\label{sec:software}
 
 \sloppy
-The results are implemented in ScoreQuant, an MIT-licensed Python library
+ScoreQuant implements hard assignments in an MIT-licensed Python library
 (\url{https://github.com/VitalyVorobyev/scorequant}). \texttt{optimize\_partition} labels a fixed
 weighted sample by exact positive-gain exchange (Section~\ref{sec:alg}), merging identical score
 rows by default; \texttt{compile\_quantizer} turns a terminal D labelling into the
 nearest-centroid rule of Corollary~\ref{cor:compile} and refuses when the exact geometry fails at
 the solver's tolerance; \texttt{fit\_quantizer} fits a reusable rule directly. Batch Lloyd
 proposals are accepted only after an exact check of the objective, the safeguard
-Proposition~\ref{prop:lloyd} requires. Each example of Sections~\ref{sec:sharp},
-\ref{sec:nuisance} and~\ref{sec:estimated} is an exact rational fixture in
-\texttt{tests/fixtures/counterexamples}, and the library names the fixture when it refuses a
-request. The script
-\texttt{research/paper/check\_numbers.py}, which uses only the Python standard library,
-recomputes every fixture number quoted here and constructs the four-corner family of
-Proposition~\ref{prop:square}. The Lean development is in
+Proposition~\ref{prop:lloyd} requires. The library identifies counterexamples
+behind its refusals in \texttt{tests/fixtures/counterexamples}.
+The standard-library script \texttt{research/paper/check\_numbers.py}
+checks rational examples including the one-split upper bound of
+Proposition~\ref{prop:one-split}. Randomized channels are theoretical
+comparisons. The conditional score and finite-sample confidence studies
+are research examples in \texttt{examples/proxy\_retention.py},
+\texttt{examples/rare\_retention.py} and \texttt{examples/adaptive\_anchors.py}. The Lean development is in
 \texttt{research/formal} and builds with
 \begin{verbatim}
 cd research/formal && lake exe cache get && lake build --wfail

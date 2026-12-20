@@ -10,11 +10,18 @@ from examples._env import example_scale
 from examples.frozen_rule import Labels, Matrix, _law, _loss_interval, _loss_radii, _moments
 
 
-def _bracket(rows: Matrix, radius: float, t: float, upper: bool) -> tuple[Matrix, Matrix]:
+def _bracket(
+    rows: Matrix, radius: float, t: float, upper: bool, counts: Labels | None = None
+) -> tuple[Matrix, Matrix]:
     """One side of the second-moment sandwich in the fixed-anchor proposition."""
     x, y = rows.T
     xy = x * y
-    means = np.array([x @ x, y @ y, np.maximum(xy, 0).sum(), np.maximum(-xy, 0).sum()]) / len(x)
+    if counts is None:
+        means = np.array([x @ x, y @ y, np.maximum(xy, 0).sum(), np.maximum(-xy, 0).sum()]) / len(x)
+    else:
+        means = (
+            np.array([x * x, y * y, np.maximum(xy, 0), np.maximum(-xy, 0)]) @ counts / counts.sum()
+        )
     caps = radius**2 * np.array([1.0, 1.0, 0.5, 0.5])
     h = t * caps
     low = np.maximum(0, means - np.sqrt(2 * means * h))
@@ -30,6 +37,8 @@ def _corners(v: Matrix, u: Matrix, c: Matrix, w: Matrix) -> float:
         return 0.0
     full_det = v[0] * v[1] - u**2
     kept_det = kept[0] * kept[1] - (u[:, None] - w) ** 2
+    if not (np.isfinite(full_det).all() and np.isfinite(kept_det).all()):
+        return 0.0
     if np.min(full_det) <= 0 or np.min(kept_det) <= 0:
         return 0.0
     return sqrt(min(1.0, float(np.min(kept_det / full_det[:, None]))))
@@ -38,8 +47,12 @@ def _corners(v: Matrix, u: Matrix, c: Matrix, w: Matrix) -> float:
 def _lower(scores: Matrix, residuals: Matrix, radius: float, error: float, delta: float) -> float:
     """Use only externally guaranteed norm bounds and preassigned residuals."""
     t = log(12 / delta) / len(scores)
-    full = _bracket(scores, radius, t, False)
-    loss = _bracket(residuals, error, t, True)
+    # The ratio is scale-free. Normalize before forming fourth powers.
+    scale = max(radius, error)
+    if not 0 < scale < np.inf:
+        return 0.0
+    full = _bracket(scores / scale, radius / scale, t, False)
+    loss = _bracket(residuals / scale, error / scale, t, True)
     return _corners(*full, *loss)
 
 

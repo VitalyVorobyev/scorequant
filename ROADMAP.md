@@ -7,10 +7,12 @@ the studies and check a release candidate.
 
 ## Priorities
 
-1. Test a training-only choice of anchors for rare directions under distribution shift.
-   Keep confidence limits in the research examples pending independent review.
-2. Seek independent review of the profiled geometry and uncertainty proofs before
-   mathematical publication. Only the exact finite ordinary D theorem has a Lean proof.
+1. Test anchor selection against a prespecified range of shifts. Midpoints
+   beat the training-based choices in both transfer directions studied so far.
+   Keep the confidence limits in the research examples.
+2. Seek external mathematical review of the one-split reduction, its rational
+   certificate and the uncertainty proofs. Fresh subagents reviewed these
+   arguments. Only the exact finite ordinary D theorem has a Lean proof.
 3. Watch a scientist new to the package fit, save and evaluate a rule on their own
    problem. The [fluorescence study](examples/fluorescence.py) tested a fresh agent
    with a clean wheel and public documentation. Human adoption remains untested.
@@ -50,18 +52,20 @@ drawing conclusions about performance.
 
 ## Research program
 
-For the next R5 experiment, choose between midpoints and estimated means using
-only training data, known support and planned evaluation size. Compare against
-both fixed strategies across multiple laws on fresh evaluation draws. Report
-coverage, width and frequency of vacuous limits. Follow with the R4 measurement
-study below. Each result needs a proof or a reproducible counterexample.
+The next R5 question is whether training can improve on the midpoint without
+paying a large penalty when the deployment law changes. Compare a choice
+maximizing the worst pilot value across a fixed range of mixture weights with
+the midpoint and the existing grid. Fix the range independently of evaluation.
+Report width, coverage, full-range frequency and worst excess width across
+the range. Include a law outside the range. Follow with the R4 measurement
+study below.
 
 ### R1. What geometry survives nuisance profiling?
 
 **Established in the draft.** For a fixed finite set of distinct positive-weight scores,
 ordinary nonsingular D has exact exchange-to-Voronoi geometry. The Lean proof covers
 this exact result. The following profiled results have rational checks and written
-arguments only. They are pending independent mathematical review.
+arguments only. They await external mathematical review.
 
 - With fixed centroids, strict realization by one positive-definite metric is equivalent
   to feasibility of finitely many linear inequalities on a symmetric matrix bounded
@@ -70,8 +74,8 @@ arguments only. They are pending independent mathematical review.
 - In the six-atom example, the unique optimum has profiled information 256. A point
   inside the triangle of one cell belongs to another. The best convex-cell value is
   5547/22. Thresholds on the first coordinate attain it. The loss is 85/22 in
-  information units. A randomized assignment attains 4944/19, a lower bound on
-  the randomized optimum. No claim of novelty or minimal sample size is made.
+  information units. The randomized optimum is
+  125856/431 (R2). No claim of novelty or minimal sample size is made.
 
 **Verification.** The paper enumerates 90 partitions. An independent integer
 cross-product test checks 540 ordered assignments. The score-plane diagram shows
@@ -94,7 +98,12 @@ With negligible tie mass this gives a deterministic rule almost surely.
 For atomless score laws, purification preserves the moments even with ties.
 
 - The six-atom split at 4/19 admits two improving transfers. Also moving 1/19
-  of atom one gives 124609/475. The global randomized value remains open.
+  of atom one gives 124609/475. Starting instead from 112311 and sending
+  355/731 of atom one to cell two attains the global maximum of 125856/431.
+  A linear program reduces the upper bound to one split. The rational
+  certificate checks 1266 paths with an occupied third cell and 50 singular
+  two-cell splits. On a different six-point grid the regular supremum 2/3
+  is unattainable because equality eliminates nuisance information.
 - At most six fractional atoms suffice to preserve masses and moments.
   With bounded scores, cell masses and nuisance information bounded away
   from zero, the rounding error is linear in maximum atom mass. The upper
@@ -104,9 +113,9 @@ For atomless score laws, purification preserves the moments even with ties.
   finite differences, permutation invariance, support reduction and both
   conditioning regimes. The proofs are outside the Lean development.
 
-**Open.** Determine attainment on the regular domain and the global
-six-atom supremum. Distinguish loss for one rounding from the gap between
-optima. Keep randomized channels outside the hard-label library.
+**Open.** Characterize when the one-split upper bound is attained by a
+regular kernel. Distinguish loss for one rounding from the gap between optima.
+Keep randomized channels outside the hard-label library.
 
 ### R3. What is a numerical compilation certificate worth?
 
@@ -146,10 +155,15 @@ bounded conditionally unbiased measurements give a score error budget without
 observing true scores. The [experiment](examples/proxy_retention.py) gives mean
 interval width 0.4538 at 4096 rows. A single measurement left the full range.
 
-**Open.** Compare procedures at equal measurement cost. Bound the effect of
-a known conditional bias and identify a real source of paired measurements.
-Two ordinary learned scores need not qualify. Changing labels or refitting
-still needs additional assumptions.
+At equal cost, averaging two measurements before squaring gave width 0.9987
+at 4096 rows. A certified RMS allowance covers shared conditional bias but can
+leave a nearly vacuous interval. Simulated photon source tags paired by timing
+channel provide independent conditional measurements. This example audits a
+fixed table with equal channel weights.
+
+**Open.** Compare budgets per generated photon, including surplus draws, under
+the physical channel frequencies. Determine which bias allowances can be justified
+from calibration data. Changing labels or refitting still needs extra assumptions.
 
 ### R5. When does a training result generalize?
 
@@ -172,7 +186,13 @@ on all common events show why unseen events can force a vacuous limit.
 A separate paired control on the shifted law found the midpoint gave the
 shortest mean width at 4096 rows and the true conditional mean at 16384.
 
-**Open.** Choose anchors before evaluation and certify support independently.
+**Adaptive anchors.** The [training-only comparison](examples/adaptive_anchors.py)
+used 24,000 paired trials. All four procedures covered throughout. At 16384
+rows on the shifted law the grid reduced mean width from 0.3806 to 0.3489.
+Transferring from shifted to mixed increased it from 0.2402 to 0.2804.
+All support bounds apply to the entire evaluation support.
+
+**Open.** Protect against shifts without selecting on evaluation outcomes.
 The corner proof is specific to two dimensions. Model selection and approximation
 error remain separate questions.
 

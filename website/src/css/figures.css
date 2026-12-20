@@ -22,6 +22,13 @@
 .chart-swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; }
 
 .chart-figure img { display: block; width: 100%; height: auto; }
+.chart-zoom {
+  display: block; margin-left: auto; padding: 8px 0;
+  background: transparent; border: 0; color: var(--ifm-link-color);
+  font: inherit; font-size: 14px; text-decoration: underline; cursor: pointer;
+}
+.chart-scroll { overflow: auto; max-height: 70vh; }
+.chart-scroll img { width: 1400px; max-width: none; }
 
 /* A rendered plot arrives with its own light ground baked into the file and
    cannot follow the theme the way the hand-drawn charts above do. `paper` mats

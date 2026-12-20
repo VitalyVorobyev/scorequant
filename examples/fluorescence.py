@@ -73,7 +73,7 @@ def freeze() -> dict[str, Int]:
     return rules
 
 
-def estimate(counts: Int, ids: Int) -> tuple[float, bool]:
+def estimate(counts: Int | Float, ids: Int) -> tuple[float, bool]:
     """Fit lifetime and background jointly, flagging either parameter at a bound."""
     freq = counts / counts.sum()
 

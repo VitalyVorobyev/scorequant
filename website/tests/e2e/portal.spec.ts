@@ -77,6 +77,19 @@ const SCANNED = [
   "./ideas/retention/",
 ];
 
+test("paper plots can be explored within the viewport", async ({page}) => {
+  await page.goto("./");
+  await page.getByRole("button", {name: "Enlarge figure"}).click();
+  const plot = page.getByRole("group", {name: /Enlarged figure/});
+  await expect(plot).toBeVisible();
+  expect(await plot.evaluate((node) => node.scrollWidth > node.clientWidth)).toBe(true);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await page.getByRole("button", {name: "Fit to page"}).click();
+  await expect(plot).toHaveCount(0);
+  await page.getByRole("link", {name: "fluorescence example"}).click();
+  await expect(page.locator("#fluorescence-lifetime")).toBeVisible();
+});
+
 test("home states the task and runs nothing", async ({page}) => {
   await page.goto("./");
   // The site root: one sentence, one picture of score-space cells, then the

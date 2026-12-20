@@ -112,6 +112,13 @@ use support bounds from the generator. Fast mode reduces the trial count
 and the larger sample size.
 Run `uv run pytest tests/test_frozen_rule.py` for the moment and interval checks.
 
+Run `OMP_NUM_THREADS=2 uv run python -m examples.rare_retention` for the
+two-coordinate fixed-anchor limit. Run `uv run python -m examples.proxy_retention`
+for the conditional score experiment on fixed rows. Compare the printed widths
+and coverage counts with the [paper guide](../research/paper/README.md).
+Run `uv run pytest tests/test_rare_retention.py tests/test_score_stability.py`
+for the determinant, support and conditional moment checks.
+
 ### Four photon counters
 
 Run `OMP_NUM_THREADS=2 uv run python -m examples.fluorescence` with fast mode unset.
@@ -122,6 +129,20 @@ subtracts the comparator from ScoreQuant, so a negative RMSE difference favors S
 Compare the output with `examples/outputs/fluorescence.csv`. The fitted likelihood and
 simulation assume one exponential decay with a uniform background in a fixed time window.
 They omit timing drift, detector blur and pileup.
+
+Run `uv run python -m examples.fluorescence_drift` for a separate population
+calculation at 2 ns with 15% background. Freeze the same counters. In turn,
+make each channel 2% longer, tilt the uniform background linearly from half
+to one and a half times its nominal mass, or delay one quarter of hits by
+two channels with overflow in the last channel. These are illustrative
+perturbations. No measured instrument response is assumed.
+
+The profiled fraction uses the correct perturbed model with background
+fraction as nuisance. The shift comes from fitting the nominal model to
+the population histogram. It excludes pixel noise. All four methods shift
+by about −0.0392 ns under clock drift. With tilted background the fitted
+counters retain 0.848 of the profiled information yet the nominal fit shifts
+by −0.1184 ns. Under delay they retain 0.837 and shift by +0.0363 ns.
 
 ### Reproduce the studies
 

@@ -1,4 +1,5 @@
 import clsx from "clsx";
+import {useState} from "react";
 
 export interface FigureProps {
   alt: string;
@@ -19,11 +20,20 @@ export interface FigureProps {
  * `website/static/walkthrough-figures/`, which is generated and gitignored.
  */
 export function Figure({alt, caption, paper = false, src, wide = false}: FigureProps): React.JSX.Element {
+  const [zoom, setZoom] = useState(false);
   return (
     <figure
       className={clsx("chart-figure", wide && "chart-figure--wide", paper && "chart-figure--paper")}
     >
-      <img alt={alt} src={src} />
+      {paper && (
+        <button type="button" className="chart-zoom" onClick={() => setZoom(!zoom)}>
+          {zoom ? "Fit to page" : "Enlarge figure"}
+        </button>
+      )}
+      <div className={zoom ? "chart-scroll" : undefined} tabIndex={zoom ? 0 : undefined}
+        role={zoom ? "group" : undefined} aria-label={zoom ? "Enlarged figure, scroll to explore" : undefined}>
+        <img alt={alt} src={src} />
+      </div>
       <figcaption>{caption}</figcaption>
     </figure>
   );

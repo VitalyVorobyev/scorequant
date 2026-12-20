@@ -101,7 +101,7 @@ Run `JAX_ENABLE_X64=1 OMP_NUM_THREADS=2 uv run python -m examples.score_stabilit
 with `SCOREQUANT_EXAMPLE_FAST` unset for the paired classifier simulations,
 FlowCyt patient comparison and shifted Higgs tables. The command prints results
 without changing the walkthrough data. Fast mode reduces replicates and fit budgets.
-Run `uv run pytest tests/test_score_stability.py` for the matrix and invariance checks.
+Run `JAX_ENABLE_X64=1 uv run pytest tests/test_score_stability.py` for the matrix and invariance checks.
 
 ### Check independent evaluation
 
@@ -113,10 +113,13 @@ and the larger sample size.
 Run `uv run pytest tests/test_frozen_rule.py` for the moment and interval checks.
 
 Run `OMP_NUM_THREADS=2 uv run python -m examples.rare_retention` for the
-two-coordinate fixed-anchor limit. Run `uv run python -m examples.proxy_retention`
+two-coordinate fixed-anchor limit. Run `OMP_NUM_THREADS=2 uv run python -m examples.adaptive_anchors`
+for binary and interpolated choices on independent training and evaluation counts.
+Use the full known support to set both norm bounds, including unseen atoms.
+Run `uv run python -m examples.proxy_retention`
 for the conditional score experiment on fixed rows. Compare the printed widths
 and coverage counts with the [paper guide](../research/paper/README.md).
-Run `uv run pytest tests/test_rare_retention.py tests/test_score_stability.py`
+Run `JAX_ENABLE_X64=1 uv run pytest tests/test_rare_retention.py tests/test_score_stability.py`
 for the determinant, support and conditional moment checks.
 
 ### Four photon counters

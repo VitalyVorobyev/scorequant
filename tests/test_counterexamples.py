@@ -1171,3 +1171,21 @@ def test_split_atoms_vanishing_individual_gain() -> None:
         assert 1 < best <= 1 + 48 * (t / n) ** 2 + 4 * h * t / n
         assert checks.compilation(x, w, z)[3] < 1
         assert checks.compilation(*checks.square(2 * t, h, n))[3] == 0
+
+
+def test_randomized_vertex_bound_and_nonattainment() -> None:
+    paper = _paper_checks()
+    assert paper.vertex_certificate() == {
+        "regular_edges": 1266,
+        "singular_splits": 50,
+        "max_singular": 196,
+        "fraction": Fraction(355, 731),
+        "optimum": Fraction(125856, 431),
+    }
+    for t in (Fraction(1, 2), Fraction(1, 17), Fraction(1, 10000)):
+        info = paper.regular_limit(t)
+        assert info[1][1] == t * t / ((2 - t) * (1 + t))
+        assert info[0][1] == 0
+        assert paper.profile(info) == (2 - t) / 3
+    with pytest.raises(ValueError, match="singular nuisance"):
+        paper.profile(paper.regular_limit(Fraction(0)))

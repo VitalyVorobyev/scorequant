@@ -19,7 +19,7 @@ def _means(x: Matrix, z: Labels, counts: Labels | Matrix, fallback: Matrix) -> M
     return np.divide(sums, mass[:, None], out=fallback.copy(), where=mass[:, None] > 0)
 
 
-def _limits(x: Matrix, z: Labels, anchors: Matrix, counts: Labels, n: int) -> Matrix:
+def _limits(x: Matrix, z: Labels, anchors: Matrix, counts: Labels | Matrix, n: int) -> Matrix:
     """Plug in the observed moments at planned n. Only fresh n-row limits have coverage."""
     t = log(12 / 0.05) / n
     scale = float(np.hypot(*x.T).max())
